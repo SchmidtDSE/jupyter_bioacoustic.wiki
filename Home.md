@@ -45,6 +45,7 @@ Browse a table of audio clips, play each one with a spectrogram, and optionally 
     - [ ] Widget showing per-row audio files with different filenames in the audio_path column
     - [ ] Capture button in the player controls bar
     - [ ] Save dialog prompt with auto-generated filename
+    - [ ] View mode dropdown (pending/reviewed/all) with refresh button in filter bar
 
 - Configurable-Forms.md
 
@@ -69,5 +70,6 @@ Browse a table of audio clips, play each one with a spectrogram, and optionally 
 - API-Reference.md
 
     - [ ] Notebook cell showing `ja.source` and `ja.output()` with DataFrames displayed
+    - [ ] View mode dropdown showing pending/reviewed/all with refresh button
     - [ ] Reviewed row in the table showing faded/green styling
     - [ ] Read-only review result view with "Delete this review" button

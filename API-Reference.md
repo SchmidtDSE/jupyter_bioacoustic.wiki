@@ -22,6 +22,7 @@ JupyterAudio(
     data_columns=[],            # columns for clip table
     form_config=None,           # form layout (dict, file path, or None)
     duplicate_entries=False,    # allow multiple submissions per row
+    default_buffer=3,           # buffer seconds around each clip
     capture=True,               # capture button (True/False/string)
     capture_dir='',             # directory for capture files
     inline=False,               # embed below cell vs split-right panel
@@ -110,9 +111,14 @@ String values must be quoted with single or double quotes. Numeric values are un
 When `duplicate_entries=False` (default):
 
 - On load, the output file is read and matched to input rows
-- Reviewed rows appear with a dark green background and muted text in the clip table
+- A **view mode dropdown** appears in the filter bar: `pending` | `reviewed` | `all`
+- Defaults to `pending` — the widget starts at the first unreviewed row
+- A **↻ refresh button** re-filters the list (useful after submitting reviews in `all` mode)
+- Reviewed rows appear with a dark green background and muted text (visible in `all` mode)
 - Selecting a reviewed row shows a read-only key-value summary instead of the form
 - A "Delete this review" button removes the row from the output file and restores the form
+
+![TODO INSERT SCREENSHOT: View mode dropdown with pending/reviewed/all and refresh button](assets/api-view-mode.png)
 
 ![TODO INSERT SCREENSHOT: Reviewed row with faded green styling](assets/api-reviewed-row.png)
 

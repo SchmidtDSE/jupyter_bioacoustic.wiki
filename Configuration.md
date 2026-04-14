@@ -16,6 +16,7 @@ All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON 
 | `data_columns` | list[str] | `[]` | Ordered list of columns to display in the clip table. When empty, columns are auto-derived from `prediction_column`, `display_columns`, or all data columns. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. Reviewed rows are visually faded in the table, show read-only results instead of the form, and offer a "Delete this review" button. When `True`, the same row can be submitted multiple times. |
+| `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
 | `capture` | bool or str | `True` | Show a Capture button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
 | `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
 | `inline` | bool | `False` | Embed the widget below the cell instead of opening a split-right panel. |
@@ -107,6 +108,12 @@ By default (`duplicate_entries=False`), each input row can only be submitted onc
 - Reviewed rows appear with a muted green background in the clip table
 - Selecting a reviewed row shows a read-only summary of the submitted data instead of the form
 - A "Delete this review" button lets you remove the review and re-do it
+- A **view mode dropdown** appears in the filter bar with three options: `pending`, `reviewed`, `all`
+  - Defaults to `pending` — only unreviewed rows are shown
+  - `reviewed` — shows only completed rows
+  - `all` — shows everything (reviewed rows are faded)
+- A **refresh button** (↻) next to the dropdown re-filters the list after new submissions
+- On load, the widget starts at the first pending row
 
 ```python
 JupyterAudio(
@@ -122,6 +129,8 @@ JupyterAudio(
 ```
 
 ![TODO INSERT SCREENSHOT: Reviewed row showing faded green styling in the table](assets/duplicate-reviewed.png)
+
+![TODO INSERT SCREENSHOT: View mode dropdown showing pending/reviewed/all with refresh button](assets/duplicate-view-mode.png)
 
 ![TODO INSERT SCREENSHOT: Read-only review result view with Delete button](assets/duplicate-readonly.png)
 
