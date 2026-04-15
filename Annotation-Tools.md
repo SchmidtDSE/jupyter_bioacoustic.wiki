@@ -2,6 +2,8 @@
 
 The `annotation` element adds interactive spectrogram tools for marking time positions and frequency-time regions. Without an `annotation` element in the form config, the spectrogram has no click/drag interaction.
 
+![Interactive Spectrogram Tools](assets/tools-annotate.png)
+
 ## Available Tools
 
 | Tool | Interaction | Fields Used |
@@ -64,11 +66,11 @@ tools:
   - bounding_box
 ```
 
-![TODO INSERT SCREENSHOT: Tool selector dropdown in the form](assets/annotation-tool-selector.png)
-
 ## Tool Details
 
 ### time_select
+
+![Time Select Tool](assets/tools-annotate-time.png)
 
 A single vertical line spanning the full height of the spectrogram. Click anywhere to move it, or drag the handle at the top.
 
@@ -76,9 +78,9 @@ A single vertical line spanning the full height of the spectrogram. Click anywhe
 - Writes: `start_time` value to the configured column
 - Cursor: changes to `ew-resize` when hovering near the line
 
-![TODO INSERT SCREENSHOT: time_select tool showing a single vertical line on the spectrogram](assets/annotation-time-select.png)
-
 ### start_end_time_select
+
+![Start/End Time Select Tool](assets/tools-annotate-start_end.png)
 
 Two vertical lines — green for start, pink for end. The lines are constrained so they cannot cross each other. A lightly shaded region appears between them.
 
@@ -87,9 +89,9 @@ Two vertical lines — green for start, pink for end. The lines are constrained 
 - Click elsewhere to move the nearest line
 - Writes: `start_time` and `end_time` values
 
-![TODO INSERT SCREENSHOT: start_end_time_select showing two colored lines with shaded region](assets/annotation-start-end.png)
-
 ### bounding_box
+
+![Tight Annotation Select Tool](assets/tools-annotate-bb.png)
 
 A rectangle defined by time (x-axis) and frequency (y-axis) boundaries. Click and drag to draw a new box. Existing edges can be individually dragged to resize.
 
@@ -100,8 +102,6 @@ A rectangle defined by time (x-axis) and frequency (y-axis) boundaries. Click an
 - Writes: `start_time`, `end_time`, `min_frequency`, `max_frequency`
 
 Frequency values are correctly mapped for both plain STFT (linear) and mel spectrograms (mel scale).
-
-![TODO INSERT SCREENSHOT: bounding_box showing a rectangle with corner handles](assets/annotation-bounding-box.png)
 
 ## Display
 
