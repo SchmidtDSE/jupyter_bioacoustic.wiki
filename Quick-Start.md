@@ -84,7 +84,7 @@ ja.source       # the input DataFrame
 ja.output()     # the output file as a DataFrame (cached, reloads after each submit)
 ```
 
-![You can access the source data and output data directly from the JupyterAudio instance](assets/analysis-county)
+![You can access the source data and output data directly from the JupyterAudio instance](assets/analysis-county.png)
 
 
 
