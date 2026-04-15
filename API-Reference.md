@@ -74,7 +74,8 @@ ja.source           # pandas DataFrame
 ja.source.shape     # (1500, 11)
 ```
 
-![TODO INSERT SCREENSHOT: Notebook cell showing ja.source and ja.output() with DataFrames](assets/api-data-access.png)
+![You can access the source data and output data directly from the JupyterAudio instance](assets/analysis-county.png)
+
 
 ## Widget Sections
 
