@@ -47,7 +47,7 @@ JupyterAudio(
 
 The widget opens as a split-right panel. You can browse the clip table, select rows, and play audio with a spectrogram.
 
-![TODO INSERT SCREENSHOT: Widget opened in split-right panel mode with a spectrogram loaded](assets/quick-start-panel.png)
+![App Has Inline and Panel Views](assets/app-inline-panel.png)
 
 ### With a review form
 
@@ -77,14 +77,16 @@ ja = JupyterAudio(
 ja.open()
 ```
 
-![TODO INSERT SCREENSHOT: Widget embedded inline below a notebook cell](assets/quick-start-inline.png)
-
 ### Accessing results
 
 ```python
 ja.source       # the input DataFrame
 ja.output()     # the output file as a DataFrame (cached, reloads after each submit)
 ```
+
+![You can access the source data and output data directly from the JupyterAudio instance](assets/analysis-county)
+
+
 
 ## Next Steps
 
