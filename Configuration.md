@@ -105,6 +105,8 @@ The filename is auto-generated from `prediction_column` and `display_columns` va
 
 By default (`duplicate_entries=False`), each input row can only be submitted once:
 
+![Pending Audio Samples Needing Review](assets/list-pending.png)
+
 - Reviewed rows appear with a muted green background in the clip table
 - Selecting a reviewed row shows a read-only summary of the submitted data instead of the form
 - A "Delete this review" button lets you remove the review and re-do it
@@ -128,11 +130,10 @@ JupyterAudio(
 ).open()
 ```
 
-![TODO INSERT SCREENSHOT: Reviewed row showing faded green styling in the table](assets/duplicate-reviewed.png)
+![Reviewed row showing faded green styling in the table](assets/list-all.png)
 
-![TODO INSERT SCREENSHOT: View mode dropdown showing pending/reviewed/all with refresh button](assets/duplicate-view-mode.png)
+![Panel For Reviewed Entry](assets/panel-reviewed.png)
 
-![TODO INSERT SCREENSHOT: Read-only review result view with Delete button](assets/duplicate-readonly.png)
 
 ## Fixed Values via kwargs
 
