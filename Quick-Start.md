@@ -61,6 +61,11 @@ curl -o audio/test3.flac https://dse-soundhub.s3.us-west-2.amazonaws.com/public/
 
 ## Minimal Example
 
+
+The widget can be opened in a stand alone panel, or directly in the notebook itself. You can browse the clip table, select rows, and play audio with a spectrogram.
+
+![App Has Inline and Panel Views](assets/app-inline-panel.png)
+
 ### Visualizer only (no form)
 
 ```python
@@ -69,43 +74,83 @@ from jupyter_bioacoustic import JupyterAudio
 JupyterAudio(
     data='detections-test.csv',
     audio_path='test.flac',
-    prediction_column='common_name',
 ).open()
 ```
 
-The widget opens as a split-right panel. You can browse the clip table, select rows, and play audio with a spectrogram.
-
-![App Has Inline and Panel Views](assets/app-inline-panel.png)
-
-### With a review form
+or using `inline` (within the notebook) mode
 
 ```python
 JupyterAudio(
     data='detections-test.csv',
     audio_path='test.flac',
-    prediction_column='common_name',
-    form_config='form-review.yaml',
-    output='observations.jsonl',
+    inline=True
 ).open()
 ```
 
-### Inline mode
+### With a review form
 
-Embed the widget directly below the notebook cell:
+In this example a configuration-file-path for "review-form", is passed. The user is now able to review each clip. The data is saved to the `output` file, and may also be directly inspected using `ja.output()`
+
+![Review Form](assets/app-no.png)
+
 
 ```python
 ja = JupyterAudio(
     data='detections-test.csv',
     audio_path='test.flac',
-    form_config='form-review.yaml',
-    output='reviews.csv',
-    inline=True,
-    height=900,
+    prediction_column='common_name',
+    form_config='config/form-review.yaml',
+    output='outputs/observations.jsonl',
 )
 ja.open()
 ```
 
-### Accessing results
+```yaml
+# config/form-review.yaml
+is_valid_form:
+  - title: 
+      value: 'REVIEW CLIP'
+      progress_tracker: true
+  - is_valid_select: true
+  - textbox:
+      label: notes
+      column: notes
+  - annotation:             
+        start_time:           
+          label: Start        
+          column: start_time  
+          source_value: start_time
+        end_time:     
+          label: End
+          column: end_time
+          source_value: end_time                                
+        tools: start_end_time_select                     
+no_form:
+  - select:
+      label: verified name
+      column: verified_common_name
+      required: true
+      items:
+        path: data/categories.csv
+        value: common_name
+  - select:
+      label: verif. confidence
+      column: verification_confidence
+      items:
+        - low
+        - medium
+        - high
+submission_buttons:
+  line: true
+  next:
+    label: Skip
+  submit:
+    label: Verify
+```
+
+
+
+### Accessing Data
 
 ```python
 ja.source       # the input DataFrame
