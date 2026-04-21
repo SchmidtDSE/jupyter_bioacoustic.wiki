@@ -8,7 +8,7 @@ Browse a table of audio clips, play each one with a spectrogram, and optionally 
 
 ## Key Features
 
-- **Clip table** with sorting, filtering, pagination, and configurable columns
+- **Clip table** with sorting, GUI filter builder (column/operator/value dropdowns + filter chips), pagination, and configurable columns
 - **Spectrogram player** with mel/plain STFT, buffer overlays, playback, and spectrogram capture
 - **Annotation tools** for marking time positions and frequency-time bounding boxes directly on the spectrogram
 - **Configurable forms** driven entirely by YAML — build review or annotation workflows with any combination of inputs

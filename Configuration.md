@@ -6,7 +6,11 @@ All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON 
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | DataFrame / str / dict | *required* | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets, columns}`. See [Data Sources](#data-sources). |
+| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets, columns}`. See [Data Sources](#data-sources). |
+| `data_path` | str | `None` | Explicit file path for data. Can be used instead of or to override `data`. |
+| `data_url` | str | `None` | Explicit URL for data. Can be used instead of or to override `data`. |
+| `data_sql` | str | `None` | Explicit SQL query for data. Can be used instead of or to override `data`. |
+| `data_api` | str | `None` | Explicit API endpoint for data. Can be used instead of or to override `data`. |
 | `data_secrets` | dict or list | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. See [Data Secrets](#data-secrets). |
 | `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `prediction_column`, `display_columns`, or all data columns. |
 | `audio` | str or dict | *required* | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api, prefix, suffix, fallback, secrets, property, response_index}`. See [Audio Configuration](#audio-configuration). |
@@ -72,8 +76,6 @@ JupyterAudio(audio='recordings/site-b.flac', config='config.yaml').open()
 ```
 
 Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
-
-![TODO INSERT SCREENSHOT: Example YAML config file alongside the running widget](assets/config-file.png)
 
 ## Data Sources
 
@@ -288,6 +290,8 @@ JupyterAudio(audio='https://example.com/recordings/site-a.flac').open()
 
 The Capture button saves a PNG of the current spectrogram view (including buffer overlays and annotation markers, but not the playhead).
 
+![Capture Spectrograms as PNGs](assets/btn-save-spectrogram.png)
+
 ```python
 JupyterAudio(
     ...,
@@ -297,8 +301,6 @@ JupyterAudio(
 ```
 
 The filename is auto-generated from `prediction_column` and `display_columns` values. For example, a row with `common_name='Olive-sided flycatcher'` and `confidence=0.347` produces `olive-sided-flycatcher.confidence_0p347.png`. A save dialog lets you edit the filename before saving.
-
-![TODO INSERT SCREENSHOT: Capture button in the player controls bar](assets/capture-button.png)
 
 ## Duplicate Entry Prevention
 

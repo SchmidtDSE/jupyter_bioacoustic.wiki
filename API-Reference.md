@@ -12,7 +12,11 @@ from jupyter_bioacoustic import JupyterAudio
 
 ```python
 JupyterAudio(
-    data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required)
+    data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required*)
+    data_path=None,             # explicit file path (overrides data source)
+    data_url=None,              # explicit URL (overrides data source)
+    data_sql=None,              # explicit SQL query (overrides data source)
+    data_api=None,              # explicit API endpoint (overrides data source)
     data_secrets=None,          # auth for data loading ({key, value} pairs)
     data_columns=[],            # columns for clip table
     audio=...,                  # path, URL, column name, or dict (required*)
@@ -42,7 +46,7 @@ JupyterAudio(
 )
 ```
 
-> \* `audio` is not required if `audio_sql` or `audio_api` is provided instead.
+> \* `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_sql` or `audio_api` is provided.
 
 See [Configuration](Configuration) for full parameter documentation.
 
@@ -95,7 +99,7 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | Section | Description |
 |---|---|
 | **Header** | Widget title ("Bioacoustic Reviewer" or "Bioacoustic Annotator") and status message |
-| **Filter bar** | Text input for expression filtering (e.g. `common_name = 'Barred owl' and confidence >= 0.5`) |
+| **Filter bar** | GUI filter builder — column, operator, and value dropdowns with dismissable filter chips |
 | **Clip table** | Sortable, paginated table of input rows. Click to select. |
 | **Pagination** | Page navigation, page size selector (5/10/20/custom) |
 | **Info card** | Time range, prediction value, display columns, Prev/Next buttons |
@@ -104,21 +108,24 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | **Playback bar** | Play/pause, time display, annotation position display |
 | **Form** | Dynamic form built from `form_config` (or read-only review view when `duplicate_entries=False`) |
 
-### Filter Expressions
+### Filter Builder
 
-The filter bar supports these operators:
+The filter bar provides a GUI for building filters without typing expressions. Select a column, operator, and value, then click **+ Add**. Multiple filters are combined with AND logic.
 
-| Operator | Example |
+![User can filter the dataset interactively](assets/filter-form.png)
+
+Column types are auto-detected from the data:
+
+| Column type | Available operators |
 |---|---|
-| `=` | `common_name = 'Barred owl'` |
-| `!=` | `common_name != 'noise'` |
-| `>`, `>=`, `<`, `<=` | `confidence >= 0.5` |
-| `contains` | `common_name contains owl` |
-| `and` | `common_name = 'Barred owl' and confidence >= 0.5` |
+| **Numeric** (float/int) | `=`, `!=`, `>=`, `<=`, `>`, `<`, `is null`, `is not null`, `is empty`, `is not empty` |
+| **String** | `equals`, `not equals`, `starts with`, `ends with`, `contains`, `is null`, `is not null`, `is empty`, `is not empty` |
 
-String values must be quoted with single or double quotes. Numeric values are unquoted.
+Active filters appear as **dismissable chips** below the filter bar. Click the **x** on any chip to remove it, or use **Clear all** to reset.
 
 ### Duplicate Entry Prevention
+
+![Data can be filtered by pending/reviewed/all](assets/list-all.png)
 
 When `duplicate_entries=False` (default):
 
@@ -130,10 +137,5 @@ When `duplicate_entries=False` (default):
 - Selecting a reviewed row shows a read-only key-value summary instead of the form
 - A "Delete this review" button removes the row from the output file and restores the form
 
-![TODO INSERT SCREENSHOT: View mode dropdown with pending/reviewed/all and refresh button](assets/api-view-mode.png)
-
-![TODO INSERT SCREENSHOT: Reviewed row with faded green styling](assets/api-reviewed-row.png)
-
-![TODO INSERT SCREENSHOT: Read-only review result with Delete button](assets/api-reviewed-detail.png)
 
 Matching uses `pass_value` mappings (e.g. `id` → `detection_id`) when available, falling back to `start_time` + `end_time` matching.

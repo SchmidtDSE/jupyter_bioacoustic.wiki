@@ -30,8 +30,6 @@ JupyterAudio(data='detections.parquet', ...).open()
 JupyterAudio(data='detections.jsonl', ...).open()
 ```
 
-![TODO INSERT SCREENSHOT: Example input CSV in a table view](assets/data-input.png)
-
 ## Output Data
 
 ### Output Formats
@@ -72,7 +70,6 @@ For a review form with `pass_value` (id → detection_id), `is_valid_select`, `t
 | 42 | yes | Clear call | | | brookie | 20260413 |
 | 43 | no | Faint signal | Northern saw-whet owl | high | brookie | 20260413 |
 
-![TODO INSERT SCREENSHOT: Example output CSV showing review results](assets/data-output.png)
 
 ## Accessing Data Programmatically
 

@@ -77,11 +77,13 @@ submission_buttons:
     label: Verify
 ```
 
-![TODO INSERT SCREENSHOT: Review form with is_valid_select, notes, and annotation tool](assets/form-review.png)
+![Review form with is_valid_select, notes, and annotation tool](assets/form-review-yes.png)
 
-![TODO INSERT SCREENSHOT: Review form with no_form section expanded after selecting "no"](assets/form-review-no.png)
+![Review form with no_form section expanded after selecting "no"](assets/form-review-no.png)
 
 ## Annotation Form Structure
+
+![Time Annotation tools](assets/tools-annotate.png)
 
 ```yaml
 title: ANNOTATE CLIP
@@ -119,7 +121,9 @@ submission_buttons:
     label: Submit
 ```
 
-![TODO INSERT SCREENSHOT: Annotation form with species dropdown and annotation tools](assets/form-annotate.png)
+![Time Annotation tools: Start/End Time](assets/tools-annotate-start_end.png)
+![Time Annotation tools: Bounding Box](assets/tools-annotate-bb.png)
+
 
 ## Element Reference
 
@@ -263,6 +267,8 @@ Shorthand `true` uses all defaults. Omit any button you don't want. Static eleme
 
 ## Title and Progress Tracker
 
+![Progress tracker showing session and total counts inline with title](assets/tracker.png)
+
 The `title` element can be a simple string or include an inline progress tracker:
 
 ```yaml
@@ -282,8 +288,6 @@ The progress tracker shows:
 - `total N/M` — total reviewed (from output file + current session) out of input rows
 - `session N/M` — appears after first submit in current session
 - `accuracy N%` — appears only for review forms (has `is_valid_select`)
-
-![TODO INSERT SCREENSHOT: Progress tracker showing session and total counts inline with title](assets/progress-tracker.png)
 
 ## Output Column Order
 
