@@ -108,21 +108,6 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | **Playback bar** | Play/pause, time display, annotation position display |
 | **Form** | Dynamic form built from `form_config` (or read-only review view when `duplicate_entries=False`) |
 
-### Filter Builder
-
-The filter bar provides a GUI for building filters without typing expressions. Select a column, operator, and value, then click **+ Add**. Multiple filters are combined with AND logic.
-
-<img src="assets/filter-form.png" height="100px">
-
-Column types are auto-detected from the data:
-
-| Column type | Available operators |
-|---|---|
-| **Numeric** (float/int) | `=`, `!=`, `>=`, `<=`, `>`, `<`, `is null`, `is not null`, `is empty`, `is not empty` |
-| **String** | `equals`, `not equals`, `starts with`, `ends with`, `contains`, `is null`, `is not null`, `is empty`, `is not empty` |
-
-Active filters appear as **dismissable chips** below the filter bar. Click the **x** on any chip to remove it, or use **Clear all** to reset.
-
 ### Duplicate Entry Prevention
 
 ![Data can be filtered by pending/reviewed/all](assets/list-all.png)

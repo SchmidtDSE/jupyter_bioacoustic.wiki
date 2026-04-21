@@ -336,6 +336,22 @@ JupyterAudio(
 ![Panel For Reviewed Entry](assets/panel-reviewed.png)
 
 
+## Filter Builder
+
+The filter bar provides a GUI for building filters without typing expressions. Select a column, operator, and value, then click **+ Add**. Multiple filters are combined with AND logic.
+
+![User can filter the dataset interactively](assets/filter-form.png)
+
+Column types are auto-detected from the data:
+
+| Column type | Available operators |
+|---|---|
+| **Numeric** (float/int) | `=`, `!=`, `>=`, `<=`, `>`, `<`, `is null`, `is not null`, `is empty`, `is not empty` |
+| **String** | `equals`, `not equals`, `starts with`, `ends with`, `contains`, `is null`, `is not null`, `is empty`, `is not empty` |
+
+Active filters appear as **dismissable chips** below the filter bar. Click the **x** on any chip to remove it, or use **Clear all** to reset.
+
+
 ## Fixed Values via kwargs
 
 Any unrecognised keyword argument is written as a fixed column in every output row:
