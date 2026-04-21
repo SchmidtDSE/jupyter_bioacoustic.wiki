@@ -12,14 +12,23 @@ from jupyter_bioacoustic import JupyterAudio
 
 ```python
 JupyterAudio(
-    data=...,                   # DataFrame or file path (required)
-    audio_path='',              # default audio file path
-    audio_column='',            # column with per-row audio paths
+    data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required)
+    data_secrets=None,          # auth for data loading ({key, value} pairs)
+    data_columns=[],            # columns for clip table
+    audio=...,                  # path, URL, column name, or dict (required*)
+    audio_prefix='',            # prefix joined with /
+    audio_suffix='',            # suffix joined with /
+    audio_fallback='',          # fallback when column value is empty
+    audio_secrets=None,         # auth for audio loading
+    audio_sql=None,             # SQL query to resolve audio path
+    audio_api=None,             # API URL to resolve audio path
+    audio_property=None,        # field to extract from SQL/API response
+    audio_response_index=1,     # 1-based row index for SQL/API response
+    secrets=None,               # global auth fallback (data + audio)
     category_path='',           # path to categories file
     output='',                  # output file path
     prediction_column='',       # column for model predictions
     display_columns=[],         # extra columns for info card
-    data_columns=[],            # columns for clip table
     form_config=None,           # form layout (dict, file path, or None)
     duplicate_entries=False,    # allow multiple submissions per row
     default_buffer=3,           # buffer seconds around each clip
@@ -33,6 +42,8 @@ JupyterAudio(
 )
 ```
 
+> \* `audio` is not required if `audio_sql` or `audio_api` is provided instead.
+
 See [Configuration](Configuration) for full parameter documentation.
 
 ### Methods
@@ -42,7 +53,7 @@ See [Configuration](Configuration) for full parameter documentation.
 Serializes data into kernel variables and opens the widget.
 
 ```python
-ja = JupyterAudio(data='detections.csv', audio_path='test.flac')
+ja = JupyterAudio(data='detections.csv', audio='test.flac')
 ja.open()
 ```
 

@@ -73,7 +73,7 @@ from jupyter_bioacoustic import JupyterAudio
 
 JupyterAudio(
     data='detections-test.csv',
-    audio_path='test.flac',
+    audio='test.flac',
 ).open()
 ```
 
@@ -82,7 +82,7 @@ or using `inline` (within the notebook) mode
 ```python
 JupyterAudio(
     data='detections-test.csv',
-    audio_path='test.flac',
+    audio='test.flac',
     inline=True
 ).open()
 ```
@@ -97,7 +97,7 @@ In this example a configuration-file-path for "review-form", is passed. The user
 ```python
 ja = JupyterAudio(
     data='detections-test.csv',
-    audio_path='test.flac',
+    audio='test.flac',
     prediction_column='common_name',
     form_config='config/form-review.yaml',
     output='outputs/observations.jsonl',

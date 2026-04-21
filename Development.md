@@ -12,7 +12,7 @@ jupyter_bioacoustic/
 ├── categories-small.csv              # 19 species subset
 ├── form-review.yaml                  # example review form config
 ├── CONFIG_FORMS.md                   # full form config specification
-├── demo_tools/                       # analysis and map utilities (not tracked in git)
+├── demo/                       # analysis and map utilities (not tracked in git)
 │   ├── __init__.py
 │   ├── analysis.py                   # histograms, accuracy charts, choropleth maps
 │   └── map_handler.py                # interactive ipyleaflet point/region selection

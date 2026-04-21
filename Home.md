@@ -25,4 +25,5 @@ Browse a table of audio clips, play each one with a spectrogram, and optionally 
 - [Annotation Tools](Annotation-Tools) — Spectrogram interaction tools
 - [Data Schema](Data-Schema) — Input and output formats
 - [API Reference](API-Reference) — `JupyterAudio` class, properties, and methods
+- [Demo](Demo) — Running the demo notebooks
 - [Development](Development) — Project structure, build tasks, architecture

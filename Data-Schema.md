@@ -12,7 +12,7 @@ Pass either a pandas DataFrame or a file path string to the `data` parameter.
 | `start_time` | float | Clip start time (seconds from audio file start) |
 | `end_time` | float | Clip end time (seconds) |
 
-All other columns are optional and can be referenced by `prediction_column`, `display_columns`, `data_columns`, `audio_column`, or `source_value` in form elements.
+All other columns are optional and can be referenced by `prediction_column`, `display_columns`, `data_columns`, `audio`, or `source_value` in form elements.
 
 ### Supported Input Formats
 
@@ -79,7 +79,7 @@ For a review form with `pass_value` (id → detection_id), `is_valid_select`, `t
 The `JupyterAudio` instance provides direct access to both input and output data:
 
 ```python
-ja = JupyterAudio(data=df, audio_path='test.flac', output='reviews.csv', form_config='form.yaml')
+ja = JupyterAudio(data=df, audio='test.flac', output='reviews.csv', form_config='form.yaml')
 ja.open()
 
 ja.source       # the input DataFrame passed as data=

@@ -6,14 +6,23 @@ All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON 
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | DataFrame or str | *required* | Input data. Pass a DataFrame or a file path (`.csv`, `.parquet`, `.jsonl`, `.ndjson`). Must contain `id`, `start_time`, `end_time` columns. |
-| `audio_path` | str | `''` | Default audio file path. Local path or `s3://bucket/key`. Used when `audio_column` is not set or the row value is empty. |
-| `audio_column` | str | `''` | Column in `data` containing per-row audio file paths. Rows with empty values fall back to `audio_path`. At least one of `audio_path` or `audio_column` is required. |
+| `data` | DataFrame / str / dict | *required* | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets, columns}`. See [Data Sources](#data-sources). |
+| `data_secrets` | dict or list | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. See [Data Secrets](#data-secrets). |
+| `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `prediction_column`, `display_columns`, or all data columns. |
+| `audio` | str or dict | *required* | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api, prefix, suffix, fallback, secrets, property, response_index}`. See [Audio Configuration](#audio-configuration). |
+| `audio_prefix` | str | `''` | Prefix added to audio paths (joined with `/`). For URLs, inserted after the protocol. |
+| `audio_suffix` | str | `''` | Suffix appended to audio paths (joined with `/`). |
+| `audio_fallback` | str | `''` | Fallback path/URL used when `audio` is a column name and the row value is empty. |
+| `audio_secrets` | dict or list | `None` | Auth for audio loading (same format as `data_secrets`). |
+| `audio_sql` | str | `None` | SQL query to resolve audio path. Requires `audio_property`. |
+| `audio_api` | str | `None` | API URL to resolve audio path. Requires `audio_property`. |
+| `audio_property` | str | `None` | Field/column to extract from SQL/API response as the audio path. |
+| `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). |
+| `secrets` | dict or list | `None` | Global auth — fallback for both `data_secrets` and `audio_secrets`. |
 | `category_path` | str | `''` | Path to a categories file (e.g. `categories.csv`) used to populate select dropdowns. |
 | `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. |
 | `prediction_column` | str | `''` | Column holding the model's predicted class. When set, the widget title becomes "Bioacoustic Reviewer", the prediction is shown prominently in the info card, and it's used in capture filenames. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
-| `data_columns` | list[str] | `[]` | Ordered list of columns to display in the clip table. When empty, columns are auto-derived from `prediction_column`, `display_columns`, or all data columns. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. Reviewed rows are visually faded in the table, show read-only results instead of the form, and offer a "Delete this review" button. When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
@@ -32,7 +41,7 @@ Any parameter can be set in a YAML or JSON file:
 ```yaml
 # config.yaml
 data: detections.csv
-audio_path: recordings/site-a.flac
+audio: recordings/site-a.flac
 category_path: categories.csv
 prediction_column: common_name
 display_columns: [confidence, rank]
@@ -59,31 +68,221 @@ JupyterAudio(config='config.yaml').open()
 Override any value at call time:
 
 ```python
-JupyterAudio(audio_path='recordings/site-b.flac', config='config.yaml').open()
+JupyterAudio(audio='recordings/site-b.flac', config='config.yaml').open()
 ```
 
 Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 
 ![TODO INSERT SCREENSHOT: Example YAML config file alongside the running widget](assets/config-file.png)
 
-## Per-Row Audio Files
+## Data Sources
 
-Use `audio_column` when each row in your dataset points to a different audio file:
+The `data` parameter accepts multiple source types. The type is auto-detected from the string:
+
+| Pattern | Type | Example |
+|---|---|---|
+| Contains `SELECT ` (case-insensitive) | SQL query | `data="SELECT * FROM 'data.parquet' LIMIT 100"` |
+| Starts with `api::` | API endpoint | `data="api::https://api.example.com/detections"` |
+| Starts with `http://`, `https://`, `s3://`, `gs://` | URL | `data="https://example.com/detections.csv"` |
+| Otherwise | Local file path | `data="detections.csv"` |
+
+### URL auto-detection
+
+When `data` is a URL, the response type is detected automatically:
+- `Content-Type: application/json` → parsed as JSON array → DataFrame
+- JSONL/NDJSON content → parsed line by line
+- Otherwise → downloaded as a file and read based on extension
+
+### SQL queries (duckdb)
+
+SQL queries are executed via [duckdb](https://duckdb.org/) (must be installed: `pip install duckdb`):
+
+```python
+JupyterAudio(
+    data="SELECT * FROM 'detections.parquet' WHERE confidence > 0.5",
+    audio='test.flac',
+).open()
+```
+
+### API endpoints
+
+Force API mode with the `api::` prefix:
+
+```python
+JupyterAudio(
+    data="api::https://api.example.com/v1/detections?project=1",
+    data_secrets={'key': 'Authorization', 'value': 'env:API_TOKEN'},
+).open()
+```
+
+## Data Secrets
+
+`data_secrets` provides authentication for data loading. Pass a dict or list of dicts:
+
+```python
+# Single secret
+data_secrets={'key': 'Authorization', 'value': 'Bearer my-token'}
+
+# Multiple secrets
+data_secrets=[
+    {'key': 'session_id', 'value': 'env:SESSION_ID'},
+    {'key': 'api_key', 'value': 'dialog'},
+]
+```
+
+### Value resolution
+
+| Value | Behavior |
+|---|---|
+| `env:VAR_NAME` | Reads `os.environ['VAR_NAME']`. Raises error if not set. |
+| `dialog` | Prompts the user for input via `getpass` (masked, like a password field). |
+| Anything else | Used as-is (literal value). |
+
+### How secrets are applied
+
+| Data type | Mechanism |
+|---|---|
+| URL / API | Passed as HTTP cookies: `requests.get(url, cookies={key: value})` |
+| SQL (duckdb) | Common S3 keys (`s3_access_key_id`, etc.) are set via `SET` commands. Others are set as environment variables. |
+
+## Audio Configuration
+
+The `audio` parameter is flexible — it accepts a local path, URL/URI, column name, or a dict for explicit control.
+
+### Auto-detection (string)
+
+When `audio` is a string, the type is auto-detected:
+
+| Pattern | Detected as | Example |
+|---|---|---|
+| Starts with `http://`, `https://`, `s3://`, `gs://` | URL/URI | `audio='s3://bucket/recordings/site-a.flac'` |
+| Contains no `/` and no `.` | Column name | `audio='audio_path'` |
+| Otherwise | Local path | `audio='recordings/site-a.flac'` |
+
+### Per-row audio (column mode)
+
+When `audio` is detected as a column name, each row's value in that column is used as the audio path:
 
 ```python
 JupyterAudio(
     data='detections.csv',
-    audio_column='file',            # column containing audio paths
-    audio_path='fallback.flac',     # optional fallback for empty values
+    audio='file',                      # column name
+    audio_fallback='default.flac',     # used when row value is empty
 ).open()
 ```
 
-Resolution order:
-1. If `audio_column` is set and the row has a non-empty value, use that path
-2. Otherwise fall back to `audio_path`
-3. If neither is available, an error is shown
+### Prefix and suffix
 
-![TODO INSERT SCREENSHOT: Widget showing different audio file names in the data table](assets/per-row-audio.png)
+`audio_prefix` and `audio_suffix` are joined to the path with `/`:
+
+```python
+# Local paths: prefix/value/suffix
+JupyterAudio(audio='site-a.flac', audio_prefix='recordings/2024').open()
+# → recordings/2024/site-a.flac
+
+# URLs: prefix inserted after protocol
+JupyterAudio(audio='s3://bucket/key.flac', audio_prefix='project-1').open()
+# → s3://project-1/bucket/key.flac
+
+# Column mode: prefix/suffix applied to the column VALUE
+JupyterAudio(audio='filename', audio_prefix='audio').open()
+# row['filename'] = 'test.flac' → audio/test.flac
+```
+
+### Explicit dict form
+
+For full control (no auto-detection), pass a dict with exactly one of `path`, `url`, `uri`, `column`, `sql`, or `api`:
+
+```python
+JupyterAudio(
+    data='detections.csv',
+    audio={
+        'column': 'audio_path',
+        'prefix': 'audio',
+        'fallback': 'audio/default.flac',
+    },
+).open()
+```
+
+### Audio from SQL or API
+
+When the audio path itself needs to be resolved from a database or API, use the `sql` or `api` key in the audio dict (or the top-level `audio_sql` / `audio_api` parameters). The query/request is executed at init time and the `property` field is extracted from the result.
+
+**Dict form:**
+
+```python
+JupyterAudio(
+    data='detections.csv',
+    audio={
+        'sql': "SELECT file_path FROM recordings WHERE site = 'A' LIMIT 1",
+        'property': 'file_path',
+        'response_index': 1,   # 1-based (default: 1 = first row)
+    },
+).open()
+```
+
+**Top-level params (equivalent):**
+
+```python
+JupyterAudio(
+    data='detections.csv',
+    audio_api='https://api.example.com/v1/recordings?site=A',
+    audio_property='file_url',
+    audio_response_index=1,
+).open()
+```
+
+The resolved audio path is then auto-detected as a URL, column name, or local path and handled accordingly. Top-level params (`audio_sql`, `audio_api`, `audio_property`, `audio_response_index`) override values in the audio dict.
+
+### Audio Secrets
+
+Audio loading can require authentication, just like data loading. Use `audio_secrets` (same format as `data_secrets`) or the global `secrets` parameter as a fallback:
+
+```python
+JupyterAudio(
+    data='detections.csv',
+    audio='s3://private-bucket/recordings/site-a.flac',
+    audio_secrets={'key': 's3_access_key_id', 'value': 'env:AWS_KEY'},
+).open()
+```
+
+Or in the audio dict:
+
+```python
+JupyterAudio(
+    data='detections.csv',
+    audio={
+        'api': 'https://api.example.com/v1/audio',
+        'property': 'url',
+        'secrets': [
+            {'key': 'Authorization', 'value': 'env:API_TOKEN'},
+        ],
+    },
+).open()
+```
+
+**Precedence:** explicit `audio_secrets` param > global `secrets` param > `audio.secrets` dict key.
+
+### S3 / GCS audio
+
+S3 URIs (`s3://bucket/key`) and GCS URIs (`gs://bucket/key`) are supported. S3 uses `boto3` — ensure your AWS credentials are configured:
+
+```python
+JupyterAudio(audio='s3://my-bucket/recordings/site-a.flac').open()
+```
+
+S3 audio uses **partial byte-range downloads** — only the FLAC header (4KB) and the estimated byte range for the requested segment are downloaded, not the entire file. Multi-hour recordings load in seconds.
+
+### HTTPS audio
+
+HTTPS URLs are also supported:
+
+```python
+JupyterAudio(audio='https://example.com/recordings/site-a.flac').open()
+```
+
+> **Note:** When loading audio from an HTTPS URL, the **entire file is downloaded on first access** (there is no byte-range seeking for HTTP). The file is cached locally so subsequent segments from the same recording load instantly. Expect a wait the first time you load a large file.
+
 
 ## Spectrogram Capture
 
@@ -142,7 +341,7 @@ Any unrecognised keyword argument is written as a fixed column in every output r
 ```python
 JupyterAudio(
     data=df,
-    audio_path='test.flac',
+    audio='test.flac',
     form_config='form.yaml',
     output='reviews.csv',
     reviewer_name='brookie guzder-williams',
@@ -152,13 +351,3 @@ JupyterAudio(
 
 Every submitted row will include `reviewer_name` and `review_date`. This is equivalent to adding `fixed_value` entries at the end of the form config.
 
-## S3 Audio
-
-S3 URIs (`s3://bucket/key`) are supported via `boto3`. Ensure your AWS credentials are configured before passing an S3 path:
-
-```python
-JupyterAudio(
-    data='detections.csv',
-    audio_path='s3://my-bucket/recordings/site-a.flac',
-).open()
-```

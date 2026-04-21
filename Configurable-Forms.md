@@ -6,11 +6,11 @@ The review/annotation form is fully driven by a **form config** — a YAML file,
 
 ```python
 # From a YAML file
-JupyterAudio(data='detections.csv', audio_path='test.flac',
+JupyterAudio(data='detections.csv', audio='test.flac',
              form_config='form-review.yaml').open()
 
 # From a Python dict
-JupyterAudio(data='detections.csv', audio_path='test.flac',
+JupyterAudio(data='detections.csv', audio='test.flac',
              form_config={
                  'is_valid_form': [{'is_valid_select': True}],
                  'submission_buttons': {'submit': True},
