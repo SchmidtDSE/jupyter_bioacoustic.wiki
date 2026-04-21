@@ -267,7 +267,7 @@ Shorthand `true` uses all defaults. Omit any button you don't want. Static eleme
 
 ## Title and Progress Tracker
 
-<img src="assets/tracker.png" height="35px">
+<img src="assets/tracker.png" height="30px">
 
 The `title` element can be a simple string or include an inline progress tracker:
 
