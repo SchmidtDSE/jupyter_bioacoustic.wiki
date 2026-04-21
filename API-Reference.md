@@ -112,7 +112,7 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 
 The filter bar provides a GUI for building filters without typing expressions. Select a column, operator, and value, then click **+ Add**. Multiple filters are combined with AND logic.
 
-![User can filter the dataset interactively](assets/filter-form.png)
+<img src="assets/filter-form.png" height="100px">
 
 Column types are auto-detected from the data:
 
