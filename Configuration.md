@@ -290,7 +290,8 @@ JupyterAudio(audio='https://example.com/recordings/site-a.flac').open()
 
 The Capture button saves a PNG of the current spectrogram view (including buffer overlays and annotation markers, but not the playhead).
 
-![Capture Spectrograms as PNGs](assets/btn-save-spectrogram.png)
+<img src="assets/btn-save-spectrogram.png" height="40px">
+
 
 ```python
 JupyterAudio(
@@ -340,7 +341,7 @@ JupyterAudio(
 
 The filter bar provides a GUI for building filters without typing expressions. Select a column, operator, and value, then click **+ Add**. Multiple filters are combined with AND logic.
 
-<img src="assets/filter-form.png" height="100px">
+<img src="assets/filter-form.png" height="125px">
 
 Column types are auto-detected from the data:
 
