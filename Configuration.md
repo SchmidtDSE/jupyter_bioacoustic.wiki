@@ -24,7 +24,7 @@ All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON 
 | `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). |
 | `secrets` | dict or list | `None` | Global auth — fallback for both `data_secrets` and `audio_secrets`. |
 | `category_path` | str | `''` | Path to a categories file (e.g. `categories.csv`) used to populate select dropdowns. |
-| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. |
+| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. When a `form_config` is set and no output is provided, defaults to `review_output-YYMMDD_HHMM.csv` (if `prediction_column` is set) or `annotation_output-YYMMDD_HHMM.csv`. |
 | `prediction_column` | str | `''` | Column holding the model's predicted class. When set, the widget title becomes "Bioacoustic Reviewer", the prediction is shown prominently in the info card, and it's used in capture filenames. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
