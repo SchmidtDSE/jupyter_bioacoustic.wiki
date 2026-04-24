@@ -2,7 +2,7 @@
 
 ## Parameters
 
-All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON config file.
+All parameters can be passed directly to `BioacousticAnnotator()` or set in a YAML/JSON config file.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -12,7 +12,7 @@ All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON 
 | `data_sql` | str | `None` | Explicit SQL query for data. Can be used instead of or to override `data`. |
 | `data_api` | str | `None` | Explicit API endpoint for data. Can be used instead of or to override `data`. |
 | `data_secrets` | dict or list | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. See [Data Secrets](#data-secrets). |
-| `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `prediction_column`, `display_columns`, or all data columns. |
+| `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `ident_column`, `display_columns`, or all data columns. |
 | `audio` | str or dict | *required* | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api, prefix, suffix, fallback, secrets, property, response_index}`. See [Audio Configuration](#audio-configuration). |
 | `audio_prefix` | str | `''` | Prefix added to audio paths (joined with `/`). For URLs, inserted after the protocol. |
 | `audio_suffix` | str | `''` | Suffix appended to audio paths (joined with `/`). |
@@ -24,15 +24,17 @@ All parameters can be passed directly to `JupyterAudio()` or set in a YAML/JSON 
 | `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). |
 | `secrets` | dict or list | `None` | Global auth — fallback for both `data_secrets` and `audio_secrets`. |
 | `category_path` | str | `''` | Path to a categories file (e.g. `categories.csv`) used to populate select dropdowns. |
-| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. When a `form_config` is set and no output is provided, defaults to `review_output-YYMMDD_HHMM.csv` (if `prediction_column` is set) or `annotation_output-YYMMDD_HHMM.csv`. |
-| `prediction_column` | str | `''` | Column holding the model's predicted class. When set, the widget title becomes "Bioacoustic Reviewer", the prediction is shown prominently in the info card, and it's used in capture filenames. |
+| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. When a `form_config` is set and no output is provided, defaults to `review_output-YYMMDD_HHMM.csv` or `annotation_output-YYMMDD_HHMM.csv`. |
+| `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
+| `app_title` | str | `'Jupyter Bioacoustic'` | Custom title shown in the widget header and tab. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. Reviewed rows are visually faded in the table, show read-only results instead of the form, and offer a "Delete this review" button. When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
 | `capture` | bool or str | `True` | Show a Capture button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
 | `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
-| `inline` | bool | `False` | Embed the widget below the cell instead of opening a split-right panel. |
+| `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector in the player controls; a single integer sets a fixed resolution. Prefix an item with `selected::` to set the default (e.g. `[1000, 'selected::2000', 4000]`). |
+| `inline` | bool | `True` | Embed the widget below the cell (default). Set to `False` to open as a split-right panel instead. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
@@ -47,15 +49,31 @@ Any parameter can be set in a YAML or JSON file:
 data: detections.csv
 audio: recordings/site-a.flac
 category_path: categories.csv
-prediction_column: common_name
+ident_column: common_name
 display_columns: [confidence, rank]
 output: observations.jsonl
 
 form_config:
-  is_valid_form:
-    - is_valid_select: true
-    - textbox:
-        label: notes
+  select:
+    label: Is Valid
+    column: is_valid
+    required: true
+    items:
+      - label: 'yes'
+        value: 'yes'
+      - label: 'no'
+        value: 'no'
+        form: correction_form
+  textbox:
+    label: notes
+    column: notes
+  correction_form:
+    - select:
+        label: verified name
+        column: verified_common_name
+        items:
+          path: categories.csv
+          value: common_name
   submission_buttons:
     next:
       label: Skip
@@ -66,13 +84,13 @@ form_config:
 Load it with:
 
 ```python
-JupyterAudio(config='config.yaml').open()
+BioacousticAnnotator(config='config.yaml').open()
 ```
 
 Override any value at call time:
 
 ```python
-JupyterAudio(audio='recordings/site-b.flac', config='config.yaml').open()
+BioacousticAnnotator(audio='recordings/site-b.flac', config='config.yaml').open()
 ```
 
 Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
@@ -100,7 +118,7 @@ When `data` is a URL, the response type is detected automatically:
 SQL queries are executed via [duckdb](https://duckdb.org/) (must be installed: `pip install duckdb`):
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data="SELECT * FROM 'detections.parquet' WHERE confidence > 0.5",
     audio='test.flac',
 ).open()
@@ -111,7 +129,7 @@ JupyterAudio(
 Force API mode with the `api::` prefix:
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data="api::https://api.example.com/v1/detections?project=1",
     data_secrets={'key': 'Authorization', 'value': 'env:API_TOKEN'},
 ).open()
@@ -166,7 +184,7 @@ When `audio` is a string, the type is auto-detected:
 When `audio` is detected as a column name, each row's value in that column is used as the audio path:
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections.csv',
     audio='file',                      # column name
     audio_fallback='default.flac',     # used when row value is empty
@@ -179,15 +197,15 @@ JupyterAudio(
 
 ```python
 # Local paths: prefix/value/suffix
-JupyterAudio(audio='site-a.flac', audio_prefix='recordings/2024').open()
+BioacousticAnnotator(audio='site-a.flac', audio_prefix='recordings/2024').open()
 # → recordings/2024/site-a.flac
 
 # URLs: prefix inserted after protocol
-JupyterAudio(audio='s3://bucket/key.flac', audio_prefix='project-1').open()
+BioacousticAnnotator(audio='s3://bucket/key.flac', audio_prefix='project-1').open()
 # → s3://project-1/bucket/key.flac
 
 # Column mode: prefix/suffix applied to the column VALUE
-JupyterAudio(audio='filename', audio_prefix='audio').open()
+BioacousticAnnotator(audio='filename', audio_prefix='audio').open()
 # row['filename'] = 'test.flac' → audio/test.flac
 ```
 
@@ -196,7 +214,7 @@ JupyterAudio(audio='filename', audio_prefix='audio').open()
 For full control (no auto-detection), pass a dict with exactly one of `path`, `url`, `uri`, `column`, `sql`, or `api`:
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections.csv',
     audio={
         'column': 'audio_path',
@@ -213,7 +231,7 @@ When the audio path itself needs to be resolved from a database or API, use the 
 **Dict form:**
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections.csv',
     audio={
         'sql': "SELECT file_path FROM recordings WHERE site = 'A' LIMIT 1",
@@ -226,7 +244,7 @@ JupyterAudio(
 **Top-level params (equivalent):**
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections.csv',
     audio_api='https://api.example.com/v1/recordings?site=A',
     audio_property='file_url',
@@ -241,7 +259,7 @@ The resolved audio path is then auto-detected as a URL, column name, or local pa
 Audio loading can require authentication, just like data loading. Use `audio_secrets` (same format as `data_secrets`) or the global `secrets` parameter as a fallback:
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections.csv',
     audio='s3://private-bucket/recordings/site-a.flac',
     audio_secrets={'key': 's3_access_key_id', 'value': 'env:AWS_KEY'},
@@ -251,7 +269,7 @@ JupyterAudio(
 Or in the audio dict:
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections.csv',
     audio={
         'api': 'https://api.example.com/v1/audio',
@@ -270,7 +288,7 @@ JupyterAudio(
 S3 URIs (`s3://bucket/key`) and GCS URIs (`gs://bucket/key`) are supported. S3 uses `boto3` — ensure your AWS credentials are configured:
 
 ```python
-JupyterAudio(audio='s3://my-bucket/recordings/site-a.flac').open()
+BioacousticAnnotator(audio='s3://my-bucket/recordings/site-a.flac').open()
 ```
 
 S3 audio uses **partial byte-range downloads** — only the FLAC header (4KB) and the estimated byte range for the requested segment are downloaded, not the entire file. Multi-hour recordings load in seconds.
@@ -280,7 +298,7 @@ S3 audio uses **partial byte-range downloads** — only the FLAC header (4KB) an
 HTTPS URLs are also supported:
 
 ```python
-JupyterAudio(audio='https://example.com/recordings/site-a.flac').open()
+BioacousticAnnotator(audio='https://example.com/recordings/site-a.flac').open()
 ```
 
 > **Note:** When loading audio from an HTTPS URL, the **entire file is downloaded on first access** (there is no byte-range seeking for HTTP). The file is cached locally so subsequent segments from the same recording load instantly. Expect a wait the first time you load a large file.
@@ -294,14 +312,205 @@ The Capture button saves a PNG of the current spectrogram view (including buffer
 
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     ...,
     capture='Save Spectrogram',     # custom button label
     capture_dir='spectrograms',     # save to spectrograms/ directory
 ).open()
 ```
 
-The filename is auto-generated from `prediction_column` and `display_columns` values. For example, a row with `common_name='Olive-sided flycatcher'` and `confidence=0.347` produces `olive-sided-flycatcher.confidence_0p347.png`. A save dialog lets you edit the filename before saving.
+The filename is auto-generated from `ident_column` and `display_columns` values. For example, a row with `common_name='Olive-sided flycatcher'` and `confidence=0.347` produces `olive-sided-flycatcher.confidence_0p347.png`. A save dialog lets you edit the filename before saving.
+
+
+## Spectrogram Zoom
+
+The spectrogram supports interactive zoom and pan for inspecting details in the frequency-time domain.
+
+**Keyboard shortcuts:**
+- `+` / `=` — zoom in (centered on current view)
+- `-` / `_` — zoom out
+- `0` — reset to full view
+
+**Mouse:**
+- **Zoom to selection** — click the ⬚ button in the view bar, then draw a rectangle on the spectrogram. On release, the view zooms to that region. The tool deactivates automatically after each use.
+- **Click and drag** — pan the view when zoomed in (only when no annotation tool is active)
+
+A view bounds bar below the controls shows the current time and frequency ranges. These update live as you zoom and pan.
+
+**Re-render for higher quality:** Client-side zoom crops the existing spectrogram image, which can lose resolution at high zoom levels. To get a sharp view of the zoomed region, select a higher resolution from the **Res** dropdown and click **Update** to re-render at the current view bounds.
+
+```python
+# Fixed resolution (no dropdown)
+BioacousticAnnotator(..., spectrogram_resolution=4000).open()
+
+# Resolution options (dropdown selector, 2000 selected by default)
+BioacousticAnnotator(..., spectrogram_resolution=[1000, 'selected::2000', 4000]).open()
+```
+
+
+## Custom Visualizations
+
+The `visualizations` parameter controls which spectrogram types appear in the dropdown. It accepts a list mixing built-in strings and custom callables.
+
+```python
+# Built-in only (default)
+BioacousticAnnotator(..., visualizations=['plain', 'mel']).open()
+
+# With a custom function
+BioacousticAnnotator(..., visualizations=['plain', 'mel', my_custom_viz]).open()
+
+# With a custom label
+BioacousticAnnotator(..., visualizations=[
+    'plain', 'mel',
+    {'fn': my_custom_viz, 'label': 'My Visualization'},
+]).open()
+```
+
+> **Note:** Custom callables cannot be specified in YAML config files — they must be passed as constructor parameters.
+
+### Callable Signature
+
+```python
+def my_viz(mono: np.ndarray, sr: int, width: int) -> dict:
+```
+
+- `mono` — 1D float32 audio array
+- `sr` — sample rate
+- `width` — requested image width in pixels (from the resolution dropdown)
+
+### Return Dict
+
+The function must return a dict with either `png_bytes` or `matrix`:
+
+**Return a matrix** (uses the built-in dB normalization + magma colormap):
+
+```python
+def my_spectrogram(mono, sr, width):
+    # ... compute 2D magnitude array ...
+    return {
+        'matrix': magnitude_2d,     # 2D numpy array (freq × time)
+        'freq_min': 0.0,
+        'freq_max': sr / 2.0,
+        'freq_scale': 'linear',     # 'linear', 'mel', 'log', or callable
+        'matrix_scale': 'linear',   # 'linear' (default) or 'db'
+    }
+```
+
+Set `matrix_scale` to `'db'` if the matrix values are already in decibels (e.g. from OpenSoundscape or librosa's `power_to_db`). This skips the redundant `20 * log10()` conversion so the output matches the source library's native appearance. If omitted, the renderer auto-detects: matrices with negative values are assumed to be in dB.
+
+**Return PNG bytes** — use `vis.render_png()` for custom colormaps/dynamic range, or render with matplotlib directly for full layout control:
+
+```python
+def my_visualization(mono, sr, width):
+    fig, ax = plt.subplots(figsize=(width/100, 5), dpi=100)
+    # ... custom rendering ...
+    buf = io.BytesIO()
+    fig.savefig(buf, format='png', dpi=100, bbox_inches='tight', pad_inches=0)
+    plt.close(fig)
+    return {
+        'png_bytes': buf.getvalue(),
+        'freq_min': 0.0,
+        'freq_max': sr / 2.0,
+        'freq_scale': 'linear',
+    }
+```
+
+### Frequency Scale
+
+The `freq_scale` field controls how the y-axis labels and annotation coordinates map to the image:
+
+| Value | Mapping |
+|---|---|
+| `'linear'` | Linear frequency (default) |
+| `'mel'` | Mel scale |
+| `'log'` | Logarithmic scale |
+| `callable` | Custom: `fn(freq, freq_min, freq_max) → 0..1 fraction`. Pre-computed as a 256-point LUT. |
+
+Example custom scale:
+
+```python
+def sqrt_scale(freq, freq_min, freq_max):
+    return (np.sqrt(freq) - np.sqrt(freq_min)) / (np.sqrt(freq_max) - np.sqrt(freq_min))
+
+def my_viz(mono, sr, width):
+    return {
+        'matrix': magnitude_2d,
+        'freq_min': 0.0,
+        'freq_max': sr / 2.0,
+        'freq_scale': sqrt_scale,   # callable
+    }
+```
+
+### Built-in Visualizations Module
+
+The `jupyter_bioacoustic.utils.visualizations` module provides ready-to-use visualization functions and utilities:
+
+**Functions** (all take `mono, sr, width`):
+
+| Name | Description |
+|---|---|
+| `spectrogram` / `plain` | Linear STFT |
+| `mel` | Mel-scale spectrogram |
+| `log_frequency` | Log-resampled STFT |
+| `bandpass` | Frequency-band extraction |
+| `waveform` | Amplitude waveform (PNG) |
+
+All can be referenced by string name in the `visualizations` parameter (e.g. `'log_frequency'`).
+
+**Utilities:**
+
+- `render_png(matrix, width, cmap, matrix_scale, dynamic_range_db)` — renders a 2D matrix to PNG bytes with dB normalization and colormap. Useful for custom visualizations that compute their own matrix but want standard rendering.
+- `plot(viz_dict, cmap, **kwargs)` — renders any viz dict as a matplotlib figure. Returns `(fig, ax)`. Handles `freq_scale` for correct axis labels on log/mel spectrograms.
+
+**Standalone usage:**
+
+```python
+from jupyter_bioacoustic.utils import visualizations as vis
+
+result = vis.log_frequency(mono, sr, 2000)
+fig, ax = vis.plot(result, cmap='inferno')
+```
+
+
+## Keyboard Shortcuts
+
+Shortcuts are active when the corresponding component is focused (click on it first).
+
+### Spectrogram
+
+| Key | Action |
+|---|---|
+| `+` / `=` | Zoom in |
+| `-` / `_` | Zoom out |
+| `0` | Reset zoom to full view |
+| Arrow keys | Pan when zoomed in |
+| `Space` | Toggle play / pause |
+| `Shift+Space` | Play from beginning |
+| `Delete` / `Backspace` | Remove the active multibox entry (multibox tool only) |
+
+### Clip Table
+
+| Key | Action |
+|---|---|
+| `Up` / `Down` | Move highlight to previous / next row (preview only, does not load audio) |
+| `Enter` | Select and load the highlighted row |
+| `Left` / `Right` | Select and load the previous / next row (immediate, skips highlight) |
+
+### Form
+
+| Key | Action |
+|---|---|
+| `Enter` | Submit the form (when all required fields are filled). Does not fire inside text inputs or textareas. |
+
+### Select Filter Box
+
+When a select has `filter_box: true` and the filter input is focused:
+
+| Key | Action |
+|---|---|
+| `Up` / `Down` | Move selection highlight in the dropdown |
+| `Enter` | Confirm the highlighted option, collapse the list, and clear the filter |
+
 
 ## Duplicate Entry Prevention
 
@@ -320,13 +529,13 @@ By default (`duplicate_entries=False`), each input row can only be submitted onc
 - On load, the widget starts at the first pending row
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     ...,
     duplicate_entries=False,    # default — each row reviewed once
 ).open()
 
 # To allow multiple submissions per row:
-JupyterAudio(
+BioacousticAnnotator(
     ...,
     duplicate_entries=True,
 ).open()
@@ -358,7 +567,7 @@ Active filters appear as **dismissable chips** below the filter bar. Click the *
 Any unrecognised keyword argument is written as a fixed column in every output row:
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data=df,
     audio='test.flac',
     form_config='form.yaml',

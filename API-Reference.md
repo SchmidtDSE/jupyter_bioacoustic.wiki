@@ -1,17 +1,17 @@
 # API Reference
 
-## JupyterAudio
+## BioacousticAnnotator
 
 The main class for creating bioacoustic review and annotation widgets.
 
 ```python
-from jupyter_bioacoustic import JupyterAudio
+from jupyter_bioacoustic import BioacousticAnnotator
 ```
 
 ### Constructor
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required*)
     data_path=None,             # explicit file path (overrides data source)
     data_url=None,              # explicit URL (overrides data source)
@@ -31,14 +31,17 @@ JupyterAudio(
     secrets=None,               # global auth fallback (data + audio)
     category_path='',           # path to categories file
     output='',                  # output file path
-    prediction_column='',       # column for model predictions
+    ident_column='',            # identifying column (shown first, no label)
+    app_title='Jupyter Bioacoustic',  # widget header title
     display_columns=[],         # extra columns for info card
     form_config=None,           # form layout (dict, file path, or None)
     duplicate_entries=False,    # allow multiple submissions per row
     default_buffer=3,           # buffer seconds around each clip
     capture=True,               # capture button (True/False/string)
     capture_dir='',             # directory for capture files
-    inline=False,               # embed below cell vs split-right panel
+    spectrogram_resolution=[1000, 2000, 4000],  # image width(s) in px
+    visualizations=['plain', 'mel'],  # strings, callables, or {fn, label} dicts
+    inline=True,                # embed below cell (default) vs split-right panel
     width='100%',               # inline widget width
     height=900,                 # inline widget height
     config=None,                # path to YAML/JSON config file
@@ -57,7 +60,7 @@ See [Configuration](Configuration) for full parameter documentation.
 Serializes data into kernel variables and opens the widget.
 
 ```python
-ja = JupyterAudio(data='detections.csv', audio='test.flac')
+ja = BioacousticAnnotator(data='detections.csv', audio='test.flac')
 ja.open()
 ```
 
@@ -89,7 +92,7 @@ ja.source           # pandas DataFrame
 ja.source.shape     # (1500, 11)
 ```
 
-![You can access the source data and output data directly from the JupyterAudio instance](assets/analysis-county.png)
+![You can access the source data and output data directly from the BioacousticAnnotator instance](assets/analysis-county.png)
 
 
 ## Widget Sections
@@ -98,15 +101,18 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 
 | Section | Description |
 |---|---|
-| **Header** | Widget title ("Bioacoustic Reviewer" or "Bioacoustic Annotator") and status message |
+| **Header** | Widget title (configurable via `app_title`, default "Jupyter Bioacoustic") and status message |
 | **Filter bar** | GUI filter builder — column, operator, and value dropdowns with dismissable filter chips |
-| **Clip table** | Sortable, paginated table of input rows. Click to select. |
+| **Clip table** | Sortable, paginated table of input rows. Click or keyboard navigate to select. |
 | **Pagination** | Page navigation, page size selector (5/10/20/custom) |
 | **Info card** | Time range, prediction value, display columns, Prev/Next buttons |
-| **Player controls** | Spectrogram type (plain/mel), buffer, start/end inputs, Update button, Capture button |
-| **Spectrogram** | Canvas with spectrogram image, buffer overlay, playhead, and annotation overlays |
-| **Playback bar** | Play/pause, time display, annotation position display |
-| **Form** | Dynamic form built from `form_config` (or read-only review view when `duplicate_entries=False`) |
+| **Player controls** | Spectrogram type (plain/mel), resolution selector, buffer, start/end inputs, Update button, Capture button |
+| **View bounds** | Current time and frequency range display (updates with zoom/pan), Reset Zoom button |
+| **Spectrogram** | Canvas with spectrogram image, buffer overlay, playhead, annotation overlays, and zoom/pan support |
+| **Playback bar** | Play/pause (Space to toggle, Shift+Space to restart), time display, annotation position display |
+| **Form** | Dynamic form built from `form_config` (or read-only review view when `duplicate_entries=False`). Enter to submit. |
+
+See [Keyboard Shortcuts](Configuration#keyboard-shortcuts) for the full reference.
 
 ### Duplicate Entry Prevention
 

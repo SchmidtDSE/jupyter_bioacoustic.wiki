@@ -25,9 +25,9 @@ When `data` is a file path string, the format is inferred from the extension:
 | `.jsonl`, `.ndjson` | Line-delimited JSON |
 
 ```python
-JupyterAudio(data='detections.csv', ...).open()
-JupyterAudio(data='detections.parquet', ...).open()
-JupyterAudio(data='detections.jsonl', ...).open()
+BioacousticAnnotator(data='detections.csv', ...).open()
+BioacousticAnnotator(data='detections.parquet', ...).open()
+BioacousticAnnotator(data='detections.jsonl', ...).open()
 ```
 
 ## Output Data
@@ -43,10 +43,10 @@ Format is inferred from the `output` file extension. Parent directories are crea
 | `.jsonl`, `.ndjson`, *(other)* | Line-delimited JSON | One JSON object per line (default) |
 
 ```python
-JupyterAudio(..., output='reviews.csv').open()
-JupyterAudio(..., output='reviews.parquet').open()
-JupyterAudio(..., output='reviews.jsonl').open()
-JupyterAudio(..., output='results/reviews.csv').open()  # creates results/ dir
+BioacousticAnnotator(..., output='reviews.csv').open()
+BioacousticAnnotator(..., output='reviews.parquet').open()
+BioacousticAnnotator(..., output='reviews.jsonl').open()
+BioacousticAnnotator(..., output='results/reviews.csv').open()  # creates results/ dir
 ```
 
 ### Output Columns
@@ -56,7 +56,7 @@ Output columns are determined entirely by the form config. Each submit writes on
 Additional columns come from:
 - **`pass_value`** — values from the input row (e.g. passing `id` as `detection_id`)
 - **`fixed_value`** — constant values defined in the form config
-- **`**kwargs`** — extra keyword arguments passed to `JupyterAudio()`
+- **`**kwargs`** — extra keyword arguments passed to `BioacousticAnnotator()`
 - **`annotation`** — time and frequency values from annotation tools
 
 Column order in the output matches the order elements appear in the form config. `**kwargs` are appended after all config elements.
@@ -73,10 +73,10 @@ For a review form with `pass_value` (id → detection_id), `is_valid_select`, `t
 
 ## Accessing Data Programmatically
 
-The `JupyterAudio` instance provides direct access to both input and output data:
+The `BioacousticAnnotator` instance provides direct access to both input and output data:
 
 ```python
-ja = JupyterAudio(data=df, audio='test.flac', output='reviews.csv', form_config='form.yaml')
+ja = BioacousticAnnotator(data=df, audio='test.flac', output='reviews.csv', form_config='form.yaml')
 ja.open()
 
 ja.source       # the input DataFrame passed as data=

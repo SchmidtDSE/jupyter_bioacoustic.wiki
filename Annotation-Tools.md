@@ -11,6 +11,7 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 | `time_select` | Single draggable vertical line | `start_time` |
 | `start_end_time_select` | Two draggable vertical lines (constrained — can't cross) | `start_time`, `end_time` |
 | `bounding_box` | Click+drag rectangle with individually draggable edges | `start_time`, `end_time`, `min_frequency`, `max_frequency` |
+| `multibox` | Draw multiple bounding boxes, each with optional per-box form. Submits one row per box. | `start_time`, `end_time`, `min_frequency`, `max_frequency` + per-box form values |
 
 ## Configuration
 
@@ -110,3 +111,67 @@ All annotation tools show their current values in:
 2. **Signal time display** in the playback bar — shows formatted time and frequency values
 
 Values for all configured fields are always written to the output regardless of which tool is currently active.
+
+## Multibox
+
+The `multibox` tool allows drawing multiple bounding boxes on a single spectrogram. Each box is color-coded and can optionally have its own form (e.g. a species select per box). On submit, one output row is written per box.
+
+### Configuration
+
+```yaml
+annotation:
+  start_time:
+    label: start
+    column: start_time
+    source_value: start_time
+  end_time:
+    label: end
+    column: end_time
+    source_value: end_time
+  min_frequency:
+    label: min freq
+    column: min_freq
+  max_frequency:
+    label: max freq
+    column: max_freq
+  tools:
+    - bounding_box
+    - multibox
+  form: box_form
+
+dynamic_forms:
+  box_form:
+    - select:
+        label: species
+        column: common_name
+        required: true
+        items:
+          path: data/categories.csv
+          value: common_name
+```
+
+### Interaction
+
+- **Draw** on empty space to create a new box
+- **Click** an existing box to select it (highlighted with solid border and corner handles)
+- **Drag edges** of the active box to resize
+- **Delete** or **Backspace** key removes the active box
+- **× button** on each box card in the form also removes it
+
+### Per-tool forms via `annotation.form`
+
+The `annotation.form` key references a section in `dynamic_forms`. Its behavior depends on the active tool:
+
+- **For `multibox`:** each box gets its own instance of the form. Form values are merged with each box's bounds on submit.
+- **For all other tools** (`time_select`, `start_end_time_select`, `bounding_box`): a single instance of the form is shown alongside the annotation inputs. Values are included in the output row.
+
+If `form` is omitted, no additional form is shown — only the annotation time/frequency inputs.
+
+### Submit behavior
+
+On submit, N rows are written (one per box). Each row contains:
+- All main form values (pass_values, fixed_values, selects, textboxes, etc.)
+- That box's time/frequency bounds
+- That box's per-box form values
+
+Submit is disabled when no boxes have been drawn.

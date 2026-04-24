@@ -17,7 +17,7 @@ jupyter_bioacoustic/
 │   ├── analysis.py                   # histograms, accuracy charts, choropleth maps
 │   └── map_handler.py                # interactive ipyleaflet point/region selection
 └── jupyter_bioacoustic/              # Python package + TypeScript source
-    ├── api.py                        # JupyterAudio class
+    ├── api.py                        # BioacousticAnnotator class
     ├── __init__.py
     ├── package.json
     ├── tsconfig.json
@@ -50,7 +50,7 @@ For Python-only changes (e.g. `api.py`), restart the kernel — no build step ne
 
 ### Python → TypeScript Bridge
 
-`JupyterAudio.open()` serializes all configuration into kernel namespace variables:
+`BioacousticAnnotator.open()` serializes all configuration into kernel namespace variables:
 
 | Variable | Content |
 |---|---|
@@ -66,7 +66,7 @@ For Python-only changes (e.g. `api.py`), restart the kernel — no build step ne
 | `_BA_CAPTURE` | Capture button label (empty = hidden) |
 | `_BA_CAPTURE_DIR` | Capture directory |
 | `_BA_DUPLICATE_ENTRIES` | `'true'` or `''` |
-| `_BA_INSTANCE` | Reference to the JupyterAudio instance |
+| `_BA_INSTANCE` | Reference to the BioacousticAnnotator instance |
 
 Then triggers the widget via `display(Javascript(...))`:
 - Default mode: `window._bioacousticApp.commands.execute('bioacoustic:open')`

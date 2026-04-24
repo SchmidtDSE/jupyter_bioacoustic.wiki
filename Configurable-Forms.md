@@ -1,37 +1,31 @@
 # Configurable Forms
 
-The review/annotation form is fully driven by a **form config** — a YAML file, JSON file, or Python dict passed via the `form_config` parameter. When no form config is provided, the widget operates as a visualizer/player with no form section.
+The annotation form is fully driven by a **form config** — a YAML file, JSON file, or Python dict passed via the `form_config` parameter. The same form system can be used for collecting new data (annotation) or for reviewing and validating existing data such as model outputs. When no form config is provided, the widget operates as a player/visualizer with no form section.
 
 ## Loading a Form Config
 
 ```python
 # From a YAML file
-JupyterAudio(data='detections.csv', audio='test.flac',
-             form_config='form-review.yaml').open()
+BioacousticAnnotator(data='detections.csv', audio='test.flac',
+             form_config='form.yaml').open()
 
 # From a Python dict
-JupyterAudio(data='detections.csv', audio='test.flac',
+BioacousticAnnotator(data='detections.csv', audio='test.flac',
              form_config={
-                 'is_valid_form': [{'is_valid_select': True}],
+                 'select': {'label': 'species', 'column': 'common_name',
+                            'items': ['sparrow', 'owl', 'warbler']},
                  'submission_buttons': {'submit': True},
              }).open()
 
 # Embedded in the main config.yaml under a form_config key
-JupyterAudio(config='config.yaml').open()
+BioacousticAnnotator(config='config.yaml').open()
 ```
 
-## Form Types
+If `submission_buttons` is omitted, a default Submit button is added automatically.
 
-There are two form types, determined by which top-level key is present:
+## Form Structure
 
-| Form type | Key | Widget title |
-|---|---|---|
-| **Review** | `is_valid_form` | Bioacoustic Reviewer |
-| **Annotate** | `annotate_form` | Bioacoustic Annotator |
-
-## Review Form Structure
-
-A review form may contain up to four sections:
+A form config is a YAML/JSON object whose top-level keys are either **elements** rendered directly in the form or **named sections** (arrays of elements) that can be shown/hidden based on user selections.
 
 ```yaml
 title:
@@ -42,22 +36,22 @@ pass_value:
   source_column: id
   column: detection_id
 
-is_valid_form:                   # always visible; must contain one is_valid_select
-  - is_valid_select: true
-  - textbox:
-      label: notes
-      column: notes
-  - annotation:
-      start_time:
-        label: signal start
-        column: signal_start_time
-        source_value: start_time
-      tools: time_select
+select:
+  label: Is Valid
+  column: is_valid
+  required: true
+  items:
+    - label: 'yes'
+      value: 'yes'
+    - label: 'no'
+      value: 'no'
+      form: correction_form
 
-yes_form:                        # shown only when is_valid = yes (optional)
-  - ...
+textbox:
+  label: notes
+  column: notes
 
-no_form:                         # shown only when is_valid = no (optional)
+correction_form:
   - select:
       label: verified name
       column: verified_common_name
@@ -77,41 +71,72 @@ submission_buttons:
     label: Verify
 ```
 
-![Review form with is_valid_select, notes, and annotation tool](assets/form-review-yes.png)
+![Review form — valid selection](assets/form-review-yes.png)
 
-![Review form with no_form section expanded after selecting "no"](assets/form-review-no.png)
+![Review form — "no" selected, correction section shown](assets/form-review-no.png)
 
-## Annotation Form Structure
+### Conditional Sections via `form:`
 
-![Time Annotation tools](assets/tools-annotate.png)
+Any select item can include a `form:` key that references a **named section** — a top-level key in the config whose value is an array of form elements. When that item is selected, the referenced section is shown; sections referenced by other items in the same select are hidden.
+
+```yaml
+select:
+  label: color
+  column: color
+  items:
+    - label: blue
+      form: blue_questions
+    - label: green
+      form: green_questions
+    - label: red
+      value: very-red
+
+blue_questions:
+  - textbox:
+      label: shade
+      column: blue_shade
+
+green_questions:
+  - number:
+      label: brightness
+      column: green_brightness
+      min: 0
+      max: 100
+```
+
+Selecting "blue" shows `blue_questions` and hides `green_questions`. Selecting "red" hides both (it has no `form:` reference). Multiple selects can each reference their own independent sets of sections.
+
+### Annotation Example
+
+The same form system works for data collection. Here the form collects a species label and annotation markers:
+
+![Annotation tools](assets/tools-annotate.png)
 
 ```yaml
 title: ANNOTATE CLIP
 
-annotate_form:                   # always visible
-  - select:
-      label: common_name
-      column: common_name
-      items:
-        path: categories.csv
-        value: common_name
-  - select:
-      label: confidence
-      column: confidence
-      items: [low, medium, high]
-  - textbox:
-      label: notes
-      column: notes
-  - annotation:
-      start_time:
-        label: start
-        column: start_time
-        source_value: start_time
-      end_time:
-        label: end
-        column: end_time
-        source_value: end_time
-      tools: start_end_time_select
+select:
+  label: common_name
+  column: common_name
+  required: true
+  items:
+    path: categories.csv
+    value: common_name
+
+textbox:
+  label: notes
+  column: notes
+
+annotation:
+  start_time:
+    label: start
+    column: start_time
+    source_value: start_time
+  end_time:
+    label: end
+    column: end_time
+    source_value: end_time
+  tools: start_end_time_select
 
 submission_buttons:
   line: true
@@ -121,8 +146,8 @@ submission_buttons:
     label: Submit
 ```
 
-![Time Annotation tools: Start/End Time](assets/tools-annotate-start_end.png)
-![Time Annotation tools: Bounding Box](assets/tools-annotate-bb.png)
+![Start/End time annotation](assets/tools-annotate-start_end.png)
+![Bounding box annotation](assets/tools-annotate-bb.png)
 
 
 ## Element Reference
@@ -132,10 +157,9 @@ submission_buttons:
 | Element | Description |
 |---|---|
 | `textbox` | Single-line or multiline text input. Set `multiline: true` for a `<textarea>`. |
-| `select` | Dropdown menu. Items from an inline list, file, or integer range. See [Select Items](#select-items). |
+| `select` | Dropdown menu. Items from an inline list, file, or integer range. Supports `form:` for conditional sections, `filter_box` for search, `custom_value` for user-entered values, and `not_available` for a fallback option. See [Select Items](#select-items). |
 | `checkbox` | Single checkbox. Custom `yes_value`/`no_value` supported. |
 | `number` | Numeric input with optional `min`, `max`, `step`, `placeholder`. |
-| `is_valid_select` | Special yes/no dropdown for review mode. Required by default. Controls `yes_form`/`no_form` visibility. |
 | `annotation` | Interactive spectrogram tools. See [Annotation Tools](Annotation-Tools). |
 
 ### Data Elements
@@ -150,7 +174,7 @@ submission_buttons:
 | Element | Description |
 |---|---|
 | `title` | Styled section header. String or `{value, progress_tracker}`. Can appear anywhere. |
-| `progress_tracker` | Shows session and total progress counts. For review forms, includes accuracy percentage. Reads existing output file on load. |
+| `progress_tracker` | Shows session and total progress counts. Reads existing output file on load. |
 | `break` | Inserts a line break. |
 | `line` | Inserts a horizontal divider. |
 | `text` | Displays static text. |
@@ -189,6 +213,71 @@ items:
   - high: High confidence
 ```
 
+### Inline with Form References
+
+```yaml
+items:
+  - label: 'yes'
+    value: 'yes'
+    form: yes_section
+  - label: 'no'
+    value: 'no'
+    form: no_section
+  - label: 'skip'
+    value: 'skip'
+```
+
+When an item has `form:`, the value defaults to the label (and vice versa) if only one is provided.
+
+### Default Selection
+
+Prefix a value with `selected::` to mark it as the initially selected option:
+
+```yaml
+items:
+  - low
+  - selected::medium
+  - high
+```
+
+This also works with the `label`/`value`/`form` format:
+
+```yaml
+items:
+  - label: 'yes'
+    value: 'selected::yes'
+    form: yes_section
+  - label: 'no'
+    value: 'no'
+```
+
+The `selected::` prefix is stripped from the displayed value — it only controls which option starts selected.
+
+### `dynamic_forms` Format
+
+Named form sections inside `dynamic_forms` can be an array of elements or a single element dict:
+
+```yaml
+# Array format
+dynamic_forms:
+  my_form:
+    - select:
+        label: species
+        column: common_name
+        items: [sparrow, owl]
+    - textbox:
+        label: notes
+        column: notes
+
+# Dict format (single element — auto-wrapped to array)
+dynamic_forms:
+  my_form:
+    select:
+      label: species
+      column: common_name
+      items: [sparrow, owl]
+```
+
 ### From a Structured File
 
 ```yaml
@@ -199,6 +288,33 @@ items:
 ```
 
 Supported file formats: `.csv`, `.parquet`, `.jsonl`, `.ndjson`, `.yaml`, `.yml`.
+
+### Filter Box, Custom Values, and Not Available
+
+When loading items from a file, three additional options are available:
+
+```yaml
+items:
+  path: data/categories.csv
+  value: common_name
+  filter_box: true       # adds a text input to filter options (case-insensitive contains)
+  custom_value: true     # shows an "+ Add" button when no exact match, allowing user-entered values
+  not_available: true    # prepends a "not-available" fallback option
+```
+
+**`filter_box`** adds a text input next to the dropdown. As you type, options that don't contain the filter string (case-insensitive) are hidden. Useful for selects with hundreds of items.
+
+**`custom_value`** (requires `filter_box`) shows an **+ Add** button when the typed filter has no exact match. Clicking it adds the typed text as a new option and selects it.
+
+**`not_available`** prepends a fallback option to the list. Accepts several formats:
+
+```yaml
+not_available: true                      # label and value = "not-available"
+not_available: 'Unknown Species'         # label and value = "Unknown Species"
+not_available:
+  label: 'Unknown Species'
+  value: unknown                         # label = "Unknown Species", value = "unknown"
+```
 
 ### From a Plain Text File
 
@@ -217,37 +333,6 @@ items:
   step: 1     # default 1
 ```
 
-## is_valid_select
-
-The `is_valid_select` element is a special dropdown tied to the review workflow. It must appear exactly once inside `is_valid_form`. When the user selects yes/no, the corresponding `yes_form`/`no_form` section is shown or hidden.
-
-**Simplest form** (defaults to yes/no labels and `is_valid` output column):
-
-```yaml
-- is_valid_select: true
-```
-
-**Custom yes/no strings:**
-
-```yaml
-- is_valid_select:
-    yes: confirmed
-    no: rejected
-```
-
-**Custom labels, values, and column:**
-
-```yaml
-- is_valid_select:
-    column: valid_flag
-    yes:
-      label: 'Yes, correct'
-      value: 1
-    no:
-      label: 'No, wrong'
-      value: 0
-```
-
 ## Submission Buttons
 
 `submission_buttons` is a mapping with three button types:
@@ -263,7 +348,7 @@ submission_buttons:
     icon: true               # show checkmark icon (default true)
 ```
 
-Shorthand `true` uses all defaults. Omit any button you don't want. Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
+Shorthand `true` uses all defaults. Omit any button you don't want. If `submission_buttons` is omitted entirely, a default Submit button is added. Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
 
 ## Title and Progress Tracker
 
@@ -285,14 +370,9 @@ progress_tracker: true
 ```
 
 The progress tracker shows:
-- `total N/M` — total reviewed (from output file + current session) out of input rows
+- `total N/M` — total submitted (from output file + current session) out of input rows
 - `session N/M` — appears after first submit in current session
-- `accuracy N%` — appears only for review forms (has `is_valid_select`)
 
 ## Output Column Order
 
-The order of elements in the form config determines the column order in the output file. `pass_value` and `fixed_value` elements are included at their position in the config. `**kwargs` from `JupyterAudio()` are appended after all form config elements.
-
-## Complete Examples
-
-See `CONFIG_FORMS.md` in the repository for the full specification with all options and additional examples.
+The order of elements in the form config determines the column order in the output file. `pass_value` and `fixed_value` elements are included at their position in the config. `**kwargs` from `BioacousticAnnotator()` are appended after all form config elements.

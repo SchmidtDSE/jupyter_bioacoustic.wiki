@@ -69,9 +69,9 @@ The widget can be opened in a stand alone panel, or directly in the notebook its
 ### Visualizer only (no form)
 
 ```python
-from jupyter_bioacoustic import JupyterAudio
+from jupyter_bioacoustic import BioacousticAnnotator
 
-JupyterAudio(
+BioacousticAnnotator(
     data='detections-test.csv',
     audio='test.flac',
 ).open()
@@ -80,7 +80,7 @@ JupyterAudio(
 or using `inline` (within the notebook) mode
 
 ```python
-JupyterAudio(
+BioacousticAnnotator(
     data='detections-test.csv',
     audio='test.flac',
     inline=True
@@ -95,10 +95,10 @@ In this example a configuration-file-path for "review-form", is passed. The user
 
 
 ```python
-ja = JupyterAudio(
+ja = BioacousticAnnotator(
     data='detections-test.csv',
     audio='test.flac',
-    prediction_column='common_name',
+    ident_column='common_name',
     form_config='config/form-review.yaml',
     output='outputs/observations.jsonl',
 )
@@ -107,25 +107,33 @@ ja.open()
 
 ```yaml
 # config/form-review.yaml
-is_valid_form:
-  - title: 
-      value: 'REVIEW CLIP'
-      progress_tracker: true
-  - is_valid_select: true
-  - textbox:
-      label: notes
-      column: notes
-  - annotation:             
-        start_time:           
-          label: Start        
-          column: start_time  
-          source_value: start_time
-        end_time:     
-          label: End
-          column: end_time
-          source_value: end_time                                
-        tools: start_end_time_select                     
-no_form:
+title:
+  value: 'REVIEW CLIP'
+  progress_tracker: true
+select:
+  label: Is Valid
+  column: is_valid
+  required: true
+  items:
+    - label: 'yes'
+      value: 'yes'
+    - label: 'no'
+      value: 'no'
+      form: correction_form
+textbox:
+  label: notes
+  column: notes
+annotation:
+  start_time:
+    label: Start
+    column: start_time
+    source_value: start_time
+  end_time:
+    label: End
+    column: end_time
+    source_value: end_time
+  tools: start_end_time_select
+correction_form:
   - select:
       label: verified name
       column: verified_common_name
@@ -157,7 +165,7 @@ ja.source       # the input DataFrame
 ja.output()     # the output file as a DataFrame (cached, reloads after each submit)
 ```
 
-![You can access the source data and output data directly from the JupyterAudio instance](assets/analysis-county.png)
+![You can access the source data and output data directly from the BioacousticAnnotator instance](assets/analysis-county.png)
 
 
 
