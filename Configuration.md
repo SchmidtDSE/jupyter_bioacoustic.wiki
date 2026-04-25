@@ -34,6 +34,7 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `capture` | bool or str | `True` | Show a Capture button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
 | `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
 | `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector in the player controls; a single integer sets a fixed resolution. Prefix an item with `selected::` to set the default (e.g. `[1000, 'selected::2000', 4000]`). |
+| `partial_download` | bool | `True` | Use byte-range downloads for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
 | `inline` | bool | `True` | Embed the widget below the cell (default). Set to `False` to open as a split-right panel instead. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
@@ -291,8 +292,6 @@ S3 URIs (`s3://bucket/key`) and GCS URIs (`gs://bucket/key`) are supported. S3 u
 BioacousticAnnotator(audio='s3://my-bucket/recordings/site-a.flac').open()
 ```
 
-S3 audio uses **partial byte-range downloads** — only the FLAC header (4KB) and the estimated byte range for the requested segment are downloaded, not the entire file. Multi-hour recordings load in seconds.
-
 ### HTTPS audio
 
 HTTPS URLs are also supported:
@@ -301,7 +300,47 @@ HTTPS URLs are also supported:
 BioacousticAnnotator(audio='https://example.com/recordings/site-a.flac').open()
 ```
 
-> **Note:** When loading audio from an HTTPS URL, the **entire file is downloaded on first access** (there is no byte-range seeking for HTTP). The file is cached locally so subsequent segments from the same recording load instantly. Expect a wait the first time you load a large file.
+### Partial byte-range downloads
+
+By default (`partial_download=True`), remote audio files (S3, HTTPS, GCS) are loaded using **partial byte-range downloads**:
+
+1. The FLAC header (4 KB) is fetched to determine sample rate and duration
+2. The byte range for the requested segment is estimated (with 25% padding)
+3. Only that range is downloaded and decoded
+
+This means multi-hour recordings load in seconds — only the few MB around the requested clip are transferred.
+
+**Requirements:** Partial downloads require [ffmpeg](https://ffmpeg.org/) to be installed (used via `pydub` to decode the partial FLAC data). Without ffmpeg, the widget falls back to downloading and caching the full file on first access.
+
+```bash
+# Install ffmpeg
+# macOS:
+brew install ffmpeg
+# Ubuntu:
+sudo apt install ffmpeg
+# conda:
+conda install -c conda-forge ffmpeg
+```
+
+To disable partial downloads and always use the full-file cache:
+
+```python
+BioacousticAnnotator(audio='...', partial_download=False).open()
+```
+
+### Standalone audio utilities
+
+The audio loading module can be used independently:
+
+```python
+from jupyter_bioacoustic.utils import audio
+
+# Partial byte-range read (requires ffmpeg)
+raw, sr = audio.read_segment('https://example.com/recording.flac', start_sec=100, dur_sec=15)
+
+# Force full download
+raw, sr = audio.read_segment('s3://bucket/key.flac', start_sec=0, dur_sec=10, partial=False)
+```
 
 
 ## Spectrogram Capture

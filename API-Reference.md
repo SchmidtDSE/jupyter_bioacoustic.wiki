@@ -41,6 +41,7 @@ BioacousticAnnotator(
     capture_dir='',             # directory for capture files
     spectrogram_resolution=[1000, 2000, 4000],  # image width(s) in px
     visualizations=['plain', 'mel'],  # strings, callables, or {fn, label} dicts
+    partial_download=True,      # byte-range downloads for remote audio (requires ffmpeg)
     inline=True,                # embed below cell (default) vs split-right panel
     width='100%',               # inline widget width
     height=900,                 # inline widget height
