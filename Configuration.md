@@ -523,6 +523,7 @@ Shortcuts are active when the corresponding component is focused (click on it fi
 | `-` / `_` | Zoom out |
 | `0` | Reset zoom to full view |
 | Arrow keys | Pan when zoomed in |
+| Drag playhead | Scrub through audio (works while playing or paused) |
 | `Space` | Toggle play / pause |
 | `Shift+Space` | Play from beginning |
 | `Delete` / `Backspace` | Remove the active multibox entry (multibox tool only) |
