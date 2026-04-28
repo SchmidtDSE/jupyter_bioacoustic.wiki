@@ -83,8 +83,7 @@ or using `inline` (within the notebook) mode
 BioacousticAnnotator(
     data='detections-test.csv',
     audio='test.flac',
-    inline=True
-).open()
+).open(inline=True)
 ```
 
 ### With a review form
@@ -163,6 +162,7 @@ submission_buttons:
 ```python
 ja.source       # the input DataFrame
 ja.output()     # the output file as a DataFrame (cached, reloads after each submit)
+ja.output(force=True)  # force re-read from disk
 ```
 
 ![You can access the source data and output data directly from the BioacousticAnnotator instance](assets/analysis-county.png)

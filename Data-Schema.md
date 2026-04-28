@@ -79,10 +79,11 @@ The `BioacousticAnnotator` instance provides direct access to both input and out
 ja = BioacousticAnnotator(data=df, audio='test.flac', output='reviews.csv', form_config='form.yaml')
 ja.open()
 
-ja.source       # the input DataFrame passed as data=
-ja.output()     # the output file as a DataFrame
+ja.source              # the input DataFrame passed as data=
+ja.output()            # the output file as a DataFrame (cached)
+ja.output(force=True)  # force re-read from disk
 ```
 
 ### Output caching
 
-`ja.output()` lazy-loads the output file and caches the result. The cache is automatically invalidated each time the widget's submit button is pressed, so the next call to `ja.output()` re-reads the file from disk.
+`ja.output()` lazy-loads the output file and caches the result. The cache is automatically invalidated each time the widget's submit button is pressed, so the next call to `ja.output()` re-reads the file from disk. Pass `force=True` to bypass the cache and re-read at any time.

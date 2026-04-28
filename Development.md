@@ -57,7 +57,6 @@ For Python-only changes (e.g. `api.py`), restart the kernel — no build step ne
 | `_BA_DATA` | Input DataFrame as JSON (records orientation) |
 | `_BA_AUDIO_PATH` | Default audio file path |
 | `_BA_AUDIO_COL` | Audio column name |
-| `_BA_CATEGORY_PATH` | Categories file path |
 | `_BA_OUTPUT` | Output file path |
 | `_BA_PREDICTION_COL` | Prediction column name |
 | `_BA_DISPLAY_COLS` | Display columns as JSON array |

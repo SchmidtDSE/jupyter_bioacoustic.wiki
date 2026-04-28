@@ -29,7 +29,6 @@ BioacousticAnnotator(
     audio_property=None,        # field to extract from SQL/API response
     audio_response_index=1,     # 1-based row index for SQL/API response
     secrets=None,               # global auth fallback (data + audio)
-    category_path='',           # path to categories file
     output='',                  # output file path
     ident_column='',            # identifying column (shown first, no label)
     app_title='Jupyter Bioacoustic',  # widget header title
@@ -42,7 +41,6 @@ BioacousticAnnotator(
     spectrogram_resolution=[1000, 2000, 4000],  # image width(s) in px
     visualizations=['plain', 'mel'],  # strings, callables, or {fn, label} dicts
     partial_download=True,      # byte-range downloads for remote audio (requires ffmpeg)
-    inline=True,                # embed below cell (default) vs split-right panel
     width='100%',               # inline widget width
     height=900,                 # inline widget height
     config=None,                # path to YAML/JSON config file
@@ -56,29 +54,37 @@ See [Configuration](Configuration) for full parameter documentation.
 
 ### Methods
 
-#### `open()`
+#### `open(inline=True)`
 
 Serializes data into kernel variables and opens the widget.
 
 ```python
 ja = BioacousticAnnotator(data='detections.csv', audio='test.flac')
-ja.open()
+ja.open()                # inline (default)
+ja.open(inline=False)    # split-right panel
 ```
 
-- In default mode, opens as a split-right panel
-- With `inline=True`, embeds below the notebook cell
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `inline` | bool | `True` | Embed below the cell (`True`) or open as a split-right panel (`False`). |
+
 - Can be called multiple times (each call creates a new widget instance)
 
-#### `output()`
+#### `output(force=False)`
 
 Returns the output file as a pandas DataFrame. The result is cached and automatically invalidated after each submit.
 
 ```python
-df_out = ja.output()    # reads output file, returns DataFrame
-df_out = ja.output()    # returns cached result (no re-read)
+df_out = ja.output()            # reads output file, returns DataFrame
+df_out = ja.output()            # returns cached result (no re-read)
 # ... user submits a review in the widget ...
-df_out = ja.output()    # cache invalidated, re-reads file
+df_out = ja.output()            # cache invalidated, re-reads file
+df_out = ja.output(force=True)  # force re-read regardless of cache
 ```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `force` | bool | `False` | If `True`, re-read the file even if a cached copy exists. |
 
 Returns `None` if no output path is set or the file doesn't exist yet.
 

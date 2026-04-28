@@ -23,8 +23,7 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `audio_property` | str | `None` | Field/column to extract from SQL/API response as the audio path. |
 | `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). |
 | `secrets` | dict or list | `None` | Global auth — fallback for both `data_secrets` and `audio_secrets`. |
-| `category_path` | str | `''` | Path to a categories file (e.g. `categories.csv`) used to populate select dropdowns. |
-| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. When a `form_config` is set and no output is provided, defaults to `review_output-YYMMDD_HHMM.csv` or `annotation_output-YYMMDD_HHMM.csv`. |
+| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
 | `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
 | `app_title` | str | `'Jupyter Bioacoustic'` | Custom title shown in the widget header and tab. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
@@ -35,7 +34,6 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
 | `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector in the player controls; a single integer sets a fixed resolution. Prefix an item with `selected::` to set the default (e.g. `[1000, 'selected::2000', 4000]`). |
 | `partial_download` | bool | `True` | Use byte-range downloads for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
-| `inline` | bool | `True` | Embed the widget below the cell (default). Set to `False` to open as a split-right panel instead. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
@@ -49,7 +47,6 @@ Any parameter can be set in a YAML or JSON file:
 # config.yaml
 data: detections.csv
 audio: recordings/site-a.flac
-category_path: categories.csv
 ident_column: common_name
 display_columns: [confidence, rank]
 output: observations.jsonl
