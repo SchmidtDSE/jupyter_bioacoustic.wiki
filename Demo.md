@@ -1,12 +1,12 @@
 # Demo
 
-Example notebooks are included in the `demo/` directory of the extension repository. They demonstrate review and annotation workflows with synthetic bioacoustic data.
+Example notebooks are included in the `demo/` directory of the extension repository. They demonstrate player, annotation, review, custom visualization, and data source workflows.
 
 ## Setup
 
 ### 1. Install with demo dependencies
 
-The demo requires additional packages (ipyleaflet, shapely, seaborn, requests) that are not needed for the core extension.
+The demo requires additional packages (ipyleaflet, shapely, seaborn, requests, duckdb, librosa) that are not needed for the core extension.
 
 **With pixi:**
 ```bash
@@ -52,30 +52,41 @@ curl -o audio/test3.flac https://dse-soundhub.s3.us-west-2.amazonaws.com/public/
 
 ### 3. Open a demo notebook
 
-Open `simple-example.ipynb` from the JupyterLab file browser. The notebook demonstrates both review and annotation workflows.
+Open any notebook from the JupyterLab file browser.
 
-## Demo contents
+## Notebooks
+
+| Notebook | Description |
+|---|---|
+| `simple-examples.ipynb` | Player, annotation, and review workflows with progressively complex configs |
+| `visualizations.ipynb` | Built-in visualization types, standalone usage, custom functions (matrix and PNG return) |
+| `visualizations-3rd_party.ipynb` | Integrating OpenSoundscape, Librosa, and SciPy as custom visualizations |
+| `data-parameter-examples.ipynb` | Data sources: file paths, DataFrames, SQL (DuckDB), API, dict form, per-row audio |
+| `geo-analysis-example.ipynb` | Geographic analysis with ipyleaflet maps and county-level filtering |
+
+## Directory Structure
 
 ```
 demo/
-├── simple-example.ipynb              # Review + annotation demo notebook
+├── simple-examples.ipynb
+├── visualizations.ipynb
+├── visualizations-3rd_party.ipynb
+├── data-parameter-examples.ipynb
+├── geo-analysis-example.ipynb
 ├── config/
-│   ├── dev-config-geo-review-simple.yaml
-│   └── dev-config-geo-annotate-simple.yaml
+│   ├── review-simple.yaml
+│   ├── simple-examples-3b.yaml
+│   ├── simple-examples-3c.yaml
+│   ├── simple-examples-3c2.yaml
+│   ├── annotate-multibox.yaml
+│   └── forms/
+│       ├── simple-examples-3a.yaml
+│       └── simple-examples-3c2.yaml
 ├── data/
-│   ├── dev-review.csv                # 1500 synthetic detections
-│   ├── dev-annotate.csv              # 1500 synthetic clips
-│   ├── categories.csv                # 51 species reference
-│   └── categories-small.csv          # 19 species subset
-├── audio/                            # Downloaded FLAC files (not tracked)
-├── outputs/                          # Generated at runtime (not tracked)
-└── spectrograms/                     # Captured PNGs (not tracked)
-```
-
-## Regenerating synthetic data
-
-The input datasets are synthetic. To regenerate:
-
-```bash
-pixi run python demo/scripts/generate_dev_data.py
+│   ├── annotate-data.csv           # 1500 synthetic detections
+│   ├── review-data.csv             # 1500 synthetic review clips
+│   ├── categories.csv              # 51 species reference
+│   └── categories-small.csv        # 19 species subset
+├── audio/                           # Downloaded FLAC files (not tracked)
+└── outputs/                         # Generated at runtime (not tracked)
 ```

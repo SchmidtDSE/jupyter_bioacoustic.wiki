@@ -13,6 +13,9 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `data_api` | str | `None` | Explicit API endpoint for data. Can be used instead of or to override `data`. |
 | `data_secrets` | dict or list | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. See [Data Secrets](#data-secrets). |
 | `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `ident_column`, `display_columns`, or all data columns. |
+| `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). |
+| `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). |
+| `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. |
 | `audio` | str or dict | *required* | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api, prefix, suffix, fallback, secrets, property, response_index}`. See [Audio Configuration](#audio-configuration). |
 | `audio_prefix` | str | `''` | Prefix added to audio paths (joined with `/`). For URLs, inserted after the protocol. |
 | `audio_suffix` | str | `''` | Suffix appended to audio paths (joined with `/`). |
@@ -33,6 +36,7 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `capture` | bool or str | `True` | Show a Capture button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
 | `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
 | `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector in the player controls; a single integer sets a fixed resolution. Prefix an item with `selected::` to set the default (e.g. `[1000, 'selected::2000', 4000]`). |
+| `visualizations` | list | `['plain', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'plain'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
 | `partial_download` | bool | `True` | Use byte-range downloads for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
@@ -162,6 +166,52 @@ data_secrets=[
 |---|---|
 | URL / API | Passed as HTTP cookies: `requests.get(url, cookies={key: value})` |
 | SQL (duckdb) | Common S3 keys (`s3_access_key_id`, etc.) are set via `SET` commands. Others are set as environment variables. |
+
+## Time Columns
+
+By default, the widget expects `start_time` and `end_time` columns in the input data. Use `data_start_time` and `data_end_time` to map different column names, or `data_duration` to compute end times automatically.
+
+```python
+# Custom column names
+BioacousticAnnotator(
+    data='detections.csv',
+    audio='test.flac',
+    data_start_time='begin_sec',
+    data_end_time='finish_sec',
+).open()
+
+# Duration mode — end_time computed as start + duration
+BioacousticAnnotator(
+    data='detections.csv',
+    audio='test.flac',
+    data_start_time='offset',
+    data_duration='length',       # column name
+).open()
+
+# Fixed duration for all clips
+BioacousticAnnotator(
+    data='detections.csv',
+    audio='test.flac',
+    data_duration=5.0,            # 5 seconds per clip
+).open()
+```
+
+In YAML config:
+
+```yaml
+data: detections.csv
+data_start_time: begin_sec
+data_duration: length
+```
+
+Or using the dict form:
+
+```yaml
+data:
+  path: detections.csv
+  start_time: begin_sec
+  duration: length
+```
 
 ## Audio Configuration
 
@@ -594,7 +644,10 @@ Column types are auto-detected from the data:
 | Column type | Available operators |
 |---|---|
 | **Numeric** (float/int) | `=`, `!=`, `>=`, `<=`, `>`, `<`, `is null`, `is not null`, `is empty`, `is not empty` |
+| **Date** (YYYY-MM-DD) | `equals`, `not equals`, `on or after`, `on or before`, `after`, `before`, `is null`, `is not null`, `is empty`, `is not empty` |
 | **String** | `equals`, `not equals`, `starts with`, `ends with`, `contains`, `is null`, `is not null`, `is empty`, `is not empty` |
+
+Column types are auto-detected from the data values. A column is detected as a date if all non-empty values match `YYYY-MM-DD` format. Date comparisons use lexicographic string ordering (which is correct for ISO date format).
 
 Active filters appear as **dismissable chips** below the filter bar. Click the **x** on any chip to remove it, or use **Clear all** to reset.
 

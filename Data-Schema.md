@@ -8,11 +8,18 @@ Pass either a pandas DataFrame or a file path string to the `data` parameter.
 
 | Column | Type | Description |
 |---|---|---|
-| `id` | int | Unique clip / detection ID |
 | `start_time` | float | Clip start time (seconds from audio file start) |
 | `end_time` | float | Clip end time (seconds) |
 
-All other columns are optional and can be referenced by `prediction_column`, `display_columns`, `data_columns`, `audio`, or `source_value` in form elements.
+These column names can be overridden with `data_start_time` and `data_end_time`. Alternatively, use `data_duration` (column name or fixed number) to compute `end_time` from `start_time + duration`. See [Configuration — Time Columns](Configuration#time-columns).
+
+### Recommended Columns
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | int/str | Unique clip / detection ID. Useful for `pass_value` and duplicate entry matching. |
+
+All other columns are optional and can be referenced by `display_columns`, `data_columns`, `audio` (column mode), or `source_value` in form elements.
 
 ### Supported Input Formats
 

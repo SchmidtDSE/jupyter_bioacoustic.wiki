@@ -194,6 +194,81 @@ width: null                 # optional CSS width (int = px, string = CSS value)
 
 > **Note:** When `column` is omitted, the `label` string is used as the output column name. Specify `column` explicitly if your label contains spaces or special characters.
 
+### Element Examples
+
+#### textbox
+
+```yaml
+textbox:
+  label: notes
+  column: notes
+
+# Multiline textarea
+textbox:
+  label: description
+  column: description
+  multiline: true
+  default: ''
+```
+
+#### checkbox
+
+```yaml
+checkbox:
+  label: confirmed
+  column: is_confirmed
+
+# Custom true/false values
+checkbox:
+  label: verified
+  column: verified
+  yes_value: 'verified'
+  no_value: 'unverified'
+  default: false
+```
+
+#### number
+
+```yaml
+number:
+  label: confidence
+  column: confidence_override
+  min: 0
+  max: 1
+  step: 0.01
+  placeholder: '0.0 - 1.0'
+```
+
+#### break / line / text
+
+```yaml
+break: true           # line break (vertical spacing)
+line: true            # horizontal divider
+text: 'Select the species observed in this clip:'
+```
+
+These display elements produce no output columns — they are purely visual.
+
+#### pass_value
+
+```yaml
+# Same column name in input and output
+pass_value: id
+
+# Rename: source column → output column
+pass_value:
+  source_column: id
+  column: detection_id
+```
+
+#### fixed_value
+
+```yaml
+fixed_value:
+  column: review_version
+  value: '2.0'
+```
+
 ## Select Items
 
 The `items` field on a `select` element supports several formats:
@@ -372,6 +447,36 @@ progress_tracker: true
 The progress tracker shows:
 - `total N/M` — total submitted (from output file + current session) out of input rows
 - `session N/M` — appears after first submit in current session
+- `accuracy X%` — when accuracy tracking is configured (see below)
+
+### Accuracy Tracking
+
+The progress tracker can optionally display an accuracy percentage computed from the output data. Configure it by passing an object to `progress_tracker`:
+
+```yaml
+# Explicit value match — counts rows where is_valid == 'yes'
+title:
+  value: REVIEW CLIP
+  progress_tracker:
+    accuracy:
+      column: is_valid
+      value: 'yes'
+
+# Truthy matching — counts rows where is_valid is truthy
+title:
+  value: REVIEW CLIP
+  progress_tracker:
+    accuracy: is_valid
+
+# Shorthand — same as above (column name as string)
+title:
+  value: REVIEW CLIP
+  progress_tracker: is_valid
+```
+
+**Truthy values:** `true`, `1`, `"1.0"`, `"yes"`, `"valid"`, `"true"`, and prefixed variants like `"is_valid"`, `"is-true"`, `"is yes"`.
+
+Accuracy is recomputed after each submit/delete by reading the full output file.
 
 ## Output Column Order
 

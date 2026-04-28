@@ -19,6 +19,9 @@ BioacousticAnnotator(
     data_api=None,              # explicit API endpoint (overrides data source)
     data_secrets=None,          # auth for data loading ({key, value} pairs)
     data_columns=[],            # columns for clip table
+    data_start_time='start_time',  # column name for clip start time
+    data_end_time='end_time',      # column name for clip end time
+    data_duration=None,         # duration column or fixed seconds
     audio=...,                  # path, URL, column name, or dict (required*)
     audio_prefix='',            # prefix joined with /
     audio_suffix='',            # suffix joined with /
