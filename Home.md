@@ -4,6 +4,8 @@ _A JupyterLab plugin for reviewing and annotating bioacoustic audio clips._
 
 ![JupyterBioacoustic Plugin](assets/app-review.png)
 
+A quick walk through of the application can be found here:  https://ju-b586675d6b2c4e24be4c2592af941afe.ecs.us-west-2.on.aws
+
 ## Key Features
 
 - **Clip table** with sorting, GUI for data filtering, pagination, and configurable columns
