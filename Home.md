@@ -4,8 +4,6 @@ _A JupyterLab plugin for reviewing and annotating bioacoustic audio clips._
 
 ![JupyterBioacoustic Plugin](assets/app-review.png)
 
-Browse a table of audio clips, play each one with a spectrogram, and optionally record verification decisions or annotations — all without leaving the notebook. The form layout is fully configurable via YAML; without a form config the widget is a pure visualizer/player.
-
 ## Key Features
 
 - **Clip table** with sorting, GUI for data filtering, pagination, and configurable columns

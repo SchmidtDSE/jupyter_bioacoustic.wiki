@@ -4,6 +4,7 @@
 
 All parameters can be passed directly to `BioacousticAnnotator()` or set in a YAML/JSON config file.
 
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets, columns}`. See [Data Sources](#data-sources). |
@@ -41,58 +42,63 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
-| `**kwargs` | | | Any extra keyword arguments are written as fixed columns in every output row. |
+| `**kwargs` | | | Any extra keyword arguments are written as fixed columns in every output row. For example one could include session data by passing `annotation_date=20260429, annotator_id=1234` | 
 
 ## Config File
 
-Any parameter can be set in a YAML or JSON file:
+For the simple configurations, or during setup the user can pass the configuration parameters directly
+
+```python
+ba = BioacousticAnnotator(
+    data=df, 
+    audio_column='audio_uri',
+    display_columns=['confidence', 'rank']
+    ...)
+ba.open()
+```
+
+For more advanced configurations it is suggested that to use a configurtion file. Config files create a cleaner code-base, and make it easy to use the same setup across mulitple users and/or projects. Note the `form_config` parameter can be passed directly in `config` or as seperate configuration file (allowing different projects to use the same forms). 
+
+Here is an example:
+
+```python
+ba = BioacousticAnnotator(
+    data=df, 
+    audio_column='audio_uri',
+    config='config/example-config.yaml')
+ba.open()
+```
 
 ```yaml
-# config.yaml
-data: detections.csv
-audio: recordings/site-a.flac
+# config/example-config.yaml
 ident_column: common_name
 display_columns: [confidence, rank]
 output: observations.jsonl
+form_config: 'config/forms/example-config.yaml'
+```
 
-form_config:
-  select:
+```yaml
+# config/forms/example-config.yaml
+    select:
     label: Is Valid
     column: is_valid
     required: true
     items:
-      - label: 'yes'
-        value: 'yes'
-      - label: 'no'
-        value: 'no'
+      - value: 'yes'
+      - value: 'no'
         form: correction_form
-  textbox:
-    label: notes
-    column: notes
-  correction_form:
-    - select:
-        label: verified name
-        column: verified_common_name
-        items:
-          path: categories.csv
-          value: common_name
-  submission_buttons:
-    next:
-      label: Skip
-    submit:
-      label: Verify
-```
-
-Load it with:
-
-```python
-BioacousticAnnotator(config='config.yaml').open()
-```
-
-Override any value at call time:
-
-```python
-BioacousticAnnotator(audio='recordings/site-b.flac', config='config.yaml').open()
+dynamic_forms:
+    correction_form:
+      - select:
+          label: corrected species
+          column: corrected_common_name
+          required: true
+          items:
+            path: "data/categories.csv"
+            value: "common_name"
+            required': true
+            filter_box': true
+            not_available': 'Unknown Species'
 ```
 
 Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.

@@ -52,11 +52,11 @@ pixi run lab     # launches JupyterLab
 ```python
 from jupyter_bioacoustic import BioacousticAnnotator
 
-ja = BioacousticAnnotator(data='detections.csv', audio='recording.flac')
+ba = BioacousticAnnotator(data='detections.csv', audio='recording.flac')
 
-ja.open()       # open the application
-ja.source       # the input data as a DataFrame
-ja.output()     # the output file as a DataFrame (cached, reloads after each submit)
+ba.open()       # open the application
+ba.source       # the input data as a DataFrame
+ba.output()     # the output file as a DataFrame (cached, reloads after each submit)
 ```
 
 ---
