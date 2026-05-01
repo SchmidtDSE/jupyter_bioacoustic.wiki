@@ -23,6 +23,11 @@ BioacousticAnnotator(
     data_end_time='end_time',      # column name for clip end time
     data_duration=None,         # duration column or fixed seconds
     audio=...,                  # path, URL, column name, or dict (required*)
+    audio_src=None,             # audio source string (auto-detected as path, URL, or column name)
+    audio_path=None,            # explicit local file path (overrides audio source)
+    audio_url=None,             # explicit URL/URI (overrides audio source)
+    audio_uri=None,             # alias for audio_url
+    audio_column=None,          # explicit column name for per-row audio
     audio_prefix='',            # prefix joined with /
     audio_suffix='',            # suffix joined with /
     audio_fallback='',          # fallback when column value is empty
@@ -32,7 +37,7 @@ BioacousticAnnotator(
     audio_property=None,        # field to extract from SQL/API response
     audio_response_index=1,     # 1-based row index for SQL/API response
     secrets=None,               # global auth fallback (data + audio)
-    output='',                  # output file path
+    output='',                  # output file path or sync config dict
     ident_column='',            # identifying column (shown first, no label)
     app_title='Jupyter Bioacoustic',  # widget header title
     display_columns=[],         # extra columns for info card
@@ -42,7 +47,7 @@ BioacousticAnnotator(
     capture=True,               # capture button (True/False/string)
     capture_dir='',             # directory for capture files
     spectrogram_resolution=[1000, 2000, 4000],  # image width(s) in px
-    visualizations=['plain', 'mel'],  # strings, callables, or {fn, label} dicts
+    visualizations=['linear', 'mel'],  # strings, callables, or {fn, label} dicts
     partial_download=True,      # byte-range downloads for remote audio (requires ffmpeg)
     width='100%',               # inline widget width
     height=900,                 # inline widget height
@@ -51,7 +56,7 @@ BioacousticAnnotator(
 )
 ```
 
-> \* `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_sql` or `audio_api` is provided.
+> \* `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
 
 See [Configuration](Configuration) for full parameter documentation.
 
@@ -91,6 +96,24 @@ df_out = ja.output(force=True)  # force re-read regardless of cache
 
 Returns `None` if no output path is set or the file doesn't exist yet.
 
+#### `sync(dest=None, recursive=None, **kwargs)`
+
+Upload the current output file to the configured remote destination. Calls `jupyter_bioacoustic.audio.io.write()` under the hood.
+
+```python
+ba.sync()                                              # sync to configured URI
+ba.sync(dest='s3://other-bucket/backup.csv')           # override destination
+ba.sync(profile_name='prod', region_name='us-east-1')  # override auth
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `dest` | str | `None` | Override destination URI. Defaults to `output.uri`/`output.url`. |
+| `recursive` | bool | `None` | Override the configured `output.recursive`. |
+| `**kwargs` | | | Auth kwargs passed to `io.write()` (e.g. `profile_name`, `client`). Overrides `output.secrets`. |
+
+Raises `ValueError` if no output path or destination is configured. Raises `FileNotFoundError` if the output file doesn't exist yet.
+
 ### Properties
 
 #### `source`
@@ -116,7 +139,7 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | **Clip table** | Sortable, paginated table of input rows. Click or keyboard navigate to select. |
 | **Pagination** | Page navigation, page size selector (5/10/20/custom) |
 | **Info card** | Time range, prediction value, display columns, Prev/Next buttons |
-| **Player controls** | Spectrogram type (plain/mel), resolution selector, buffer, start/end inputs, Update button, Capture button |
+| **Player controls** | Spectrogram type (linear/mel), resolution selector, buffer, start/end inputs, Update button, Capture button |
 | **View bounds** | Current time and frequency range display (updates with zoom/pan), Reset Zoom button |
 | **Spectrogram** | Canvas with spectrogram image, buffer overlay, playhead, annotation overlays, and zoom/pan support |
 | **Playback bar** | Play/pause (Space to toggle, Shift+Space to restart), time display, annotation position display |

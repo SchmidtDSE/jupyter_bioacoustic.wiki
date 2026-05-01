@@ -1,5 +1,58 @@
 # Development
 
+## Setup
+
+```bash
+git clone https://github.com/SchmidtDSE/jupyter_bioacoustic.git
+cd jupyter_bioacoustic
+pixi run setup   # install deps, build TypeScript, register extension
+pixi run lab     # launch JupyterLab
+```
+
+> If not using pixi, launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.
+
+## Publishing a Release
+
+After TypeScript or Python changes:
+
+```bash
+# 1. Bump version in pyproject.toml and jupyter_bioacoustic/package.json
+
+# 2. Build TypeScript + labextension
+pixi run build
+
+# 3. Verify the labextension is complete
+ls jupyter_bioacoustic/labextension/package.json  # must exist
+
+# 4. Commit everything (source changes + rebuilt labextension)
+git add -A
+git commit -m "v0.5.3: fix dup entires"
+
+# 5. Build the wheel (requires the `dev` pixi environment)
+rm -rf dist/ build/ *.egg-info
+pixi run -e dev python -m build --wheel
+ls dist/*.whl
+
+# 6. Tag and push
+git tag v0.5.3
+git push origin main v0.5.3
+
+# 7. Create GitHub release with the wheel attached
+gh release create v0.5.3 dist/jupyter_bioacoustic-0.5.3-py3-none-any.whl \
+    --title "v0.5.3" --notes "fix dup entires"
+
+# 8. Publish to PyPI
+pixi run -e dev python -m twine upload dist/*.whl
+```
+
+> **Important:** The build step (2) regenerates `jupyter_bioacoustic/labextension/`, which is tracked in git. Always rebuild _before_ committing so the wheel and the tagged commit contain the same JS bundle.
+
+> **Checklist:**
+> - Bump version in both `pyproject.toml` and `jupyter_bioacoustic/package.json`
+> - Verify `jupyter_bioacoustic/labextension/package.json` exists after build
+> - Clean build artifacts before building (`rm -rf dist/ build/ *.egg-info`)
+> - Update the wheel filename in downstream `pyproject.toml` files if the version changed
+
 ## Project Structure
 
 ```
@@ -107,7 +160,7 @@ Communication between sections uses Lumino signals (e.g. `ClipTable` emits row s
 For each selected row, `python.ts` generates a Python snippet that runs in the kernel:
 
 1. **Read audio** — `soundfile` seeks to `start_time - buffer` and reads `duration + 2*buffer` seconds
-2. **Generate spectrogram** — for built-in types (`plain`, `mel`): numpy STFT → optional mel filterbank → base64 PNG via `render_png()`. For custom visualizations: calls the registered Python function
+2. **Generate spectrogram** — for built-in types (`linear`, `mel`): numpy STFT → optional mel filterbank → base64 PNG via `render_png()`. For custom visualizations: calls the registered Python function
 3. **Encode WAV** — `soundfile` writes a WAV segment → base64
 4. Returns JSON: `{png_bytes, wav, duration, sample_rate, freq_min, freq_max, freq_scale}`
 

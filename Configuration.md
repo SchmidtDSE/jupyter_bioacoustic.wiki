@@ -17,7 +17,12 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). |
 | `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). |
 | `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. |
-| `audio` | str or dict | *required* | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api, prefix, suffix, fallback, secrets, property, response_index}`. See [Audio Configuration](#audio-configuration). |
+| `audio` | str or dict | *required** | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api\|src, prefix, suffix, fallback, secrets, property, response_index}`. See [Audio Configuration](#audio-configuration). |
+| `audio_src` | str | `None` | Audio source string (auto-detected as path, URL, or column name). Same as passing a bare string to `audio`. |
+| `audio_path` | str | `None` | Explicit local file path for audio. Can be used instead of or to override `audio`. |
+| `audio_url` | str | `None` | Explicit URL/URI for audio (s3://, gs://, https://). Can be used instead of or to override `audio`. |
+| `audio_uri` | str | `None` | Alias for `audio_url`. |
+| `audio_column` | str | `None` | Explicit column name for per-row audio paths. Can be used instead of or to override `audio`. |
 | `audio_prefix` | str | `''` | Prefix added to audio paths (joined with `/`). For URLs, inserted after the protocol. |
 | `audio_suffix` | str | `''` | Suffix appended to audio paths (joined with `/`). |
 | `audio_fallback` | str | `''` | Fallback path/URL used when `audio` is a column name and the row value is empty. |
@@ -27,7 +32,7 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `audio_property` | str | `None` | Field/column to extract from SQL/API response as the audio path. |
 | `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). |
 | `secrets` | dict or list | `None` | Global auth — fallback for both `data_secrets` and `audio_secrets`. |
-| `output` | str | `''` | Path where rows are appended on each submit. Format inferred from extension (`.csv`, `.parquet`, `.jsonl`). Parent directories are created automatically. When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
+| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets}`. See [Output & Sync](#output--sync). When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
 | `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
 | `app_title` | str | `'Jupyter Bioacoustic'` | Custom title shown in the widget header and tab. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
@@ -37,7 +42,7 @@ All parameters can be passed directly to `BioacousticAnnotator()` or set in a YA
 | `capture` | bool or str | `True` | Show a Capture button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
 | `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
 | `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector in the player controls; a single integer sets a fixed resolution. Prefix an item with `selected::` to set the default (e.g. `[1000, 'selected::2000', 4000]`). |
-| `visualizations` | list | `['plain', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'plain'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
+| `visualizations` | list | `['linear', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'linear'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
 | `partial_download` | bool | `True` | Use byte-range downloads for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
@@ -265,7 +270,7 @@ BioacousticAnnotator(audio='filename', audio_prefix='audio').open()
 
 ### Explicit dict form
 
-For full control (no auto-detection), pass a dict with exactly one of `path`, `url`, `uri`, `column`, `sql`, or `api`:
+For full control (no auto-detection), pass a dict with exactly one of `path`, `url`, `uri`, `column`, `sql`, `api`, or `src`:
 
 ```python
 BioacousticAnnotator(
@@ -383,17 +388,74 @@ BioacousticAnnotator(audio='...', partial_download=False).open()
 
 ### Standalone audio utilities
 
-The audio loading module can be used independently:
+The audio IO module can be used independently for reading, writing, and listing files across local, S3, GCS, and HTTPS backends. See [Audio IO](Audio-IO) for the full module reference.
 
 ```python
-from jupyter_bioacoustic.utils import audio
+from jupyter_bioacoustic.audio import io
 
-# Partial byte-range read (requires ffmpeg)
-raw, sr = audio.read_segment('https://example.com/recording.flac', start_sec=100, dur_sec=15)
+# Read audio segment (returns numpy array + sample rate)
+raw, sr = io.read_segment('s3://bucket/key.flac', start_sec=100, dur_sec=15)
 
-# Force full download
-raw, sr = audio.read_segment('s3://bucket/key.flac', start_sec=0, dur_sec=10, partial=False)
+# Write a file to S3
+io.write('local.csv', 's3://bucket/output/local.csv', profile_name='my-profile')
+
+# List files
+files = io.list_files('s3://bucket/prefix/', recursive=True)
 ```
+
+
+## Output & Sync
+
+When `output` is a **string** it behaves as a local file path — rows are appended on each submit.
+
+When `output` is a **dict** it enables sync functionality, allowing the local output file to be uploaded to a remote location (S3, GCS, etc.):
+
+| Key | Type | Description |
+|---|---|---|
+| `path` | str | **(required)** Local output file path — same as the string form |
+| `uri` / `url` | str | Remote destination for sync (S3 URI, GCS URI, etc.) |
+| `sync_button` | bool or str | Show a sync button in the widget. `true` shows "Sync", a string sets the button label. Defaults to `true` when `uri`/`url` is set, `false` otherwise |
+| `recursive` | bool | Passed to `io.write()` for uploading directories (e.g. partitioned parquet) |
+| `secrets` | list | Auth kwargs for `io.write()`. Same `{key, value}` format as `data_secrets` |
+
+### Sync button
+
+When configured, a sync button appears in the bottom-right of the form panel. Clicking it uploads the current output file to the remote URI, overwriting the remote copy.
+
+```yaml
+output:
+    path: outputs/reviews.csv
+    uri: s3://my-bucket/project/reviews.csv
+    sync_button: Sync to S3
+    secrets:
+        - key: profile_name
+          value: env:AWS_PROFILE
+```
+
+### Programmatic sync
+
+`ba.sync()` uploads the output file to the configured remote destination. This is useful for scripted workflows or syncing after a batch of annotations.
+
+```python
+ba = BioacousticAnnotator(data=df, audio='test.flac', output={
+    'path': 'outputs/reviews.csv',
+    'uri': 's3://my-bucket/project/reviews.csv',
+})
+ba.open()
+
+# ... user reviews clips ...
+
+# Sync to configured URI
+ba.sync()
+
+# Override destination
+ba.sync(dest='s3://backup-bucket/reviews.csv')
+
+# Override auth
+ba.sync(profile_name='prod', region_name='us-east-1')
+```
+
+See [API Reference](API-Reference#syncdest-recursive-kwargs) for the full method signature.
 
 
 ## Spectrogram Capture
@@ -446,14 +508,14 @@ The `visualizations` parameter controls which spectrogram types appear in the dr
 
 ```python
 # Built-in only (default)
-BioacousticAnnotator(..., visualizations=['plain', 'mel']).open()
+BioacousticAnnotator(..., visualizations=['linear', 'mel']).open()
 
 # With a custom function
-BioacousticAnnotator(..., visualizations=['plain', 'mel', my_custom_viz]).open()
+BioacousticAnnotator(..., visualizations=['linear', 'mel', my_custom_viz]).open()
 
 # With a custom label
 BioacousticAnnotator(..., visualizations=[
-    'plain', 'mel',
+    'linear', 'mel',
     {'fn': my_custom_viz, 'label': 'My Visualization'},
 ]).open()
 ```
@@ -541,7 +603,7 @@ The `jupyter_bioacoustic.utils.visualizations` module provides ready-to-use visu
 
 | Name | Description |
 |---|---|
-| `spectrogram` / `plain` | Linear STFT |
+| `linear` / `spectrogram` | Linear STFT |
 | `mel` | Mel-scale spectrogram |
 | `log_frequency` | Log-resampled STFT |
 | `bandpass` | Frequency-band extraction |
@@ -656,6 +718,47 @@ Column types are auto-detected from the data:
 Column types are auto-detected from the data values. A column is detected as a date if all non-empty values match `YYYY-MM-DD` format. Date comparisons use lexicographic string ordering (which is correct for ISO date format).
 
 Active filters appear as **dismissable chips** below the filter bar. Click the **x** on any chip to remove it, or use **Clear all** to reset.
+
+
+## Sync (YAML examples)
+
+Here is a complete config file with sync enabled:
+
+```yaml
+# config/sync-review.yaml
+ident_column: common_name
+data_columns: [common_name, confidence, start_time]
+output:
+    path: outputs/reviews.csv
+    uri: s3://my-bucket/project/reviews.csv
+    sync_button: Sync to S3
+    secrets:
+        - key: profile_name
+          value: env:AWS_PROFILE
+
+form_config:
+    title:
+        value: REVIEW
+        progress_tracker: true
+    select:
+        label: Is Valid
+        column: is_valid
+        required: true
+        items: ['yes', 'no']
+    submission_buttons:
+        line: true
+        submit:
+            label: Verify
+```
+
+To disable the sync button but still allow `ba.sync()` from the notebook:
+
+```yaml
+output:
+    path: outputs/reviews.csv
+    uri: s3://my-bucket/project/reviews.csv
+    sync_button: false
+```
 
 
 ## Fixed Values via kwargs

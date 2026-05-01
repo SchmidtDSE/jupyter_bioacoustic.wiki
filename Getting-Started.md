@@ -1,44 +1,16 @@
 # Getting Started
 
-## Setup 
-
-**Download the extension wheel**
-
-_Note: Future versions of JupyterBioacoustic will be made available via pip and conda. The repo is currently private and requires downloading the wheel directly from github._
-
-The JupyterBioacoustic extension is distributed as a pre-built wheel from the [extension repo releases](https://github.com/SchmidtDSE/dev-jupyter-audio/releases). Download it with `gh` (requires repo access):
-
-> In all the commands below, replace `X.Y.Z` with the most recent [release](https://github.com/SchmidtDSE/dev-jupyter-audio/releases)
+## Install
 
 ```bash
-mkdir -p dist # create directory
-rm dist/*   # delete any existing wheels
-
-# download wheel from https://github.com/SchmidtDSE/jupyte_bioacoustic -- or -- 
-# get latest release from gh-cli (update to latest version number):
-gh release download vX.Y.Z --repo SchmidtDSE/dev-jupyter-audio -p "*.whl" -D dist/
+pip install jupyter-bioacoustic
 ```
 
-**Pixi Install**
-
-```toml
-# pyproject.toml
-...
-[tool.pixi.pypi-dependencies]
-# Pre-built wheel (committed to this repo):
-jupyter-bioacoustic = { path = "dist/jupyter_bioacoustic-X.Y.Z-py3-none-any.whl" }
-```
-
-**Pip Install**
+Or from a [GitHub Release](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases) wheel:
 
 ```bash
-pip install dist/jupyter_bioacoustic-X.Y.Z-py3-none-any.whl
+pip install jupyter_bioacoustic-0.5.0-py3-none-any.whl
 ```
-
-
-**Updates**
-
-For updates, simply repeat these steps using the desired release (`vX.Y.Z`). 
 
 
 ## Quick Start
@@ -47,6 +19,8 @@ For updates, simply repeat these steps using the desired release (`vX.Y.Z`).
 ```bash
 pixi run lab     # launches JupyterLab
 ```
+
+> If not using pixi, launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.
 
 **LAUNCH APP**
 ```python

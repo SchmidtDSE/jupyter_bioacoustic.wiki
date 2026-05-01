@@ -21,6 +21,8 @@ cd demo
 jupyter lab --ServerApp.iopub_data_rate_limit=1e10
 ```
 
+> `pixi run lab` sets this automatically. The flag is needed because spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit. Alternatively, set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`.
+
 ### 2. Download audio files (one-time)
 
 Audio files are not included in the repository (they are large FLAC files, ~50-100 MB each).

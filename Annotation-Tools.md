@@ -102,7 +102,7 @@ A rectangle defined by time (x-axis) and frequency (y-axis) boundaries. Click an
 - Cursor: `ew-resize` near left/right edges, `ns-resize` near top/bottom edges
 - Writes: `start_time`, `end_time`, `min_frequency`, `max_frequency`
 
-Frequency values are correctly mapped for both plain STFT (linear) and mel spectrograms (mel scale).
+Frequency values are correctly mapped for both linear STFT and mel spectrograms (mel scale).
 
 ## Display
 
