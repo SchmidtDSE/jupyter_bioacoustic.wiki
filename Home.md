@@ -7,17 +7,15 @@ _A JupyterLab plugin for reviewing and annotating bioacoustic audio clips._
 A quick walk through of the application can be found here: https://schmidtdse.github.io/jupyter_bioacoustic/
 
 
-## Key Features
+## Features
 
-- **Clip table** with sorting, GUI for data filtering, pagination, and configurable columns
-- **Spectrogram player** with linear/mel STFT, buffer overlays, playback, frequency/time zoom (keyboard shortcuts, drag-to-pan), configurable resolution, and spectrogram capture
-- **Annotation tools** for marking time positions and frequency-time bounding boxes directly on the spectrogram
-- **Configurable forms** driven entirely by YAML — collect data or validate existing results with selects (conditional sections, filter box, custom values), textboxes, checkboxes, and more
-- **Per-row audio** support for datasets with multiple audio files
-- **Progress tracking** with session and total counts
-- **Duplicate prevention** with visual indicators for already-submitted rows and the ability to delete and redo submissions
-- **Output** to CSV, Parquet, or line-delimited JSON with **sync** to S3/GCS (button or programmatic)
-- **Audio IO** module for reading, writing, and listing files across local, S3, GCS, and HTTPS backends
+- **Player / Visualizer** — browse audio clips with interactive spectrograms and other visualizations (linear, mel, log-frequency, or custom)
+- **Configurable Forms** — YAML-driven annotation and review forms with selects, textboxes, checkboxes, and conditional sections
+- **Annotation Tools** — time markers, start/end lines, bounding boxes, and multibox (multiple labeled regions per clip)
+- **Built-In & Custom Visualizations** — built-in linear and mel spectrograms, log-frequency, bandpass and waveform visualizations. Easily integrate third-party libraries (OpenSoundscape, librosa, SciPy, ...) or write your own
+- **Zoom and Capture** — keyboard/mouse zoom, drag-to-pan, zoom-to-selection box, and PNG export
+- **Flexible data sources** — CSV, Parquet, SQL (DuckDB), API endpoints, S3 byte-range reads
+- **Syncing** — sync local annotation files to remote storage such as S3 and GCS
 
 ## Documentation
 

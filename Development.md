@@ -26,7 +26,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.5.3: fix dup entires"
+git commit -m "v0.5.4: plain->linear"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -34,12 +34,12 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.5.3
-git push origin main v0.5.3
+git tag v0.5.4
+git push origin main v0.5.4
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.5.3 dist/jupyter_bioacoustic-0.5.3-py3-none-any.whl \
-    --title "v0.5.3" --notes "fix dup entires"
+gh release create v0.5.4 dist/jupyter_bioacoustic-0.5.4-py3-none-any.whl \
+    --title "v0.5.4" --notes "plain->linear"
 
 # 8. Publish to PyPI
 pixi run -e dev python -m twine upload dist/*.whl
