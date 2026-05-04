@@ -6,21 +6,37 @@
 pip install jupyter-bioacoustic
 ```
 
-Or from a [GitHub Release](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases) wheel:
+or with pixi
 
-```bash
-pip install jupyter_bioacoustic-0.5.0-py3-none-any.whl
+```toml
+# pyproject.toml
+...
+[tool.pixi.pypi-dependencies]
+jupyter-bioacoustic = "*"
 ```
-
 
 ## Quick Start
 
 **LAUNCH JUPYTER LAB**
-```bash
-pixi run lab     # launches JupyterLab
+
+> Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.  launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). 
+
+```python
+jupyter lab --ServerApp.iopub_data_rate_limit=1e10
 ```
 
-> If not using pixi, launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.
+If using pixi you can alias this command:
+
+```toml
+# pyproject.toml
+...
+[tool.pixi.tasks.lab]
+cmd = "jupyter lab --ServerApp.iopub_data_rate_limit=1e10"
+```
+
+```bash
+pixi run lab     # launches JupyterLab with data-rate-limit set
+```
 
 **LAUNCH APP**
 ```python
