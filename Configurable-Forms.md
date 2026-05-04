@@ -1,6 +1,6 @@
 # Configurable Forms
 
-The annotation form is fully driven by a **form config** — a YAML file, JSON file, or Python dict passed via the `form_config` parameter. The same form system can be used for collecting new data (annotation) or for reviewing and validating existing data such as model outputs. When no form config is provided, the widget operates as a player/visualizer with no form section.
+The annotation form is fully driven by a **form config** — a YAML file, JSON file, or Python dict passed via the `form_config` parameter. The same form system can be used for collecting new data (annotation) or for reviewing and validating existing data such as model outputs. When no form config is provided, the widget operates as a player/visualizer with no form section. See [here](#element-reference) for a complete element reference.
 
 ---
 
