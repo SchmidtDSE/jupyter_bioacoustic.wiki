@@ -36,8 +36,14 @@ BioacousticAnnotator(
     audio_api=None,             # API URL to resolve audio path
     audio_property=None,        # field to extract from SQL/API response
     audio_response_index=1,     # 1-based row index for SQL/API response
-    secrets=None,               # global auth fallback (data + audio)
+    secrets=None,               # global auth fallback (data + audio + output)
     output='',                  # output file path or sync config dict
+    output_path=None,           # explicit local output path (overrides output)
+    output_url=None,            # remote sync destination (overrides output.uri)
+    output_uri=None,            # alias for output_url
+    output_sync_button=None,    # sync button (True/False/string)
+    output_recursive=None,      # recursive upload for directories
+    output_secrets=None,        # auth for sync (same format as data_secrets)
     ident_column='',            # identifying column (shown first, no label)
     app_title='Jupyter Bioacoustic',  # widget header title
     display_columns=[],         # extra columns for info card
