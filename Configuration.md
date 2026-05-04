@@ -7,9 +7,28 @@
 * [Output Parameters](#output-parameters) — output file path, remote sync, and authentication
 * [Application Parameters](#application-parameters) — display, forms, visualizations, capture, and keyboard shortcuts
 
+---
+
 **Dict and Top-Level Parameters**
 
-The `data`, `audio`, and `output` parameters each accept either a simple string or a dict with explicit keys (e.g. `path`, `url`, `secrets`). Every dict key is also available as a top-level parameter prefixed with `data_`, `audio_`, or `output_` (e.g. `audio_url`, `output_secrets`). Top-level parameters always override their dict counterparts.
+The `data`, `audio`, and `output` parameters each accept either a simple string or a dict with explicit keys (e.g. `path`, `url`, `secrets`). Every dict key is also available as a top-level parameter prefixed with `data_`, `audio_`, or `output_` (e.g. `audio_url`, `output_secrets`). 
+
+```python
+# Dict form
+BioacousticAnnotator(
+    audio={'url': 's3://bucket/recording.flac', 'secrets': {'key': 's3_access_key_id', 'value': 'env:AWS_KEY'}},
+)
+
+# Equivalent top-level form
+BioacousticAnnotator(
+    audio_url='s3://bucket/recording.flac',
+    audio_secrets={'key': 's3_access_key_id', 'value': 'env:AWS_KEY'},
+)
+```
+
+**NOTE**: Top-level parameters override their dict counterparts.
+
+--- 
 
 **Secrets**
 
@@ -24,6 +43,8 @@ BioacousticAnnotator(
 ```
 
 Precedence: explicit `data_secrets` > global `secrets` > `data.secrets` dict key (same for audio and output).
+
+---
 
 **Config File**
 
@@ -87,6 +108,8 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 ---
 
 ## Data Parameters
+
+> Parameters below are available as top-level `data_`-prefixed params or as keys (without the prefix) in a `data` dict. See [Dict and Top-Level Parameters](#dict-and-top-level-parameters).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -217,6 +240,8 @@ data:
 ---
 
 ## Audio Parameters
+
+> Parameters below are available as top-level `audio_`-prefixed params or as keys (without the prefix) in an `audio` dict. See [Dict and Top-Level Parameters](#dict-and-top-level-parameters).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -414,39 +439,17 @@ files = io.list_files('s3://bucket/prefix/', recursive=True)
 
 ## Output Parameters
 
+> Parameters below are available as top-level `output_`-prefixed params or as keys (without the prefix) in an `output` dict. See [Dict and Top-Level Parameters](#dict-and-top-level-parameters).
+
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets}`. See [Output dict form](#output-dict-form). When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
+| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets}`. When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
 | `output_path` | str | `None` | Explicit local output file path. Overrides `output` string or `output.path` dict key. |
 | `output_url` | str | `None` | Remote sync destination (S3 URI, GCS URI, etc.). Overrides `output.uri`/`output.url` dict key. |
 | `output_uri` | str | `None` | Alias for `output_url`. |
 | `output_sync_button` | bool or str | `None` | Show a [sync button](#sync-button). `true` shows "Sync", a string sets the label. Overrides `output.sync_button` dict key. Defaults to "Sync" when a sync URI is configured. |
 | `output_recursive` | bool | `None` | Passed to `io.write()` for uploading directories (e.g. partitioned parquet). Overrides `output.recursive` dict key. |
 | `output_secrets` | dict, list, or `false` | `None` | Auth for [sync](#programmatic-sync) uploads. Same `{key, value}` format as `data_secrets`. Set to `false` to opt out of global `secrets` fallback. Overrides `output.secrets` dict key. |
-
-### Output dict form
-
-When `output` is a **string** it behaves as a local file path — rows are appended on each submit.
-
-When `output` is a **dict** it enables sync functionality, allowing the local output file to be uploaded to a remote location (S3, GCS, etc.):
-
-| Key | Type | Description |
-|---|---|---|
-| `path` | str | **(required)** Local output file path — same as the string form |
-| `uri` / `url` | str | Remote destination for sync (S3 URI, GCS URI, etc.) |
-| `sync_button` | bool or str | Show a sync button in the widget. `true` shows "Sync", a string sets the button label. Defaults to `true` when `uri`/`url` is set, `false` otherwise |
-| `recursive` | bool | Passed to `io.write()` for uploading directories (e.g. partitioned parquet) |
-| `secrets` | list | Auth kwargs for `io.write()`. Same `{key, value}` format as `data_secrets` |
-
-The dict form and top-level parameters can be mixed — top-level params override dict keys:
-
-```python
-BioacousticAnnotator(
-    output={'path': 'reviews.csv', 'uri': 's3://bucket/reviews.csv'},
-    output_sync_button='Push to S3',
-    output_secrets={'key': 'profile_name', 'value': 'env:AWS_PROFILE'},
-).open()
-```
 
 ### Sync button
 
