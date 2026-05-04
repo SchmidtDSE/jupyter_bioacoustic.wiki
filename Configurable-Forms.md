@@ -32,47 +32,47 @@ If `submission_buttons` is omitted, a default Submit button is added automatical
 A form config is a YAML/JSON object whose top-level keys are either **elements** rendered directly in the form or **named sections** (arrays of elements) that can be shown/hidden based on user selections.
 
 ```yaml
-title:
-  value: REVIEW CLIP
-  progress_tracker: true
+title:                             # display element — styled section header
+  value: REVIEW CLIP               # text shown in the header
+  progress_tracker: true           # show submitted/total count inline
 
-pass_value:
-  source_column: id
-  column: detection_id
+pass_value:                        # data element — copies a value from input to output
+  source_column: id                # column to read from the input row
+  column: detection_id             # column name written to the output file
 
-select:
-  label: Is Valid
-  column: is_valid
-  required: true
-  items:
-    - label: 'yes'
-      value: 'yes'
+select:                            # input element — dropdown menu
+  label: Is Valid                  # display label (also used as column name if column omitted)
+  column: is_valid                 # output column name
+  required: true                   # submit disabled until a value is selected
+  items:                           # dropdown options
+    - label: 'yes'                 # display text for this option
+      value: 'yes'                 # value written to output
     - label: 'no'
       value: 'no'
-      form: correction_form
+      form: correction_form        # show the correction_form section when selected
 
-textbox:
-  label: notes
-  column: notes
+textbox:                           # input element — single-line text input
+  label: notes                     # display label and output column name
+  column: notes                    # output column name (explicit)
 
-correction_form:
-  - select:
+correction_form:                   # named section — shown/hidden by select item form: key
+  - select:                        # first element in the section
       label: verified name
       column: verified_common_name
-      items:
-        path: categories.csv
-        value: common_name
-  - select:
+      items:                       # load options from a file
+        path: categories.csv       # file to read
+        value: common_name         # column in the file to use as option values
+  - select:                        # second element in the section
       label: verif. confidence
       column: verification_confidence
-      items: [low, medium, high]
+      items: [low, medium, high]   # inline list shorthand
 
-submission_buttons:
-  line: true
-  next:
-    label: Skip
-  submit:
-    label: Verify
+submission_buttons:                # controls which buttons appear at the bottom
+  line: true                       # horizontal divider above the buttons
+  next:                            # next/skip button (advances without writing)
+    label: Skip                    # custom button text
+  submit:                          # submit button (writes form values and advances)
+    label: Verify                  # custom button text
 ```
 
 <img src='assets/form-review-yes.png' height='135px' width='590px'>
