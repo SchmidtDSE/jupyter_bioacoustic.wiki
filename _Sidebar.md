@@ -1,2 +1,11 @@
-* bob
-* bill
+* [Home](Home)
+* [Getting Started](Getting-Started)
+* [Configuration](Configuration)
+* [Configurable Forms](Configurable-Forms)
+* [Annotation Tools](Annotation-Tools)
+* [Data Schema](Data-Schema)
+* [API Reference](API-Reference)
+* [Audio IO](Audio-IO)
+* [Demo](Demo)
+* [Development](Development)
+* [MyST Site](MyST-Site)
