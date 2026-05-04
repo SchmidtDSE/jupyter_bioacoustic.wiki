@@ -133,8 +133,6 @@ ja.source           # pandas DataFrame
 ja.source.shape     # (1500, 11)
 ```
 
-![You can access the source data and output data directly from the BioacousticAnnotator instance](assets/analysis-county.png)
-
 ---
 
 ## Widget Sections
@@ -155,20 +153,3 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | **Form** | Dynamic form built from `form_config` (or read-only review view when `duplicate_entries=False`). Enter to submit. |
 
 See [Keyboard Shortcuts](Configuration#keyboard-shortcuts) for the full reference.
-
-### Duplicate Entry Prevention
-
-![Data can be filtered by pending/reviewed/all](assets/list-all.png)
-
-When `duplicate_entries=False` (default):
-
-- On load, the output file is read and matched to input rows
-- A **view mode dropdown** appears in the filter bar: `pending` | `reviewed` | `all`
-- Defaults to `pending` — the widget starts at the first unreviewed row
-- A **↻ refresh button** re-filters the list (useful after submitting reviews in `all` mode)
-- Reviewed rows appear with a dark green background and muted text (visible in `all` mode)
-- Selecting a reviewed row shows a read-only key-value summary instead of the form
-- A "Delete this review" button removes the row from the output file and restores the form
-
-
-Matching uses `pass_value` mappings (e.g. `id` → `detection_id`) when available, falling back to `start_time` + `end_time` matching.
