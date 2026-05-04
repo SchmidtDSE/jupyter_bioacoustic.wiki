@@ -56,18 +56,18 @@ textbox:                           # input element — single-line text input
   column: notes                    # output column name (explicit)
 
 correction_form:                   # named section — shown/hidden by select item form: key
-  - select:                        # first element in the section
+  - select:                        # creates a dropdown (sourced from a file)
       label: verified name
       column: verified_common_name
       items:                       # load options from a file
         path: categories.csv       # file to read
         value: common_name         # column in the file to use as option values
-  - select:                        # second element in the section
+  - select:                        # creates a dropdown (sourced from a list)
       label: verif. confidence
       column: verification_confidence
       items: [low, medium, high]   # inline list shorthand
 
-submission_buttons:                # controls which buttons appear at the bottom
+submission_buttons:                # not required: added to give control over which buttons appear at the bottom
   line: true                       # horizontal divider above the buttons
   next:                            # next/skip button (advances without writing)
     label: Skip                    # custom button text
