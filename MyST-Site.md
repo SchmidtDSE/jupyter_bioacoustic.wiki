@@ -2,6 +2,8 @@
 
 The documentation site is built with [MyST Markdown](https://mystmd.org) and deployed to GitHub Pages.
 
+---
+
 ## Deploying to GitHub Pages
 
 GitHub Actions is the recommended approach. It builds and deploys automatically on every push — no local build or branch management needed.
@@ -41,11 +43,15 @@ git push
 
 The site will be live at `https://schmidtdse.github.io/jupyter_bioacoustic/` after the action completes.
 
+---
+
 ## Local Preview
 
 ```bash
 pixi run -e mystmd myst start
 ```
+
+---
 
 ## Why GitHub Actions (not manual branch deploy)
 
@@ -57,6 +63,8 @@ The manual approach (`myst build --html` → push `_build/html` to a `gh-pages` 
 - MyST's `myst init --gh-pages` generates a working workflow in seconds
 
 With GitHub Actions the site stays in sync with `main` automatically.
+
+---
 
 ## Project Structure
 

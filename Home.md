@@ -6,6 +6,7 @@ _A JupyterLab plugin for reviewing and annotating bioacoustic audio clips._
 
 A quick walk through of the application can be found here: https://schmidtdse.github.io/jupyter_bioacoustic/
 
+---
 
 ## Features
 
@@ -16,6 +17,8 @@ A quick walk through of the application can be found here: https://schmidtdse.gi
 - **Zoom and Capture** — keyboard/mouse zoom, drag-to-pan, zoom-to-selection box, and PNG export
 - **Flexible data sources** — CSV, Parquet, SQL (DuckDB), API endpoints. local and remote (`https://`, `s3://`, and `gs://`) support
 - **Syncing** — sync local annotation files to remote storage such as S3 and GCS
+
+---
 
 ## Documentation
 

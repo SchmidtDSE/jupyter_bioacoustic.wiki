@@ -1,5 +1,7 @@
 # API Reference
 
+---
+
 ## BioacousticAnnotator
 
 The main class for creating bioacoustic review and annotation widgets.
@@ -133,6 +135,7 @@ ja.source.shape     # (1500, 11)
 
 ![You can access the source data and output data directly from the BioacousticAnnotator instance](assets/analysis-county.png)
 
+---
 
 ## Widget Sections
 

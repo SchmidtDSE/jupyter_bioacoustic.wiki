@@ -2,6 +2,8 @@
 
 Example notebooks are included in the `demo/` directory of the extension repository. They demonstrate player, annotation, review, custom visualization, and data source workflows.
 
+---
+
 ## Setup
 
 ### 1. Install with demo dependencies
@@ -56,6 +58,8 @@ curl -o audio/test3.flac https://dse-soundhub.s3.us-west-2.amazonaws.com/public/
 
 Open any notebook from the JupyterLab file browser.
 
+---
+
 ## Notebooks
 
 | Notebook | Description |
@@ -65,6 +69,8 @@ Open any notebook from the JupyterLab file browser.
 | `visualizations-3rd_party.ipynb` | Integrating OpenSoundscape, Librosa, and SciPy as custom visualizations |
 | `data-parameter-examples.ipynb` | Data sources: file paths, DataFrames, SQL (DuckDB), API, dict form, per-row audio |
 | `geo-analysis-example.ipynb` | Geographic analysis with ipyleaflet maps and county-level filtering |
+
+---
 
 ## Directory Structure
 

@@ -8,6 +8,8 @@ from jupyter_bioacoustic.audio import io
 
 The router (`io.py`) dispatches to the appropriate backend based on the URI scheme. All backends share the same function signatures. Dependencies (`boto3`, `google-cloud-storage`, `requests`) are imported lazily — only the backend you use needs to be installed.
 
+---
+
 ## Module Layout
 
 ```
@@ -21,6 +23,7 @@ jupyter_bioacoustic/audio/
 └── io_https.py       # HTTPS (requests) — read-only
 ```
 
+---
 
 ## Functions
 
@@ -118,6 +121,7 @@ files = io.list_files('s3://bucket/audio/', recursive=True)
 files = io.list_files('local_dir/')
 ```
 
+---
 
 ## Authentication
 
@@ -168,6 +172,7 @@ io.read('https://example.com/data.csv', dest='local.csv', token='my-api-token')
 raw, sr = io.read_segment('https://example.com/audio.flac', 0, 5, cookies={'session': 'abc123'})
 ```
 
+---
 
 ## Internal Helpers (`_shared.py`)
 
@@ -180,6 +185,7 @@ These are used by the backend modules and not part of the public API:
 | `read_remote_partial(...)` | Orchestrate a partial byte-range download: fetch header → estimate bytes → download range → decode with pydub |
 | `ensure_parent_dirs(path)` | Create parent directories for a file path |
 
+---
 
 ## Visualizations Module
 

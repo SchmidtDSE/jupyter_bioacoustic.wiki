@@ -1,5 +1,7 @@
 # Data Schema
 
+---
+
 ## Input Data
 
 Pass either a pandas DataFrame or a file path string to the `data` parameter.
@@ -36,6 +38,8 @@ BioacousticAnnotator(data='detections.csv', ...).open()
 BioacousticAnnotator(data='detections.parquet', ...).open()
 BioacousticAnnotator(data='detections.jsonl', ...).open()
 ```
+
+---
 
 ## Output Data
 
@@ -77,6 +81,7 @@ For a review form with `pass_value` (id → detection_id), `is_valid_select`, `t
 | 42 | yes | Clear call | | | brookie | 20260413 |
 | 43 | no | Faint signal | Northern saw-whet owl | high | brookie | 20260413 |
 
+---
 
 ## Accessing Data Programmatically
 

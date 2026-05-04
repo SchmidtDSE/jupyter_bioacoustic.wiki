@@ -1,5 +1,7 @@
 # Getting Started
 
+---
+
 ## Install
 
 ```bash
@@ -14,6 +16,8 @@ or with pixi
 [tool.pixi.pypi-dependencies]
 jupyter-bioacoustic = "*"
 ```
+
+---
 
 ## Quick Start
 
@@ -63,6 +67,8 @@ pixi run -e demo-oss lab
 pixi run -e demo lab
 ```
 
+---
+
 ## Download Audio
 
 JupyterBioacoustic works with both local and remote audio files. To test local files with the demo notebooks you will need to include a file (`demo/audio/test-default.flac`).
@@ -85,6 +91,8 @@ wait
 mkdir -p audio
 curl -o audio/test-default.flac https://dse-soundhub.s3.us-west-2.amazonaws.com/public/audio/dev/20230522_200000.flac
 ```
+
+---
 
 ## Next Steps
 

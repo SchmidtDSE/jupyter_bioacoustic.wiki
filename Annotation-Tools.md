@@ -4,6 +4,8 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 
 ![Interactive Spectrogram Tools](assets/tools-annotate.png)
 
+---
+
 ## Available Tools
 
 | Tool | Interaction | Fields Used |
@@ -12,6 +14,8 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 | `start_end_time_select` | Two draggable vertical lines (constrained — can't cross) | `start_time`, `end_time` |
 | `bounding_box` | Click+drag rectangle with individually draggable edges | `start_time`, `end_time`, `min_frequency`, `max_frequency` |
 | `multibox` | Draw multiple bounding boxes, each with optional per-box form. Submits one row per box. | `start_time`, `end_time`, `min_frequency`, `max_frequency` + per-box form values |
+
+---
 
 ## Configuration
 
@@ -67,6 +71,8 @@ tools:
   - bounding_box
 ```
 
+---
+
 ## Tool Details
 
 ### time_select
@@ -104,6 +110,8 @@ A rectangle defined by time (x-axis) and frequency (y-axis) boundaries. Click an
 
 Frequency values are correctly mapped for both linear STFT and mel spectrograms (mel scale).
 
+---
+
 ## Display
 
 All annotation tools show their current values in:
@@ -111,6 +119,8 @@ All annotation tools show their current values in:
 2. **Signal time display** in the playback bar — shows formatted time and frequency values
 
 Values for all configured fields are always written to the output regardless of which tool is currently active.
+
+---
 
 ## Multibox
 

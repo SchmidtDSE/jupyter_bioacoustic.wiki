@@ -1,5 +1,7 @@
 # Development
 
+---
+
 ## Setup
 
 ```bash
@@ -10,6 +12,8 @@ pixi run lab     # launch JupyterLab
 ```
 
 > If not using pixi, launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.
+
+---
 
 ## Publishing a Release
 
@@ -53,6 +57,8 @@ pixi run -e dev python -m twine upload dist/*.whl
 > - Clean build artifacts before building (`rm -rf dist/ build/ *.egg-info`)
 > - Update the wheel filename in downstream `pyproject.toml` files if the version changed
 
+---
+
 ## Project Structure
 
 ```
@@ -89,6 +95,8 @@ jupyter_bioacoustic/
             └── Player.ts            # spectrogram canvas, audio playback, annotations
 ```
 
+---
+
 ## Build Tasks
 
 All tasks use [pixi](https://pixi.sh):
@@ -109,6 +117,8 @@ All tasks use [pixi](https://pixi.sh):
 3. Hard-refresh the browser (`Ctrl+Shift+R` / `Cmd+Shift+R`)
 
 For Python-only changes (e.g. `api.py`, `utils/`), restart the kernel — no build step needed.
+
+---
 
 ## Architecture
 
@@ -185,6 +195,8 @@ For remote audio (`s3://`, `https://`, `gs://`), partial byte-range downloads fe
 - **Tools**: `time_select`, `start_end_time_select`, `bounding_box`, `multibox`
 - **Rendering**: `_renderFrame()` composites the spectrogram image, buffer overlays, playhead, and annotation overlays on each animation frame
 - **Multibox**: maintains an array of boxes, each with optional per-box form values
+
+---
 
 ## Dependencies
 

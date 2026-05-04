@@ -2,6 +2,8 @@
 
 The annotation form is fully driven by a **form config** — a YAML file, JSON file, or Python dict passed via the `form_config` parameter. The same form system can be used for collecting new data (annotation) or for reviewing and validating existing data such as model outputs. When no form config is provided, the widget operates as a player/visualizer with no form section.
 
+---
+
 ## Loading a Form Config
 
 ```python
@@ -22,6 +24,8 @@ BioacousticAnnotator(config='config.yaml').open()
 ```
 
 If `submission_buttons` is omitted, a default Submit button is added automatically.
+
+---
 
 ## Form Structure
 
@@ -71,9 +75,10 @@ submission_buttons:
     label: Verify
 ```
 
-![Review form — valid selection](assets/form-review-yes.png)
+<img src='assets/form-review-yes.png' height='135px'>
 
-![Review form — "no" selected, correction section shown](assets/form-review-no.png)
+<img src='assets/form-review-no.png' height='135px'>
+
 
 ### Conditional Sections via `form:`
 
@@ -149,6 +154,7 @@ submission_buttons:
 ![Start/End time annotation](assets/tools-annotate-start_end.png)
 ![Bounding box annotation](assets/tools-annotate-bb.png)
 
+---
 
 ## Element Reference
 
@@ -268,6 +274,8 @@ fixed_value:
   column: review_version
   value: '2.0'
 ```
+
+---
 
 ## Select Items
 
@@ -408,6 +416,8 @@ items:
   step: 1     # default 1
 ```
 
+---
+
 ## Submission Buttons
 
 `submission_buttons` is a mapping with three button types:
@@ -424,6 +434,8 @@ submission_buttons:
 ```
 
 Shorthand `true` uses all defaults. Omit any button you don't want. If `submission_buttons` is omitted entirely, a default Submit button is added. Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
+
+---
 
 ## Title and Progress Tracker
 
@@ -477,6 +489,8 @@ title:
 **Truthy values:** `true`, `1`, `"1.0"`, `"yes"`, `"valid"`, `"true"`, and prefixed variants like `"is_valid"`, `"is-true"`, `"is yes"`.
 
 Accuracy is recomputed after each submit/delete by reading the full output file.
+
+---
 
 ## Output Column Order
 
