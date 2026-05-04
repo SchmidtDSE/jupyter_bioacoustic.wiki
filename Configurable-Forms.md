@@ -75,9 +75,9 @@ submission_buttons:
     label: Verify
 ```
 
-<img src='assets/form-review-yes.png' height='135px'>
+<img src='assets/form-review-yes.png' height='135px' width='590px'>
 
-<img src='assets/form-review-no.png' height='135px'>
+<img src='assets/form-review-no.png' height='135px' width='590px'>
 
 
 ### Conditional Sections via `form:`
