@@ -113,9 +113,9 @@ Selecting "blue" shows `blue_questions` and hides `green_questions`. Selecting "
 
 ### Annotation Example
 
-The same form system works for data collection. Here the form collects a species label and annotation markers:
+The [Annotation Tools](annotation-tools) section gives a detailed example of the different ways to annotate data. Here we give a simple example of a form that collects a species label and annotation markers.
 
-![Annotation tools](assets/tools-annotate.png)
+![Start/End time annotation](assets/tools-annotate-start_end.png)
 
 ```yaml
 title: ANNOTATE CLIP
@@ -142,17 +142,7 @@ annotation:
     column: end_time
     source_value: end_time
   tools: start_end_time_select
-
-submission_buttons:
-  line: true
-  next:
-    label: Skip
-  submit:
-    label: Submit
 ```
-
-![Start/End time annotation](assets/tools-annotate-start_end.png)
-![Bounding box annotation](assets/tools-annotate-bb.png)
 
 ---
 
