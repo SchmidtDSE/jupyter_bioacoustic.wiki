@@ -95,11 +95,11 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 | `data_url` | str | `None` | Explicit URL for data. Can be used instead of or to override `data`. |
 | `data_sql` | str | `None` | Explicit SQL query for data. Can be used instead of or to override `data`. |
 | `data_api` | str | `None` | Explicit API endpoint for data. Can be used instead of or to override `data`. |
-| `data_secrets` | dict, list, or `false` | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. Set to `false` to opt out of global `secrets` fallback. See [Secrets](#secrets). |
+| `data_secrets` | dict, list, or `false` | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. Set to `false` to opt out of global `secrets` fallback. See [Data Secrets](#data-secrets). |
 | `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `ident_column`, `display_columns`, or all data columns. |
-| `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). |
-| `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). |
-| `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. |
+| `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). See [Time Columns](#time-columns). |
+| `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). See [Time Columns](#time-columns). |
+| `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. See [Time Columns](#time-columns). |
 
 > \* `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided.
 
@@ -220,20 +220,20 @@ data:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `audio` | str or dict | *required** | Audio source. String: local path, URL/URI, or column name (auto-detected). Dict: `{path\|url\|uri\|column\|sql\|api\|src, prefix, suffix, fallback, secrets, property, response_index}`. |
+| `audio` | str or dict | *required** | Audio source. String: local path, URL/URI, or column name ([auto-detected](#auto-detection-string)). Dict: `{path\|url\|uri\|column\|sql\|api\|src, prefix, suffix, fallback, secrets, property, response_index}`. |
 | `audio_src` | str | `None` | Audio source string (auto-detected as path, URL, or column name). Same as passing a bare string to `audio`. |
 | `audio_path` | str | `None` | Explicit local file path for audio. Can be used instead of or to override `audio`. |
 | `audio_url` | str | `None` | Explicit URL/URI for audio (s3://, gs://, https://). Can be used instead of or to override `audio`. |
 | `audio_uri` | str | `None` | Alias for `audio_url`. |
-| `audio_column` | str | `None` | Explicit column name for per-row audio paths. Can be used instead of or to override `audio`. |
-| `audio_prefix` | str | `''` | Prefix added to audio paths (joined with `/`). For URLs, inserted after the protocol. |
-| `audio_suffix` | str | `''` | Suffix appended to audio paths (joined with `/`). |
-| `audio_fallback` | str | `''` | Fallback path/URL used when `audio` is a column name and the row value is empty. |
-| `audio_secrets` | dict, list, or `false` | `None` | Auth for audio loading (same format as `data_secrets`). Set to `false` to opt out of global `secrets` fallback. |
-| `audio_sql` | str | `None` | SQL query to resolve audio path. Requires `audio_property`. |
-| `audio_api` | str | `None` | API URL to resolve audio path. Requires `audio_property`. |
-| `audio_property` | str | `None` | Field/column to extract from SQL/API response as the audio path. |
-| `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). |
+| `audio_column` | str | `None` | Explicit column name for [per-row audio](#per-row-audio-column-mode) paths. Can be used instead of or to override `audio`. |
+| `audio_prefix` | str | `''` | Prefix added to audio paths (joined with `/`). For URLs, inserted after the protocol. See [Prefix and suffix](#prefix-and-suffix). |
+| `audio_suffix` | str | `''` | Suffix appended to audio paths (joined with `/`). See [Prefix and suffix](#prefix-and-suffix). |
+| `audio_fallback` | str | `''` | Fallback path/URL used when `audio` is a column name and the row value is empty. See [Per-row audio](#per-row-audio-column-mode). |
+| `audio_secrets` | dict, list, or `false` | `None` | Auth for audio loading (same format as `data_secrets`). Set to `false` to opt out of global `secrets` fallback. See [Audio Secrets](#audio-secrets). |
+| `audio_sql` | str | `None` | SQL query to resolve audio path. Requires `audio_property`. See [Audio from SQL or API](#audio-from-sql-or-api). |
+| `audio_api` | str | `None` | API URL to resolve audio path. Requires `audio_property`. See [Audio from SQL or API](#audio-from-sql-or-api). |
+| `audio_property` | str | `None` | Field/column to extract from SQL/API response as the audio path. See [Audio from SQL or API](#audio-from-sql-or-api). |
+| `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). See [Audio from SQL or API](#audio-from-sql-or-api). |
 
 > \* `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
 
@@ -416,13 +416,13 @@ files = io.list_files('s3://bucket/prefix/', recursive=True)
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets}`. When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
+| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets}`. See [Output dict form](#output-dict-form). When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
 | `output_path` | str | `None` | Explicit local output file path. Overrides `output` string or `output.path` dict key. |
 | `output_url` | str | `None` | Remote sync destination (S3 URI, GCS URI, etc.). Overrides `output.uri`/`output.url` dict key. |
 | `output_uri` | str | `None` | Alias for `output_url`. |
-| `output_sync_button` | bool or str | `None` | Show a sync button. `true` shows "Sync", a string sets the label. Overrides `output.sync_button` dict key. Defaults to "Sync" when a sync URI is configured. |
+| `output_sync_button` | bool or str | `None` | Show a [sync button](#sync-button). `true` shows "Sync", a string sets the label. Overrides `output.sync_button` dict key. Defaults to "Sync" when a sync URI is configured. |
 | `output_recursive` | bool | `None` | Passed to `io.write()` for uploading directories (e.g. partitioned parquet). Overrides `output.recursive` dict key. |
-| `output_secrets` | dict, list, or `false` | `None` | Auth for sync uploads. Same `{key, value}` format as `data_secrets`. Set to `false` to opt out of global `secrets` fallback. Overrides `output.secrets` dict key. |
+| `output_secrets` | dict, list, or `false` | `None` | Auth for [sync](#programmatic-sync) uploads. Same `{key, value}` format as `data_secrets`. Set to `false` to opt out of global `secrets` fallback. Overrides `output.secrets` dict key. |
 
 ### Output dict form
 
@@ -549,17 +549,17 @@ output:
 | `app_title` | str | `'Jupyter Bioacoustic'` | Custom title shown in the widget header and tab. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
-| `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. Reviewed rows are visually faded in the table, show read-only results instead of the form, and offer a "Delete this review" button. When `True`, the same row can be submitted multiple times. |
+| `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
-| `capture` | bool or str | `True` | Show a Capture button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
-| `capture_dir` | str | `''` | Directory prefix for capture filenames. Created automatically if it doesn't exist. |
-| `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector in the player controls; a single integer sets a fixed resolution. Prefix an item with `selected::` to set the default (e.g. `[1000, 'selected::2000', 4000]`). |
+| `capture` | bool or str | `True` | Show a [Capture](#spectrogram-capture) button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
+| `capture_dir` | str | `''` | Directory prefix for [capture](#spectrogram-capture) filenames. Created automatically if it doesn't exist. |
+| `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector; a single integer sets a fixed resolution. See [Spectrogram Zoom](#spectrogram-zoom). |
 | `visualizations` | list | `['linear', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'linear'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
-| `partial_download` | bool | `True` | Use byte-range downloads for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
+| `partial_download` | bool | `True` | Use [byte-range downloads](#partial-byte-range-downloads) for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
-| `**kwargs` | | | Any extra keyword arguments are written as fixed columns in every output row. For example one could include session data by passing `annotation_date=20260429, annotator_id=1234` |
+| `**kwargs` | | | Any extra keyword arguments are written as [fixed columns](#fixed-values-via-kwargs) in every output row. For example `annotation_date=20260429, annotator_id=1234`. |
 
 ### Spectrogram Capture
 
