@@ -26,8 +26,8 @@ A quick walk through of the application can be found here: https://schmidtdse.gi
 - [Configuration](Configuration) — All parameters and config file options
 - [Configurable Forms](Configurable-Forms) — YAML form layout reference
 - [Annotation Tools](Annotation-Tools) — Spectrogram interaction tools
-- [Data Schema](Data-Schema) — Input and output formats
 - [Audio IO](Audio-IO) — `jupyter_bioacoustic.audio` module reference
+- [Data Schema](Data-Schema) — Input and output formats
 - [API Reference](API-Reference) — `BioacousticAnnotator` class, properties, and methods
 - [Demo](Demo) — Running the demo notebooks
 - [Development](Development) — Project structure, build tasks, architecture
