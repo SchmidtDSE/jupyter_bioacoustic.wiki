@@ -560,7 +560,10 @@ output:
 | `visualizations` | list | `['linear', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'linear'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
 | `partial_download` | bool | `True` | Use [byte-range downloads](#partial-byte-range-downloads) for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
-| `height` | int or str | `900` | Widget height when inline. Integer = pixels, string = CSS value. |
+| `clip_table_height` | int | `175` | Height in pixels of the clip table section. |
+| `player_height` | int | `260` | Height in pixels of the player section. **IMPORTANT:** This sets the height of your spectrogram/visualization canvas. The rendered image resolution adjusts to match. |
+| `info_card_height` | int | `34` | Height in pixels of the info card section. |
+| `form_panel_height` | int | `140` | Height in pixels of the form panel section. Excluded from the total widget height when no `form_config` is set. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
 | `**kwargs` | | | Any extra keyword arguments are written as [fixed columns](#fixed-values-via-kwargs) in every output row. For example `annotation_date=20260429, annotator_id=1234`. |
 

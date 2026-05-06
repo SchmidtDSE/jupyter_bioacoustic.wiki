@@ -58,7 +58,10 @@ BioacousticAnnotator(
     visualizations=['linear', 'mel'],  # strings, callables, or {fn, label} dicts
     partial_download=True,      # byte-range downloads for remote audio (requires ffmpeg)
     width='100%',               # inline widget width
-    height=900,                 # inline widget height
+    clip_table_height=175,      # clip table height (px)
+    player_height=260,          # player/spectrogram height (px)
+    info_card_height=34,        # info card height (px)
+    form_panel_height=140,      # form panel height (px)
     config=None,                # path to YAML/JSON config file
     **kwargs,                   # fixed columns in every output row
 )
