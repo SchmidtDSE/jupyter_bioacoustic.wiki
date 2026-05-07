@@ -14,6 +14,7 @@ from jupyter_bioacoustic import BioacousticAnnotator
 
 ```python
 BioacousticAnnotator(
+    project=None,               # project file path or dict (fully-specified config)
     data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required*)
     data_path=None,             # explicit file path (overrides data source)
     data_url=None,              # explicit URL (overrides data source)
@@ -47,7 +48,8 @@ BioacousticAnnotator(
     output_recursive=None,      # recursive upload for directories
     output_secrets=None,        # auth for sync (same format as data_secrets)
     ident_column='',            # identifying column (shown first, no label)
-    app_title='Jupyter Bioacoustic',  # widget header title
+    project_name=None,          # widget header title (auto-derived from project filename)
+    project_save_btn=False,     # save-project button (True/False/string)
     display_columns=[],         # extra columns for info card
     form_config=None,           # form layout (dict, file path, or None)
     duplicate_entries=False,    # allow multiple submissions per row
@@ -67,7 +69,7 @@ BioacousticAnnotator(
 )
 ```
 
-> \* `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
+> \* When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed columns). `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
 
 See [Configuration](Configuration) for full parameter documentation.
 
@@ -125,6 +127,24 @@ ba.sync(profile_name='prod', region_name='us-east-1')  # override auth
 
 Raises `ValueError` if no output path or destination is configured. Raises `FileNotFoundError` if the output file doesn't exist yet.
 
+#### `save_as_project(filename=None, folder='projects', overwrite=False)`
+
+Save the current configuration as a fully-specified project YAML file.
+
+```python
+ba.save_as_project()                                    # saves to projects/<slug>.yaml
+ba.save_as_project(filename='my_project.yaml')           # explicit filename
+ba.save_as_project(folder='configs', overwrite=True)     # custom folder, overwrite
+```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `filename` | str | `None` | Output filename. Defaults to a slugified version of `project_name`. |
+| `folder` | str | `'projects'` | Parent directory for the saved file. |
+| `overwrite` | bool | `False` | If `False` and the file exists, raise `FileExistsError`. |
+
+Returns the path to the saved project file.
+
 ### Properties
 
 #### `source`
@@ -144,7 +164,7 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 
 | Section | Description |
 |---|---|
-| **Header** | Widget title (configurable via `app_title`, default "Jupyter Bioacoustic") and status message |
+| **Header** | Widget title (configurable via `project_name`, default "Jupyter Bioacoustic") and status message |
 | **Filter bar** | GUI filter builder — column, operator, and value dropdowns with dismissable filter chips |
 | **Clip table** | Sortable, paginated table of input rows. Click or keyboard navigate to select. |
 | **Pagination** | Page navigation, page size selector (5/10/20/custom) |
