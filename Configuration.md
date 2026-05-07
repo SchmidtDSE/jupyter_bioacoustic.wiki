@@ -548,8 +548,10 @@ output:
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `secrets` | dict or list | `None` | Global auth — fallback for `data_secrets`, `audio_secrets`, and `output_secrets`. Each can opt out by setting to `false`. |
+| `project` | str or dict | `None` | Project file path or dict. When set, no other config parameters may be passed (only `**kwargs`). Supports a nested `config:` key for base config inheritance. See [Projects](#projects). |
 | `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
-| `app_title` | str | `'Jupyter Bioacoustic'` | Custom title shown in the widget header and tab. |
+| `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
+| `project_save_btn` | bool or str | `False` | Show a save-project button. `True` shows "Save Project", a string sets the label. Calls `save_as_project()` on click. |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
@@ -566,6 +568,50 @@ output:
 | `form_panel_height` | int | `140` | Height in pixels of the form panel section. Excluded from the total widget height when no `form_config` is set. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
 | `**kwargs` | | | Any extra keyword arguments are written as [fixed columns](#fixed-values-via-kwargs) in every output row. For example `annotation_date=20260429, annotator_id=1234`. |
+
+### Projects
+
+A **project** is a fully-specified configuration file that bundles all settings into a single YAML file. When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed output columns).
+
+```python
+# Open a project file — all config is inside the YAML
+BioacousticAnnotator('projects/my_review.yaml').open()
+
+# With fixed output columns
+BioacousticAnnotator('projects/my_review.yaml', annotator_id=1234).open()
+```
+
+Project files support a nested `config:` key for inheriting from a base config:
+
+```yaml
+# projects/my_review.yaml
+project_name: My Review
+config: config/base-config.yaml    # base config — merged, project keys take precedence
+output: outputs/my-reviews.csv
+```
+
+The `project_name` is auto-derived from the filename if not specified (e.g. `my_review.yaml` → `"My Review"`).
+
+#### Saving Projects
+
+Use `save_as_project()` to export the current configuration:
+
+```python
+ba = BioacousticAnnotator(data='detections.csv', audio='test.flac', ...)
+ba.save_as_project()                        # → projects/jupyter_bioacoustic.yaml
+ba.save_as_project(filename='my_review')    # → projects/my_review.yaml
+```
+
+Or enable the save button in the UI:
+
+```python
+BioacousticAnnotator(..., project_save_btn=True).open()
+BioacousticAnnotator(..., project_save_btn='Export Config').open()
+```
+
+#### Launcher Tile
+
+The JupyterLab launcher includes an **"Open Bioacoustic Project"** tile that prompts for a project file path and opens the annotator in a split-right panel.
 
 ### Spectrogram Capture
 
