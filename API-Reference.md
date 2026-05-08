@@ -129,7 +129,7 @@ Raises `ValueError` if no output path or destination is configured. Raises `File
 
 #### `save_as_project(filename=None, folder='projects', overwrite=False)`
 
-Save the current configuration as a fully-specified project YAML file.
+Save the current configuration as a project YAML file. The saved file contains the **original constructor arguments** (not processed internal state), so the output is directly loadable via `BioacousticAnnotator(project='saved.yaml')`.
 
 ```python
 ba.save_as_project()                                    # saves to projects/<slug>.yaml
@@ -143,7 +143,7 @@ ba.save_as_project(folder='configs', overwrite=True)     # custom folder, overwr
 | `folder` | str | `'projects'` | Parent directory for the saved file. |
 | `overwrite` | bool | `False` | If `False` and the file exists, raise `FileExistsError`. |
 
-Returns the path to the saved project file.
+Returns the path to the saved project file. See [Projects and Launcher](Projects-and-Launcher) for the full guide.
 
 ### Properties
 

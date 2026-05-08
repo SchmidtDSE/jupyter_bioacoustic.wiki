@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.5.5: top level output"
+git commit -m "v0.5.6: sync-dis/enable, app-part-heights"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,12 +38,12 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.5.5
-git push origin main v0.5.5
+git tag v0.5.6
+git push origin main v0.5.6
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.5.5 dist/jupyter_bioacoustic-0.5.5-py3-none-any.whl \
-    --title "v0.5.5" --notes "top level output"
+gh release create v0.5.6 dist/jupyter_bioacoustic-0.5.6-py3-none-any.whl \
+    --title "v0.5.6" --notes "sync-dis/enable, app-part-heights"
 
 # 8. Publish to PyPI
 pixi run -e dev python -m twine upload dist/*.whl

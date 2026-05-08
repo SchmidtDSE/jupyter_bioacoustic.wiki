@@ -97,5 +97,6 @@ curl -o audio/test-default.flac https://dse-soundhub.s3.us-west-2.amazonaws.com/
 ## Next Steps
 
 - [Configuration](Configuration) — Full parameter reference and config file format
+- [Projects and Launcher](Projects-and-Launcher) — Project files, save/load, and the no-code launcher tile
 - [Configurable Forms](Configurable-Forms) — Build custom review and annotation forms
 - [Annotation Tools](Annotation-Tools) — Interactive spectrogram marking tools

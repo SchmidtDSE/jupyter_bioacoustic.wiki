@@ -571,47 +571,14 @@ output:
 
 ### Projects
 
-A **project** is a fully-specified configuration file that bundles all settings into a single YAML file. When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed output columns).
+A **project** is a fully-specified configuration file that bundles all settings into a single YAML file. When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed output columns). Projects can also be opened directly from the JupyterLab launcher tile without writing any code.
 
 ```python
-# Open a project file — all config is inside the YAML
 BioacousticAnnotator('projects/my_review.yaml').open()
-
-# With fixed output columns
 BioacousticAnnotator('projects/my_review.yaml', annotator_id=1234).open()
 ```
 
-Project files support a nested `config:` key for inheriting from a base config:
-
-```yaml
-# projects/my_review.yaml
-project_name: My Review
-config: config/base-config.yaml    # base config — merged, project keys take precedence
-output: outputs/my-reviews.csv
-```
-
-The `project_name` is auto-derived from the filename if not specified (e.g. `my_review.yaml` → `"My Review"`).
-
-#### Saving Projects
-
-Use `save_as_project()` to export the current configuration:
-
-```python
-ba = BioacousticAnnotator(data='detections.csv', audio='test.flac', ...)
-ba.save_as_project()                        # → projects/jupyter_bioacoustic.yaml
-ba.save_as_project(filename='my_review')    # → projects/my_review.yaml
-```
-
-Or enable the save button in the UI:
-
-```python
-BioacousticAnnotator(..., project_save_btn=True).open()
-BioacousticAnnotator(..., project_save_btn='Export Config').open()
-```
-
-#### Launcher Tile
-
-The JupyterLab launcher includes an **"Open Bioacoustic Project"** tile that prompts for a project file path and opens the annotator in a split-right panel.
+For the full guide — including project vs config differences, nested config inheritance, saving projects from Python and the UI, and the launcher tile workflow — see [Projects and Launcher](Projects-and-Launcher).
 
 ### Spectrogram Capture
 
