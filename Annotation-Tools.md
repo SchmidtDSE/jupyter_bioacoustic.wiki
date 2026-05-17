@@ -21,20 +21,20 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 
 ```yaml
 - annotation:
-    start_time:                    # required for all tools
-      label: Start
+    start_time:                    # auto-created if omitted (see defaults below)
+      label: start_time
       column: start_time
       source_value: start_time     # init from selected row column
-    end_time:                      # required for start_end_time_select, bounding_box
-      label: End
+    end_time:                      # auto-created if omitted for tools that need it
+      label: end_time
       column: end_time
       source_value: end_time
-    min_frequency:                 # required for bounding_box
-      label: Min freq
-      column: min_freq
-    max_frequency:                 # required for bounding_box
-      label: Max freq
-      column: max_freq
+    min_frequency:                 # auto-created if omitted for bounding_box/multibox
+      label: min_frequency
+      column: min_frequency
+    max_frequency:                 # auto-created if omitted for bounding_box/multibox
+      label: max_frequency
+      column: max_frequency
     tools:                         # string for one tool, list for dropdown selector
       - start_end_time_select
       - bounding_box
@@ -42,17 +42,26 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 
 ### Fields
 
-| Field | Required For | Description |
-|---|---|---|
-| `start_time` | All tools | Time position in seconds. `source_value` initializes from the selected input row. |
-| `end_time` | `start_end_time_select`, `bounding_box` | End time in seconds. |
-| `min_frequency` | `bounding_box` | Lower frequency bound in Hz. |
-| `max_frequency` | `bounding_box` | Upper frequency bound in Hz. |
+| Field | Used By | Default Column | Default Label | Description |
+|---|---|---|---|---|
+| `start_time` | All tools | `start_time` | `start_time` | Time position in seconds. `source_value` defaults to `start_time`. |
+| `end_time` | `start_end_time_select`, `bounding_box`, `multibox` | `end_time` | `end_time` | End time in seconds. `source_value` defaults to `end_time`. |
+| `min_frequency` | `bounding_box`, `multibox` | `min_frequency` | `min_frequency` | Lower frequency bound in Hz. |
+| `max_frequency` | `bounding_box`, `multibox` | `max_frequency` | `max_frequency` | Upper frequency bound in Hz. |
+
+All fields are **auto-created with defaults** when omitted — you only need to specify them if you want custom column names, labels, or source values. A minimal annotation config only needs `tools`:
+
+```yaml
+- annotation:
+    tools:
+      - time_select
+      - bounding_box
+```
 
 Each field accepts:
-- `label` — display label next to the numeric input
-- `column` — output column name (defaults to label)
-- `source_value` — column from the input row to initialize the value
+- `label` — display label next to the numeric input (defaults to the field name, e.g. `start_time`)
+- `column` — output column name (defaults to the field name)
+- `source_value` — column from the input row to initialize the value (defaults to `start_time`/`end_time` for time fields, none for frequency fields)
 
 ### Tool Selection
 
