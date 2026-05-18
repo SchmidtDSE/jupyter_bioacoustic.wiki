@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.4: annotation tools, capture height, form builder improvements, docs overhaul"
+git commit -m "v0.6.5: add test suite"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,38 +38,19 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.6.4
-git push origin main v0.6.4
+git tag v0.6.5
+git push origin main v0.6.5
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.6.4 dist/jupyter_bioacoustic-0.6.4-py3-none-any.whl \
-    --title "v0.6.4" --notes "$(cat <<'EOF'
+gh release create v0.6.5 dist/jupyter_bioacoustic-0.6.5-py3-none-any.whl \
+    --title "v0.6.5" --notes "$(cat <<'EOF'
 ## New features
-- Capture height support (`capture_height` parameter)
-- Audio warning propagation (partial download fallbacks surface as yellow status warnings)
-- Config builder form buttons reorganized into 4-column grid (Display / User Input / Data / Navigation)
-- Snake-case auto-fill for label→column in form builder
-- Multiline text element support in form builder
-- Dynamic form rename via double-click in config builder
-- Create subfolder button in directory-only file browser
-- Debug logging across all audio I/O backends, core, API, and notebook
-
-## Bug fixes
-- Fix annotation tools (time_select, start_end_time_select, bounding_box) not working due to missing field mappings
-- Fix multi-select only showing first tool when loading existing annotation config
-- Fix text element showing [object Object] instead of text content
-- Fix filter GUI erasing value when operator is changed
-- Fix delete crash when start_time/end_time is empty string in CSV
-- Fix render_png import error
-- Fix config builder target desync between UI and Python backend
-- Fix audioop-lts dependency for Python 3.13+
+- Comprehensive test suite: 73 Python tests (pytest) and 59 TypeScript tests (jest)
+- Pixi `test` environment for running pytest
 
 ## Cleanup / refactor
-- Remove save_project button from annotator UI (project_save_btn deprecated)
-- Restyle all Python modules to project code standards
-- Replace inline Python in python.ts with _kernel_helpers.py module
-- Remove chunk files and gen:py build step
-- Documentation overhaul (wiki, myst, README updated for new features)
+- Add Testing section to Development wiki with run commands, environments, and coverage table
+- Update wiki sidebar with all missing subsections
 EOF
 )"
 
