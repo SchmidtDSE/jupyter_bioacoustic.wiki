@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.3: builder bug fixes"
+git commit -m "v0.6.4: annotation tools, capture height, form builder improvements, docs overhaul"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,12 +38,40 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.6.3
-git push origin main v0.6.3
+git tag v0.6.4
+git push origin main v0.6.4
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.6.3 dist/jupyter_bioacoustic-0.6.3-py3-none-any.whl \
-    --title "v0.6.3" --notes "builder bug fixes"
+gh release create v0.6.4 dist/jupyter_bioacoustic-0.6.4-py3-none-any.whl \
+    --title "v0.6.4" --notes "$(cat <<'EOF'
+## New features
+- Capture height support (`capture_height` parameter)
+- Audio warning propagation (partial download fallbacks surface as yellow status warnings)
+- Config builder form buttons reorganized into 4-column grid (Display / User Input / Data / Navigation)
+- Snake-case auto-fill for label→column in form builder
+- Multiline text element support in form builder
+- Dynamic form rename via double-click in config builder
+- Create subfolder button in directory-only file browser
+- Debug logging across all audio I/O backends, core, API, and notebook
+
+## Bug fixes
+- Fix annotation tools (time_select, start_end_time_select, bounding_box) not working due to missing field mappings
+- Fix multi-select only showing first tool when loading existing annotation config
+- Fix text element showing [object Object] instead of text content
+- Fix filter GUI erasing value when operator is changed
+- Fix delete crash when start_time/end_time is empty string in CSV
+- Fix render_png import error
+- Fix config builder target desync between UI and Python backend
+- Fix audioop-lts dependency for Python 3.13+
+
+## Cleanup / refactor
+- Remove save_project button from annotator UI (project_save_btn deprecated)
+- Restyle all Python modules to project code standards
+- Replace inline Python in python.ts with _kernel_helpers.py module
+- Remove chunk files and gen:py build step
+- Documentation overhaul (wiki, myst, README updated for new features)
+EOF
+)"
 
 # 8. Publish to PyPI
 pixi run -e dev python -m twine upload dist/*.whl
@@ -63,36 +91,21 @@ pixi run -e dev python -m twine upload dist/*.whl
 
 ```
 jupyter_bioacoustic/
-├── pyproject.toml                    # build config + pixi task/env definitions
-├── myst.yml                          # MyST documentation site config
-├── myst/                             # MyST documentation sections
-├── demo/                             # demo notebooks, data, and configs
-├── assets/                           # images for documentation
-└── jupyter_bioacoustic/              # Python package + TypeScript source
-    ├── __init__.py
-    ├── api.py                        # BioacousticAnnotator class
-    ├── utils/
-    │   ├── __init__.py
-    │   ├── audio.py                  # audio loading (local, S3, partial download)
-    │   └── visualizations.py         # spectrogram rendering functions + registry
-    ├── package.json
-    ├── tsconfig.json
-    └── src/
-        ├── index.ts                  # JupyterLab plugin entry point
-        ├── plugin.ts                 # BioacousticWidget (main orchestrator)
-        ├── kernel.ts                 # KernelBridge (Python execution helper)
-        ├── python.ts                 # Python code generation templates
-        ├── py_chunks.ts              # chunked Python execution for large ops
-        ├── styles.ts                 # CSS styles and color constants
-        ├── types.ts                  # TypeScript interfaces and types
-        ├── util.ts                   # shared utilities (config parsing, truthy checks)
-        ├── py/                       # standalone Python scripts (run via kernel)
-        │   └── gen_chunks.js         # build-time script for chunk generation
-        └── sections/
-            ├── ClipTable.ts          # sortable/filterable data table
-            ├── FormPanel.ts          # dynamic form builder + submit logic
-            ├── InfoCard.ts           # clip metadata display
-            └── Player.ts            # spectrogram canvas, audio playback, annotations
+├── pyproject.toml                       # build config + pixi task/env definitions
+├── myst.yml                             # MyST documentation site config
+├── myst/                                # MyST documentation sections
+├── demo/                                # demo notebooks, data, and configs
+├── assets/                              # images for documentation
+└── jupyter_bioacoustic/                 # Python package + TypeScript source
+    ├── py files: BioacousticAnnotator API and kernel helpers
+    ├── audio/                           # audio I/O: local, S3, GCS, HTTPS, partial download
+    ├── config_builder/                  # config builder backend: core, validation, notebook template
+    ├── utils/                           # spectrogram rendering and visualization functions
+    └── src/                             # TypeScript source
+        ├── ts files: plugin entry, widget orchestrator, kernel bridge, styles, types, utilities
+        ├── sections/                    # annotator UI: clip table, player, form panel, info card
+        └── config_builder/              # config builder UI: panel, file browser, YAML editor, docs
+            └── sections/               # builder sections: project, data, audio, output, app, form
 ```
 
 ---
