@@ -551,13 +551,14 @@ output:
 | `project` | str or dict | `None` | Project file path or dict. When set, no other config parameters may be passed (only `**kwargs`). Supports a nested `config:` key for base config inheritance. See [Projects](#projects). |
 | `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
 | `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
-| `project_save_btn` | bool or str | `False` | Show a save-project button. `True` shows "Save Project", a string sets the label. Calls `save_as_project()` on click. |
+| `project_save_btn` | bool or str | `False` | *(deprecated — no longer rendered in the UI)* |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
 | `capture` | bool or str | `True` | Show a [Capture](#spectrogram-capture) button to save spectrogram PNGs. `False` hides it. A string sets the button label (e.g. `'Save Spectrogram'`). |
 | `capture_dir` | str | `''` | Directory prefix for [capture](#spectrogram-capture) filenames. Created automatically if it doesn't exist. |
+| `capture_height` | int | `None` | Capture image height in pixels. Defaults to `player_height` if not set. |
 | `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector; a single integer sets a fixed resolution. See [Spectrogram Zoom](#spectrogram-zoom). |
 | `visualizations` | list | `['linear', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'linear'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
 | `partial_download` | bool | `True` | Use [byte-range downloads](#partial-byte-range-downloads) for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |

@@ -148,32 +148,38 @@ annotation:
 
 ## Element Reference
 
-### Input Elements
+### Display
+
+Static elements that show information but do not collect input.
 
 | Element | Description |
 |---|---|
-| `textbox` | Single-line or multiline text input. Set `multiline: true` for a `<textarea>`. |
+| `title` | Styled section header. String or `{value, progress_tracker}`. Can appear anywhere. |
+| `text` | Displays static text. |
+| `line` | Inserts a horizontal divider. |
+| `break` | Inserts a line break (vertical spacing). |
+| `progress_tracker` | Shows session and total progress counts. Reads existing output file on load. |
+
+### User Input
+
+Interactive elements that collect user input and write to output columns.
+
+| Element | Description |
+|---|---|
+| `annotation` | Interactive spectrogram tools. See [Annotation Tools](Annotation-Tools). |
 | `select` | Dropdown menu. Items from an inline list, file, or integer range. Supports `form:` for conditional sections, `filter_box` for search, `custom_value` for user-entered values, and `not_available` for a fallback option. See [Select Items](#select-items). |
+| `textbox` | Single-line or multiline text input. Set `multiline: true` for a `<textarea>`. |
 | `checkbox` | Single checkbox. Custom `yes_value`/`no_value` supported. |
 | `number` | Numeric input with optional `min`, `max`, `step`, `placeholder`. |
-| `annotation` | Interactive spectrogram tools. See [Annotation Tools](Annotation-Tools). |
 
-### Data Elements
+### Data
+
+Elements that write values to the output without user interaction.
 
 | Element | Description |
 |---|---|
 | `pass_value` | Passes a column from the input row to the output. `pass_value: col` (same name) or `{source_column, column}` (rename). |
 | `fixed_value` | Writes a constant value to every output row. `{column, value}`. |
-
-### Display Elements
-
-| Element | Description |
-|---|---|
-| `title` | Styled section header. String or `{value, progress_tracker}`. Can appear anywhere. |
-| `progress_tracker` | Shows session and total progress counts. Reads existing output file on load. |
-| `break` | Inserts a line break. |
-| `line` | Inserts a horizontal divider. |
-| `text` | Displays static text. |
 
 ### Common Fields
 

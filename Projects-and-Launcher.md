@@ -63,8 +63,6 @@ audio: audio_path
 ident_column: common_name
 data_columns: [common_name, confidence, start_time]
 output: outputs/my-reviews.csv
-project_save_btn: true
-
 form_config:
     title:
         value: REVIEW
@@ -123,7 +121,6 @@ The saved file contains the **original constructor arguments** — not processed
 ba = BioacousticAnnotator(
     data='data/detections.csv',
     audio='audio_path',
-    project_save_btn=True,
     annotator_id=1234,
 )
 ba.save_as_project(filename='saved.yaml')
@@ -135,20 +132,7 @@ ba2.open()
 
 ### From the UI
 
-Enable the save button with `project_save_btn`:
-
-```python
-BioacousticAnnotator(..., project_save_btn=True).open()          # label: "Save Project"
-BioacousticAnnotator(..., project_save_btn='Export Config').open() # custom label
-```
-
-Clicking the button opens a dialog:
-
-1. **Path prompt** — pre-filled with `projects/<slugified_project_name>.yaml`, editable
-2. **Overwrite confirmation** — if the file already exists, a confirm dialog appears
-3. **Status message** — success or error shown in the widget header
-
-See [API Reference — save_as_project](API-Reference#save_as_projectfilenamenone-folderprojects-overwritefalse) for the full method signature.
+> **Note:** The `project_save_btn` parameter is deprecated and the save-project button is no longer rendered in the UI. Use `ba.save_as_project()` from Python instead.
 
 ---
 

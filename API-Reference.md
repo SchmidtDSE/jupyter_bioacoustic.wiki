@@ -49,13 +49,14 @@ BioacousticAnnotator(
     output_secrets=None,        # auth for sync (same format as data_secrets)
     ident_column='',            # identifying column (shown first, no label)
     project_name=None,          # widget header title (auto-derived from project filename)
-    project_save_btn=False,     # save-project button (True/False/string)
+    project_save_btn=False,     # deprecated — no longer rendered in the UI
     display_columns=[],         # extra columns for info card
     form_config=None,           # form layout (dict, file path, or None)
     duplicate_entries=False,    # allow multiple submissions per row
     default_buffer=3,           # buffer seconds around each clip
     capture=True,               # capture button (True/False/string)
     capture_dir='',             # directory for capture files
+    capture_height=None,        # capture image height in px (defaults to player_height)
     spectrogram_resolution=[1000, 2000, 4000],  # image width(s) in px
     visualizations=['linear', 'mel'],  # strings, callables, or {fn, label} dicts
     partial_download=True,      # byte-range downloads for remote audio (requires ffmpeg)
