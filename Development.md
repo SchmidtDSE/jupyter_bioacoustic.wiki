@@ -87,6 +87,89 @@ pixi run -e dev python -m twine upload dist/*.whl
 
 ---
 
+## Debug Mode
+
+Set `JBA_DEBUG_MODE` to enable file-based debug logging across all Python modules.
+
+### Launch
+
+```bash
+JBA_DEBUG_MODE=1 jupyter lab
+```
+
+Logs are written to `jba_debug.log` in the working directory. Override the location with `JBA_LOG_DIR`:
+
+```bash
+JBA_DEBUG_MODE=1 JBA_LOG_DIR=/tmp jupyter lab
+# → logs to /tmp/jba_debug.log
+```
+
+A confirmation message is printed to stderr on startup:
+```
+[JBA] Debug mode enabled. Logs → /path/to/jba_debug.log
+```
+
+### What it logs
+
+| Module | Logged events |
+|---|---|
+| `api` | Data loading (file/URL/SQL/API), audio resolution, config parsing, output sync, project save |
+| `audio.io` | Read/write dispatch, backend selection |
+| `audio.io_local` | Local file seeks and segment reads |
+| `audio.io_aws` | S3 byte-range requests, write, list_files |
+| `audio.io_gcs` | GCS blob reads, writes, list_files |
+| `audio.io_https` | HTTPS downloads, partial byte-range requests, fallback warnings |
+| `audio._shared` | FLAC header parsing, partial read pipeline |
+| `config_builder.core` | Section updates, save/load, validation, YAML parsing, column reads |
+
+All modules log at `DEBUG` level for routine operations (reads, lookups) and `INFO` for writes (saves, syncs). Warnings surface issues like missing files or parse failures.
+
+---
+
+## Testing
+
+### Running Tests
+
+```bash
+# TypeScript (jest + ts-jest)
+cd jupyter_bioacoustic && pnpm test
+
+# Python (pytest)
+pixi run -e test pytest tests/ -v
+```
+
+### Test Environments
+
+| Stack | Runner | Config | Location |
+|---|---|---|---|
+| TypeScript | jest + ts-jest | `jupyter_bioacoustic/jest.config.js` | `jupyter_bioacoustic/src/__tests__/` |
+| Python | pytest | `pyproject.toml [tool.pytest]` | `tests/` |
+
+TypeScript tests run in Node (no DOM or Jupyter kernel). They verify that Python code-generation functions produce correct output strings.
+
+Python tests use the `test` pixi feature (`pixi run -e test`), which adds `pytest` to the base environment. Tests that exercise audio helpers also require `soundfile` and `matplotlib` (already in the default dependencies).
+
+### Adding Tests
+
+- **TypeScript**: Add `*.test.ts` files under `jupyter_bioacoustic/src/__tests__/`. Tests should import from the source modules and verify the generated Python code strings contain expected fragments.
+- **Python**: Add `test_*.py` files under `tests/`. Use `pytest` fixtures like `tmp_path` for file I/O tests. Import directly from `jupyter_bioacoustic.*` submodules.
+- Focus on **pure logic** — functions that don't need a Jupyter kernel, DOM, or network access. The codebase separates kernel-dependent code (e.g. `setup()`, `open()`) from testable logic (e.g. parsing, validation, serialization).
+- When adding a new feature, include tests and update `TESTING_PREP.md` in the project notes.
+
+### Current Coverage
+
+| Area | Test File | What's Covered |
+|---|---|---|
+| Data type detection, secrets, file reading, audio type, project merging | `tests/test_api.py` | `_detect_data_type`, `_detect_audio_type`, `_resolve_secrets`, `_read_data`, `_merge_project_over_config` |
+| Audio handler dispatch, cache paths, FLAC headers | `tests/test_audio.py` | `io._handler`, `cache_path`, `parse_flac_header` |
+| Config builder paths, YAML prep, get/merge, validation, sections, file ops | `tests/test_config_builder.py` | `_ensure_ext`, `_prep_for_yaml`, `_resolve_path`, `ConfigBuilder.*` |
+| Mono conversion, dB normalization, WAV encoding, mel filterbank, freq scale, output row CRUD, select item loading, PNG save | `tests/test_kernel_helpers.py` | `_to_mono`, `_normalize_db`, `_encode_wav`, `_mel_filterbank`, `_resolve_freq_scale`, `count/read/write/delete_output_row`, `load_select_items`, `save_png` |
+| STFT, spectrogram, mel transform | `tests/test_visualizations.py` | `_stft`, `spectrogram`, `mel` |
+| Utility functions | `src/__tests__/util.test.ts` | `fmtTime`, `escPy`, `parseAccuracyConfig`, `isTruthyValue` |
+| Python code generators | `src/__tests__/python.test.ts` | All `python.ts` and `config_builder/python.ts` exports |
+
+---
+
 ## Project Structure
 
 ```
@@ -243,4 +326,5 @@ For remote audio (`s3://`, `https://`, `gs://`), partial byte-range downloads fe
 | `default` | Core extension development |
 | `demo` | Demo notebooks (adds ipyleaflet, shapely, duckdb, librosa, seaborn) |
 | `mystmd` | Documentation site (adds mystmd) |
+| `test` | Test runner (adds pytest) |
 | `dev` | Development tools (adds build/lint tooling) |
