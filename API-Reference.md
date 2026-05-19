@@ -157,6 +157,42 @@ ja.source           # pandas DataFrame
 ja.source.shape     # (1500, 11)
 ```
 
+#### `project_path`
+
+Path to the project file, if loaded from a file. Returns `None` if no project file was used or if a dict was passed instead. Read-only.
+
+```python
+ja = BioacousticAnnotator(project='projects/example.yaml')
+ja.project_path     # 'projects/example.yaml'
+
+ja = BioacousticAnnotator(data='data.csv', audio='audio.flac')
+ja.project_path     # None
+```
+
+#### `config_path`
+
+Path to the configuration file, if loaded from a file. Returns `None` if no config file was used or if a dict was passed instead. Read-only.
+
+```python
+ja = BioacousticAnnotator(config='config/review.yaml')
+ja.config_path      # 'config/review.yaml'
+
+ja = BioacousticAnnotator(project='projects/example.yaml')  # project references config file
+ja.config_path      # 'config/nested_config.yaml'
+```
+
+#### `form_path`
+
+Path to the form configuration file, if loaded from a file. Returns `None` if no form config file was used or if a dict was passed instead. Read-only.
+
+```python
+ja = BioacousticAnnotator(form_config='forms/annotation.yaml')
+ja.form_path        # 'forms/annotation.yaml'
+
+ja = BioacousticAnnotator(project='projects/example.yaml')  # project/config references form file
+ja.form_path        # 'forms/nested_form.yaml'
+```
+
 ---
 
 ## Widget Sections
