@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.6: CLI and config summary"
+git commit -m "v0.6.7: debug flag, annotation fixes, validation"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,20 +38,25 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.6.6
-git push origin main v0.6.6
+git tag v0.6.7
+git push origin main v0.6.7
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.6.6 dist/jupyter_bioacoustic-0.6.6-py3-none-any.whl \
-    --title "v0.6.6" --notes "$(cat <<'EOF'
+gh release create v0.6.7 dist/jupyter_bioacoustic-0.6.7-py3-none-any.whl \
+    --title "v0.6.7" --notes "$(cat <<'EOF'
 ## New features
-- `jba` CLI: `jba lab` (launch with rate limit, `-d` debug), `jba config list`, `jba describe <name>`
-- Scoped describe output: `-f` shows form only, `-c` shows config sections, default shows all
-- Consolidated config summary: single Python implementation used by both CLI and widget
+- `jba lab -d` / `jba lab -d path/to/log` debug flag with optional custom log path
+- `JBA_LOG_FILE` env var for custom log filename
+- Annotation tool name validation in config builder and on annotator open
+
+## Bug fixes
+- Fix CSV column order corruption when multibox reorders object keys
+- Fix multibox UI not showing entry cards with delete buttons without `form:` config
+- Add defensive `_safe_float` for delete match expressions on corrupted data
 
 ## Cleanup / refactor
-- ConfigSummary.ts rewritten as pure renderer consuming Python summary data
-- Removed dead config_builder/docs.yaml and field_help.yaml
+- Annotation tool validation catches typos like `time_marker` (should be `time_select`)
+- Validation dialog shown on annotator open when config has errors (silent on success)
 EOF
 )"
 
