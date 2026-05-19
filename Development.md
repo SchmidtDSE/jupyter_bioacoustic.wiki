@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.8: CLI validate command, flexible path flags"
+git commit -m "v0.6.9: info panel, file browser, error handling, resilient logging"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,21 +38,30 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.6.8
-git push origin main v0.6.8
+git tag v0.6.9
+git push origin main v0.6.9
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.6.8 dist/jupyter_bioacoustic-0.6.8-py3-none-any.whl \
-    --title "v0.6.8" --notes "$(cat <<'EOF'
+gh release create v0.6.9 dist/jupyter_bioacoustic-0.6.9-py3-none-any.whl \
+    --title "v0.6.9" --notes "$(cat <<'EOF'
 ## New features
-- `jba validate` command for CLI config validation with error/warning output
-- `jba describe` and `jba validate` accept optional `-p`/`-c`/`-f` file paths for direct file targeting
-- `jba list` promoted to top-level command (was `jba config list`)
-- CLI wiki page with full command reference
+- Info panel displaying project path, config path, and form path
+- File browser dialog for selecting project configs from the launcher
+- Path properties on `BioacousticAnnotator` (`project_path`, `config_path`, `form_path`)
+- Remote config loading via URL (`config='https://...'`)
+
+## Bug fixes
+- File browser path duplication when selecting files
+- Error display now shows summary only, not full Python traceback
+- `jba describe`/`validate` flag parsing fixed for Python 3.14+ / newer click
+- CLI test suite updated for `jba list` (was `jba config list`)
 
 ## Cleanup / refactor
-- Shared `_resolve_config_target` helper eliminates duplicated resolution logic
-- `name` argument now optional on `describe` and `validate` when a path flag is provided
+- Resilient debug log handler survives file deletion, truncation, and atomic replacement
+- Exception logging added to `write_output_row` and `delete_output_row`
+- `clean` step added to pixi build task to prevent stale JS bundles
+- Removed redundant `lab` and `demo` pixi tasks (use `jba lab` instead)
+- Docs updated to reference `jba lab` CLI command
 EOF
 )"
 
@@ -127,7 +136,7 @@ All modules log at `DEBUG` level for routine operations (reads, lookups) and `IN
 
 ```bash
 # TypeScript (jest + ts-jest)
-cd jupyter_bioacoustic && pnpm test
+cd jupyter_bioacoustic && pnpm test && cd ..
 
 # Python (pytest)
 pixi run -e test pytest tests/ -v
@@ -161,6 +170,7 @@ Python tests use the `test` pixi feature (`pixi run -e test`), which adds `pytes
 | Mono conversion, dB normalization, WAV encoding, mel filterbank, freq scale, output row CRUD, select item loading, PNG save | `tests/test_kernel_helpers.py` | `_to_mono`, `_normalize_db`, `_encode_wav`, `_mel_filterbank`, `_resolve_freq_scale`, `count/read/write/delete_output_row`, `load_select_items`, `save_png` |
 | STFT, spectrogram, mel transform | `tests/test_visualizations.py` | `_stft`, `spectrogram`, `mel` |
 | Utility functions | `src/__tests__/util.test.ts` | `fmtTime`, `escPy`, `parseAccuracyConfig`, `isTruthyValue` |
+| Config validation, session_args filtering | `tests/test_validation.py` | `validate_config`, `_filter_session_args` |
 | Python code generators | `src/__tests__/python.test.ts` | All `python.ts` and `config_builder/python.ts` exports |
 
 ---
