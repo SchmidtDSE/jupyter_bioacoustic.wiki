@@ -10,11 +10,12 @@ Example notebooks are included in the `demo/` directory of the extension reposit
 
 The demo requires additional packages (ipyleaflet, shapely, seaborn, requests, duckdb, librosa) that are not needed for the core extension.
 
-**With pixi:**
+**With jba CLI:**
 ```bash
-pixi run -e demo lab
+cd demo
+jba lab
 ```
-This launches JupyterLab with the demo dependencies. The working directory is set to `demo/`.
+This launches JupyterLab with the data-rate limit pre-configured. Install demo dependencies first with `pip install -e ".[demo]"` or use the `demo` pixi environment.
 
 **With pip:**
 ```bash
@@ -23,7 +24,7 @@ cd demo
 jupyter lab --ServerApp.iopub_data_rate_limit=1e10
 ```
 
-> `pixi run lab` sets this automatically. The flag is needed because spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit. Alternatively, set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`.
+> `jba lab` sets this automatically. The flag is needed because spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit. Alternatively, set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`.
 
 ### 2. Download audio files (one-time)
 
