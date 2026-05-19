@@ -23,23 +23,10 @@ jupyter-bioacoustic = "*"
 
 **LAUNCH JUPYTER LAB**
 
-> Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.  launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). 
-
-```python
-jupyter lab --ServerApp.iopub_data_rate_limit=1e10
-```
-
-If using pixi you can alias this command:
-
-```toml
-# pyproject.toml
-...
-[tool.pixi.tasks.lab]
-cmd = "jupyter lab --ServerApp.iopub_data_rate_limit=1e10"
-```
+> Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit. Use `jba lab` which sets the rate limit automatically, or launch manually with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`).
 
 ```bash
-pixi run lab     # launches JupyterLab with data-rate-limit set
+jba lab
 ```
 
 **LAUNCH APP**
@@ -57,14 +44,19 @@ ba.output()     # the output file as a DataFrame (cached, reloads after each sub
 
 # Running Demo Notebooks
 
-This repo comes with a number of notebooks containing example use cases and configurations. To run the demos launch jupyter lab using the `demo` or `demo-oss` pixi-environment:
+This repo comes with a number of notebooks containing example use cases and configurations. To run the demos launch from the `demo/` directory using the `demo` pixi environment:
 
 ```bash
-# includes addititional requirements required by opensoundscapes
-pixi run -e demo-oss lab
+cd demo
+pixi run -e demo jba lab
+```
 
-# if not running opensoundscapes
-pixi run -e demo lab
+Or with pip:
+
+```bash
+pip install -e ".[demo]"
+cd demo
+jba lab
 ```
 
 ---

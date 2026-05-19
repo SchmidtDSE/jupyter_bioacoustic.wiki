@@ -10,12 +10,12 @@ Example notebooks are included in the `demo/` directory of the extension reposit
 
 The demo requires additional packages (ipyleaflet, shapely, seaborn, requests, duckdb, librosa) that are not needed for the core extension.
 
-**With jba CLI:**
+**With pixi:**
 ```bash
 cd demo
-jba lab
+pixi run -e demo jba lab
 ```
-This launches JupyterLab with the data-rate limit pre-configured. Install demo dependencies first with `pip install -e ".[demo]"` or use the `demo` pixi environment.
+This launches JupyterLab inside the `demo` pixi environment (which includes ipyleaflet, shapely, etc.) with the data-rate limit pre-configured.
 
 **With pip:**
 ```bash
