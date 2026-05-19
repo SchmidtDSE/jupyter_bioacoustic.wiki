@@ -66,6 +66,7 @@ BioacousticAnnotator(
     info_card_height=34,        # info card height (px)
     form_panel_height=140,      # form panel height (px)
     config=None,                # path to YAML/JSON config file
+    session_args=None,          # restrict allowed **kwargs (True/'*', False, or list)
     **kwargs,                   # fixed columns in every output row
 )
 ```
