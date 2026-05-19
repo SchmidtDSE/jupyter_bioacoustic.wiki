@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.9: info panel, file browser, error handling, resilient logging"
+git commit -m "v0.6.9: validation, session_args, info panel, file browser, resilient logging"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -45,6 +45,8 @@ git push origin main v0.6.9
 gh release create v0.6.9 dist/jupyter_bioacoustic-0.6.9-py3-none-any.whl \
     --title "v0.6.9" --notes "$(cat <<'EOF'
 ## New features
+- Config validation on `open()` and launcher tile — warns on unknown keys, bad annotation tools, missing dynamic forms
+- `session_args` parameter to restrict which `**kwargs` are accepted (`true`, `false`, or allowlist)
 - Info panel displaying project path, config path, and form path
 - File browser dialog for selecting project configs from the launcher
 - Path properties on `BioacousticAnnotator` (`project_path`, `config_path`, `form_path`)
@@ -57,6 +59,7 @@ gh release create v0.6.9 dist/jupyter_bioacoustic-0.6.9-py3-none-any.whl \
 - CLI test suite updated for `jba list` (was `jba config list`)
 
 ## Cleanup / refactor
+- Shared `_validation` module used by API, CLI, ConfigBuilder, and launcher
 - Resilient debug log handler survives file deletion, truncation, and atomic replacement
 - Exception logging added to `write_output_row` and `delete_output_row`
 - `clean` step added to pixi build task to prevent stale JS bundles
