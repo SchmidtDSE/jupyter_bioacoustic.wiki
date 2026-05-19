@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.5: add test suite"
+git commit -m "v0.6.6: CLI and config summary"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,19 +38,20 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.6.5
-git push origin main v0.6.5
+git tag v0.6.6
+git push origin main v0.6.6
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.6.5 dist/jupyter_bioacoustic-0.6.5-py3-none-any.whl \
-    --title "v0.6.5" --notes "$(cat <<'EOF'
+gh release create v0.6.6 dist/jupyter_bioacoustic-0.6.6-py3-none-any.whl \
+    --title "v0.6.6" --notes "$(cat <<'EOF'
 ## New features
-- Comprehensive test suite: 73 Python tests (pytest) and 59 TypeScript tests (jest)
-- Pixi `test` environment for running pytest
+- `jba` CLI: `jba lab` (launch with rate limit), `jba config list`, `jba describe <name>`
+- Scoped describe output: `-f` shows form only, `-c` shows config sections, default shows all
+- Consolidated config summary: single Python implementation used by both CLI and widget
 
 ## Cleanup / refactor
-- Add Testing section to Development wiki with run commands, environments, and coverage table
-- Update wiki sidebar with all missing subsections
+- ConfigSummary.ts rewritten as pure renderer consuming Python summary data
+- Removed dead config_builder/docs.yaml and field_help.yaml
 EOF
 )"
 
