@@ -45,7 +45,7 @@ git push origin main v0.6.6
 gh release create v0.6.6 dist/jupyter_bioacoustic-0.6.6-py3-none-any.whl \
     --title "v0.6.6" --notes "$(cat <<'EOF'
 ## New features
-- `jba` CLI: `jba lab` (launch with rate limit), `jba config list`, `jba describe <name>`
+- `jba` CLI: `jba lab` (launch with rate limit, `-d` debug), `jba config list`, `jba describe <name>`
 - Scoped describe output: `-f` shows form only, `-c` shows config sections, default shows all
 - Consolidated config summary: single Python implementation used by both CLI and widget
 
@@ -75,15 +75,27 @@ Set `JBA_DEBUG_MODE` to enable file-based debug logging across all Python module
 
 ### Launch
 
+The easiest way is the `-d` / `--debug` flag on `jba lab`:
+
+```bash
+jba lab -d                        # logs to ./jba_debug.log
+jba lab -d /tmp/my_debug.log      # logs to /tmp/my_debug.log (creates parents)
+```
+
+Or set the environment variables directly:
+
 ```bash
 JBA_DEBUG_MODE=1 jupyter lab
 ```
 
-Logs are written to `jba_debug.log` in the working directory. Override the location with `JBA_LOG_DIR`:
+Logs are written to `jba_debug.log` in the working directory. Override the location with `JBA_LOG_DIR` and `JBA_LOG_FILE`:
 
 ```bash
 JBA_DEBUG_MODE=1 JBA_LOG_DIR=/tmp jupyter lab
 # → logs to /tmp/jba_debug.log
+
+JBA_DEBUG_MODE=1 JBA_LOG_DIR=/tmp JBA_LOG_FILE=custom.log jupyter lab
+# → logs to /tmp/custom.log
 ```
 
 A confirmation message is printed to stderr on startup:
