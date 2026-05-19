@@ -8,10 +8,10 @@
 git clone https://github.com/SchmidtDSE/jupyter_bioacoustic.git
 cd jupyter_bioacoustic
 pixi run setup   # install deps, build TypeScript, register extension
-pixi run lab     # launch JupyterLab
+jba lab           # launch JupyterLab
 ```
 
-> If not using pixi, launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.
+> `jba lab` sets the IOPub data rate limit automatically. If not using the CLI, launch with `jupyter lab --ServerApp.iopub_data_rate_limit=1e10` (or set `c.ServerApp.iopub_data_rate_limit = 1e10` in `jupyter_lab_config.py`). Spectrograms are sent as base64 images over the kernel's IOPub channel, which can exceed Jupyter's default 1 MB/s rate limit.
 
 ---
 
@@ -196,8 +196,7 @@ All tasks use [pixi](https://pixi.sh):
 |---|---|---|
 | Setup | `pixi run setup` | Full install: jlpm → tsc → labextension build → pip install → symlink |
 | Build | `pixi run build` | Rebuild TypeScript only (after source changes) |
-| Lab | `pixi run lab` | Launch JupyterLab (default environment) |
-| Demo | `pixi run -e demo lab` | Launch with demo dependencies |
+| Lab | `jba lab` | Launch JupyterLab (sets IOPub rate limit) |
 | Watch | `pixi run watch` | Watch TypeScript and recompile on change |
 | MyST | `pixi run -e mystmd myst start` | Launch MyST documentation site |
 
