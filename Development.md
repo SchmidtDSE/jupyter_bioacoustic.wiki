@@ -30,7 +30,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.6.7: debug flag, annotation fixes, validation"
+git commit -m "v0.6.8: CLI validate command, flexible path flags"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -38,25 +38,21 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.6.7
-git push origin main v0.6.7
+git tag v0.6.8
+git push origin main v0.6.8
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.6.7 dist/jupyter_bioacoustic-0.6.7-py3-none-any.whl \
-    --title "v0.6.7" --notes "$(cat <<'EOF'
+gh release create v0.6.8 dist/jupyter_bioacoustic-0.6.8-py3-none-any.whl \
+    --title "v0.6.8" --notes "$(cat <<'EOF'
 ## New features
-- `jba lab -d` / `jba lab -d path/to/log` debug flag with optional custom log path
-- `JBA_LOG_FILE` env var for custom log filename
-- Annotation tool name validation in config builder and on annotator open
-
-## Bug fixes
-- Fix CSV column order corruption when multibox reorders object keys
-- Fix multibox UI not showing entry cards with delete buttons without `form:` config
-- Add defensive `_safe_float` for delete match expressions on corrupted data
+- `jba validate` command for CLI config validation with error/warning output
+- `jba describe` and `jba validate` accept optional `-p`/`-c`/`-f` file paths for direct file targeting
+- `jba list` promoted to top-level command (was `jba config list`)
+- CLI wiki page with full command reference
 
 ## Cleanup / refactor
-- Annotation tool validation catches typos like `time_marker` (should be `time_select`)
-- Validation dialog shown on annotator open when config has errors (silent on success)
+- Shared `_resolve_config_target` helper eliminates duplicated resolution logic
+- `name` argument now optional on `describe` and `validate` when a path flag is provided
 EOF
 )"
 
