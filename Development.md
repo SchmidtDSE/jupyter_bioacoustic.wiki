@@ -138,7 +138,10 @@ All modules log at `DEBUG` level for routine operations (reads, lookups) and `IN
 ### Running Tests
 
 ```bash
-# TypeScript (jest + ts-jest)
+# pixi run ts and py tests
+pixi run tests
+
+#  or TypeScript (jest + ts-jest)
 cd jupyter_bioacoustic && pnpm test && cd ..
 
 # Python (pytest)
