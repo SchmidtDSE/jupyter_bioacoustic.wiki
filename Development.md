@@ -31,7 +31,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.7.0: config property, loading indicators, builder UX, custom dialogs"
+git commit -m "v0.7.1: (minor) change btn color"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,30 +39,13 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.7.0
-git push origin main v0.7.0
+git tag v0.7.1
+git push origin main v0.7.1
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.7.0 dist/jupyter_bioacoustic-0.7.0-py3-none-any.whl \
-    --title "v0.7.0" --notes "$(cat <<'EOF'
-## New features
-- `BioacousticAnnotator.config` property exposing the fully merged configuration
-- Loading indicator with progress bar when opening annotator from launcher
-- Loading spinner when opening annotator inline from notebook
-- Info panel now reads from merged config (shows correct audio/data/output sources)
-- Config builder: validate-before-save with "Cancel" / "Save Anyway" dialog on failure
-- Config builder: rename button (✎) for dynamic forms
-- Custom themed dialogs replace all native `window.alert`/`window.confirm` calls
-
-## Bug fixes
-- Config builder: multiline description text now works in notebook mode (Enter key was intercepted by JupyterLab)
-- Info panel no longer shows "Unknown audio source" when audio is configured in nested config
-- Combined two kernel calls into one on launcher open for faster startup
-
-## Cleanup / refactor
-- Reusable `showDialog` utility for consistent Catppuccin-themed dialogs
-- `_BA_MERGED_CONFIG` kernel variable for frontend access to merged config
-- Added `pixi run tests` task for running both TS and Python tests
+gh release create v0.7.1 dist/jupyter_bioacoustic-0.7.1-py3-none-any.whl \
+    --title "v0.7.1" --notes "$(cat <<'EOF'
+(minor) change btn color
 EOF
 )"
 
