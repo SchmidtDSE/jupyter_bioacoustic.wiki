@@ -130,10 +130,6 @@ ba2 = BioacousticAnnotator(project='projects/saved.yaml', annotator_id=1234)
 ba2.open()
 ```
 
-### From the UI
-
-> **Note:** The `project_save_btn` parameter is deprecated and the save-project button is no longer rendered in the UI. Use `ba.save_as_project()` from Python instead.
-
 ---
 
 ## Launcher Tile
