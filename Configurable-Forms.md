@@ -155,7 +155,7 @@ Static elements that show information but do not collect input.
 | Element | Description |
 |---|---|
 | `title` | Styled section header. String or `{value, progress_tracker}`. Can appear anywhere. |
-| `text` | Displays static text. |
+| `text` | Displays static or dynamic text. Supports `[[column_name]]` templates. |
 | `line` | Inserts a horizontal divider. |
 | `break` | Inserts a line break (vertical spacing). |
 | `progress_tracker` | Shows session and total progress counts. Reads existing output file on load. |
@@ -250,6 +250,20 @@ text: 'Select the species observed in this clip:'
 ```
 
 These display elements produce no output columns — they are purely visual.
+
+#### Templates with `[[column_name]]`
+
+`text` values and input `label` values support `[[column_name]]` placeholders that resolve to the selected row's column value. This allows dynamic context based on the current clip:
+
+```yaml
+text: 'Review detection: [[common_name]] (confidence: [[confidence]])'
+
+textbox:
+  label: 'Notes for [[common_name]]'
+  column: notes
+```
+
+When a row with `common_name='Robin'` and `confidence=0.95` is selected, the text becomes `"Review detection: Robin (confidence: 0.95)"`. Placeholders for missing columns are left as-is. Templates update automatically when navigating between rows.
 
 #### pass_value
 
@@ -429,7 +443,13 @@ submission_buttons:
     icon: true               # show checkmark icon (default true)
 ```
 
-Shorthand `true` uses all defaults. Omit any button you don't want. If `submission_buttons` is omitted entirely, a default Submit button is added. Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
+| Button | Action | Default label |
+|---|---|---|
+| `previous` | Go back to the previous row without writing | `◄` (arrow icon) |
+| `next` | Advance to the next row without writing | `►` (arrow icon) |
+| `submit` | Write form values and advance | `Submit ✓` |
+
+Each button accepts `true` (all defaults), or a dict with `label` and `icon` keys. Omit any button you don't want. If `submission_buttons` is omitted entirely, a default Submit button is added. Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
 
 ---
 
