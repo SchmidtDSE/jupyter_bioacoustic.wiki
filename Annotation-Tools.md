@@ -14,6 +14,7 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 | `start_end_time_select` | Two draggable vertical lines (constrained — can't cross) | `start_time`, `end_time` |
 | `bounding_box` | Click+drag rectangle with individually draggable edges | `start_time`, `end_time`, `min_frequency`, `max_frequency` |
 | `multibox` | Draw multiple bounding boxes, each with optional per-box form. Submits one row per box. | `start_time`, `end_time`, `min_frequency`, `max_frequency` + per-box form values |
+| `fixed_duration` | Click to place a fixed-length time region. Duration is set in config. | `start_time`, `end_time` |
 
 ---
 
@@ -45,7 +46,7 @@ The `annotation` element adds interactive spectrogram tools for marking time pos
 | Field | Used By | Default Column | Default Label | Description |
 |---|---|---|---|---|
 | `start_time` | All tools | `start_time` | `start_time` | Time position in seconds. `source_value` defaults to `start_time`. |
-| `end_time` | `start_end_time_select`, `bounding_box`, `multibox` | `end_time` | `end_time` | End time in seconds. `source_value` defaults to `end_time`. |
+| `end_time` | `start_end_time_select`, `bounding_box`, `multibox`, `fixed_duration` | `end_time` | `end_time` | End time in seconds. `source_value` defaults to `end_time`. |
 | `min_frequency` | `bounding_box`, `multibox` | `min_frequency` | `min_frequency` | Lower frequency bound in Hz. |
 | `max_frequency` | `bounding_box`, `multibox` | `max_frequency` | `max_frequency` | Upper frequency bound in Hz. |
 
@@ -80,6 +81,15 @@ tools:
   - bounding_box
 ```
 
+Dict-form entries (like `fixed_duration`) can be mixed with string entries:
+
+```yaml
+tools:
+  - start_end_time_select
+  - fixed_duration:
+      window: 3
+```
+
 ---
 
 ## Tool Details
@@ -104,6 +114,47 @@ Two vertical lines — green for start, pink for end. The lines are constrained 
 - Click near a line to grab and drag it
 - Click elsewhere to move the nearest line
 - Writes: `start_time` and `end_time` values
+
+### fixed_duration
+
+A fixed-length time region centered on the click position. The duration is configured in YAML and optionally editable by the user at runtime.
+
+- Visual: yellow shaded region with green start and pink end lines
+- Click on empty space to place a centered region
+- Click inside the region and drag to reposition
+- Click outside the region to move it to the new position
+- Arrow keys nudge the region by 0.05 seconds
+- `Delete` / `Backspace` removes the region
+- Writes: `start_time` and `end_time` values
+
+#### Configuration
+
+`fixed_duration` is specified as a dict entry in the tools list:
+
+```yaml
+# Fixed window — user cannot change the duration
+tools:
+  - fixed_duration:
+      window: 3            # 3-second region, not editable
+
+# Editable window — user can adjust within bounds
+tools:
+  - fixed_duration:
+      initial_window: 3    # starts at 3 seconds, user can edit
+      min: 1               # minimum duration (optional)
+      max: 15              # maximum duration (optional)
+      step: 0.5            # increment step (optional)
+```
+
+| Key | Description |
+|---|---|
+| `window` | Fixed duration in seconds. The user cannot change it. |
+| `initial_window` | Starting duration in seconds. The user can adjust it via a numeric input. Mutually exclusive with `window`. |
+| `min` | Minimum allowed duration (only used with `initial_window`). |
+| `max` | Maximum allowed duration (only used with `initial_window`). |
+| `step` | Increment step for the duration input (only used with `initial_window`). |
+
+> **Note:** Specify either `window` or `initial_window`, not both.
 
 ### bounding_box
 
