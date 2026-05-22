@@ -23,6 +23,7 @@
   * [Configuration](Annotation-Tools#configuration)
   * [Tool Details](Annotation-Tools#tool-details)
   * [Display](Annotation-Tools#display)
+  * [Fixed Duration](Annotation-Tools#fixed_duration)
   * [Multibox](Annotation-Tools#multibox)
 * [Projects and Launcher](Projects-and-Launcher)
   * [Overview](Projects-and-Launcher#overview)
