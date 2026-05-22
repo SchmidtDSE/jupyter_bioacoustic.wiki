@@ -22,16 +22,16 @@ After TypeScript or Python changes:
 ```bash
 # 1. Bump version in pyproject.toml and jupyter_bioacoustic/package.json
 
-# 2. Clean stale bundles and rebuild TypeScript + labextension
+# 2. Clean stale bundles and rebuild TypeScript + labextension (production)
 rm -rf jupyter_bioacoustic/labextension
-pixi run build
+cd jupyter_bioacoustic && jlpm run clean && jlpm run build:prod && cd ..
 
 # 3. Verify the labextension is complete
 ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.7.1: (minor) change btn color"
+git commit -m "v0.7.2: wheel not correctly generated in 0.7.2"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,13 +39,13 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.7.1
-git push origin main v0.7.1
+git tag v0.7.2
+git push origin main v0.7.2
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.7.1 dist/jupyter_bioacoustic-0.7.1-py3-none-any.whl \
-    --title "v0.7.1" --notes "$(cat <<'EOF'
-(minor) change btn color
+gh release create v0.7.2 dist/jupyter_bioacoustic-0.7.2-py3-none-any.whl \
+    --title "v0.7.2" --notes "$(cat <<'EOF'
+wheel not correctly generated in 0.7.1
 EOF
 )"
 
