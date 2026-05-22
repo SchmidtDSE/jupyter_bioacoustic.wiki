@@ -551,7 +551,6 @@ output:
 | `project` | str or dict | `None` | Project file path or dict. When set, no other config parameters may be passed (only `**kwargs`). Supports a nested `config:` key for base config inheritance. See [Projects](#projects). |
 | `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
 | `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
-| `project_save_btn` | bool or str | `False` | *(deprecated — no longer rendered in the UI)* |
 | `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
@@ -765,7 +764,8 @@ Shortcuts are active when the corresponding component is focused (click on it fi
 | Drag playhead | Scrub through audio (works while playing or paused) |
 | `Space` | Toggle play / pause |
 | `Shift+Space` | Play from beginning |
-| `Delete` / `Backspace` | Remove the active multibox entry (multibox tool only) |
+| `Delete` / `Backspace` | Remove the active multibox entry or fixed_duration region |
+| `Left` / `Right` (arrow) | Nudge the fixed_duration region by 0.05 seconds |
 
 #### Clip Table
 
