@@ -31,7 +31,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.0: info_card templates, fixed_duration tool, config builder improvements"
+git commit -m "v0.8.1: info_card templates, fixed_duration, zoom playback, config builder improvements"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,12 +39,12 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.0
-git push origin main v0.8.0
+git tag v0.8.1
+git push origin main v0.8.1
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.0 dist/jupyter_bioacoustic-0.8.0-py3-none-any.whl \
-    --title "v0.8.0" --notes "$(cat <<'EOF'
+gh release create v0.8.1 dist/jupyter_bioacoustic-0.8.1-py3-none-any.whl \
+    --title "v0.8.1" --notes "$(cat <<'EOF'
 * new features
     - `info_card_title` / `info_card_text` template system with `[[column_name]]` placeholders (replaces `info_card_ident_column` / `info_card_display_columns`)
     - `fixed_duration` annotation tool with configurable window/initial_window/step
@@ -57,6 +57,8 @@ gh release create v0.8.0 dist/jupyter_bioacoustic-0.8.0-py3-none-any.whl \
     - config builder annotation validation integration
     - config builder smart browse directories for project/config/form buttons
     - hour-format time display (h:mm:ss.cc) for clips >= 1 hour
+    - zoom-scoped playback: play/pause constrained to visible time window when zoomed
+    - double-click annotation region to play its audio (bounding_box, multibox, fixed_duration)
 * bug-fixes
     - fix buffer=0 default handling in annotator and AppSection
     - fix drag-and-drop reorder crash on pre-populated columns
@@ -66,6 +68,8 @@ gh release create v0.8.0 dist/jupyter_bioacoustic-0.8.0-py3-none-any.whl \
     - fix stale loading spinner in reopened notebooks
     - fix empty display_columns array handling in AppSection
     - fix deleted reviews visibility in reviewed view mode
+    - fix stale audio warning shown on local files after prior S3/GCS/HTTPS error
+    - reset scrubber to region start when playback reaches end of zoom/annotation region
 * cleanup/refactor/other improvements
     - remove dead `project_save_btn` parameter
     - rename `info_card_ident_column`/`info_card_display_columns` to `info_card_title`/`info_card_text`
