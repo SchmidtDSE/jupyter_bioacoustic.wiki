@@ -54,7 +54,7 @@ For the simple configurations, or during setup the user can pass the configurati
 ba = BioacousticAnnotator(
     data=df,
     audio_column='audio_uri',
-    display_columns=['confidence', 'rank']
+    info_card_text='[[confidence]] | [[rank]]'
     ...)
 ba.open()
 ```
@@ -73,8 +73,8 @@ ba.open()
 
 ```yaml
 # config/example-config.yaml
-ident_column: common_name
-display_columns: [confidence, rank]
+info_card_title: '[[common_name]]'
+info_card_text: '[[confidence]] | [[rank]]'
 output: observations.jsonl
 form_config: 'config/forms/example-config.yaml'
 ```
@@ -113,13 +113,12 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets, columns}`. See [Data Sources](#data-sources). |
+| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets}`. See [Data Sources](#data-sources). |
 | `data_path` | str | `None` | Explicit file path for data. Can be used instead of or to override `data`. |
 | `data_url` | str | `None` | Explicit URL for data. Can be used instead of or to override `data`. |
 | `data_sql` | str | `None` | Explicit SQL query for data. Can be used instead of or to override `data`. |
 | `data_api` | str | `None` | Explicit API endpoint for data. Can be used instead of or to override `data`. |
 | `data_secrets` | dict, list, or `false` | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. Set to `false` to opt out of global `secrets` fallback. See [Data Secrets](#data-secrets). |
-| `data_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `ident_column`, `display_columns`, or all data columns. |
 | `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). See [Time Columns](#time-columns). |
 | `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). See [Time Columns](#time-columns). |
 | `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. See [Time Columns](#time-columns). |
@@ -507,8 +506,8 @@ Here is a complete config file with sync enabled:
 
 ```yaml
 # config/sync-review.yaml
-ident_column: common_name
-data_columns: [common_name, confidence, start_time]
+info_card_title: '[[common_name]]'
+display_columns: [common_name, confidence, start_time]
 output:
     path: outputs/reviews.csv
     uri: s3://my-bucket/project/reviews.csv
@@ -549,9 +548,10 @@ output:
 |---|---|---|---|
 | `secrets` | dict or list | `None` | Global auth — fallback for `data_secrets`, `audio_secrets`, and `output_secrets`. Each can opt out by setting to `false`. |
 | `project` | str or dict | `None` | Project file path or dict. When set, no other config parameters may be passed (only `**kwargs`). Supports a nested `config:` key for base config inheritance. See [Projects](#projects). |
-| `ident_column` | str | `''` | Identifying column — shown first (without label) in the info card and capture filenames. |
+| `info_card_title` | str | `''` | Info card title — supports `[[column_name]]` templates. Shown first in the info card and used for capture filenames. |
 | `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
-| `display_columns` | list[str] | `[]` | Extra columns to show in the player info card. |
+| `info_card_text` | str | `''` | Info card text — supports `[[column_name]]` templates. Shown below the title in the info card. |
+| `display_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `info_card_ident_column`, `info_card_display_columns`, or all data columns. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
@@ -596,7 +596,7 @@ BioacousticAnnotator(
 ).open()
 ```
 
-The filename is auto-generated from `ident_column` and `display_columns` values. For example, a row with `common_name='Olive-sided flycatcher'` and `confidence=0.347` produces `olive-sided-flycatcher.confidence_0p347.png`. A save dialog lets you edit the filename before saving.
+The filename is auto-generated from the `info_card_title` template. For example, with `info_card_title: '[[common_name]]'` and a row where `common_name='Olive-sided flycatcher'`, the filename becomes `olive-sided-flycatcher.YYYYMMDD-HHMM.png`. A save dialog lets you edit the filename before saving.
 
 
 ### Spectrogram Zoom

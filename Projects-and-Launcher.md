@@ -60,8 +60,8 @@ A project file uses the same schema as a config file — any constructor paramet
 project_name: My Review
 data: data/detections.csv
 audio: audio_path
-ident_column: common_name
-data_columns: [common_name, confidence, start_time]
+info_card_title: '[[common_name]]'
+display_columns: [common_name, confidence, start_time]
 output: outputs/my-reviews.csv
 form_config:
     title:
@@ -89,8 +89,8 @@ output: outputs/site-a-reviews.csv   # override output
 ```yaml
 # config/base-review.yaml
 audio: audio_path
-ident_column: common_name
-data_columns: [common_name, confidence, start_time]
+info_card_title: '[[common_name]]'
+display_columns: [common_name, confidence, start_time]
 form_config:
     select:
         label: Is Valid
@@ -141,7 +141,7 @@ The JupyterLab launcher includes a **Bioacoustic Annotator** tile (under "Other"
 1. Click the **Bioacoustic Annotator** tile in the launcher
 2. A file browser dialog opens — navigate to a `.yaml`, `.yml`, or `.json` project file
 3. The extension starts a **standalone Python kernel** (no notebook is created)
-4. The project file is loaded via `BioacousticAnnotator(project='<path>')` and the widget opens in a full-width main tab
+4. The project file is loaded via `BioacousticAnnotator(project='<path>')` and the widget opens in a new tab
 5. When the tab is closed, the standalone kernel is shut down automatically
 
 ### Path resolution
@@ -174,7 +174,7 @@ The launcher command is also available in the JupyterLab command palette as **"B
 |---|---|---|
 | Opens from | Python cell | Launcher / command palette |
 | Kernel | Notebook kernel (shared) | Standalone or reuses notebook kernel |
-| Widget placement | Inline or split-right | Full-width main tab |
+| Widget placement | Inline or new tab | New tab |
 | Requires notebook | Yes | No |
 | Config method | Any (constructor args, config, project) | Project file only |
 | Kernel lifecycle | Managed by notebook | Shut down when tab closes (if standalone) |
@@ -188,7 +188,7 @@ from jupyter_bioacoustic import BioacousticAnnotator
 ba = BioacousticAnnotator(data=df, audio='test.flac')
 ba.open()
 
-# Split-right panel
+# New tab
 ba.open(inline=False)
 
 # From a project file

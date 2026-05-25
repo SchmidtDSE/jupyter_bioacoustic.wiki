@@ -21,7 +21,7 @@ These column names can be overridden with `data_start_time` and `data_end_time`.
 |---|---|---|
 | `id` | int/str | Unique clip / detection ID. Useful for `pass_value` and duplicate entry matching. |
 
-All other columns are optional and can be referenced by `display_columns`, `data_columns`, `audio` (column mode), or `source_value` in form elements.
+All other columns are optional and can be referenced by `display_columns`, `info_card_display_columns`, `audio` (column mode), or `source_value` in form elements.
 
 ### Supported Input Formats
 

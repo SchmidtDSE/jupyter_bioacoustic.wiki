@@ -218,9 +218,9 @@ For Python-only changes (e.g. `api.py`, `utils/`), restart the kernel — no bui
 | `_BA_DATA` | Input DataFrame as JSON (records orientation) |
 | `_BA_AUDIO` | Audio config dict as JSON (type, value, prefix, suffix, fallback, secrets) |
 | `_BA_OUTPUT` | Output file path |
-| `_BA_IDENT_COL` | Identifying column name |
+| `_BA_INFO_CARD_TITLE` | Info card title template |
 | `_BA_APP_TITLE` | Widget title |
-| `_BA_DISPLAY_COLS` | Display columns as JSON array |
+| `_BA_INFO_CARD_TEXT` | Info card text template |
 | `_BA_DATA_COLS` | Data columns as JSON array |
 | `_BA_FORM_CONFIG` | Form config as JSON |
 | `_BA_CAPTURE` | Capture button label (empty = hidden) |

@@ -21,7 +21,7 @@ BioacousticAnnotator(
     data_sql=None,              # explicit SQL query (overrides data source)
     data_api=None,              # explicit API endpoint (overrides data source)
     data_secrets=None,          # auth for data loading ({key, value} pairs)
-    data_columns=[],            # columns for clip table
+    display_columns=[],         # columns for clip table
     data_start_time='start_time',  # column name for clip start time
     data_end_time='end_time',      # column name for clip end time
     data_duration=None,         # duration column or fixed seconds
@@ -47,10 +47,9 @@ BioacousticAnnotator(
     output_sync_button=None,    # sync button (True/False/string)
     output_recursive=None,      # recursive upload for directories
     output_secrets=None,        # auth for sync (same format as data_secrets)
-    ident_column='',            # identifying column (shown first, no label)
+    info_card_title='',          # info card title (supports [[column]] templates)
     project_name=None,          # widget header title (auto-derived from project filename)
-    project_save_btn=False,     # deprecated — no longer rendered in the UI
-    display_columns=[],         # extra columns for info card
+    info_card_text='',          # info card text (supports [[column]] templates)
     form_config=None,           # form layout (dict, file path, or None)
     duplicate_entries=False,    # allow multiple submissions per row
     default_buffer=3,           # buffer seconds around each clip
@@ -84,12 +83,12 @@ Serializes data into kernel variables and opens the widget.
 ```python
 ja = BioacousticAnnotator(data='detections.csv', audio='test.flac')
 ja.open()                # inline (default)
-ja.open(inline=False)    # split-right panel
+ja.open(inline=False)    # new tab
 ```
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `inline` | bool | `True` | Embed below the cell (`True`) or open as a split-right panel (`False`). |
+| `inline` | bool | `True` | Embed below the cell (`True`) or open in a new tab (`False`). |
 
 - Can be called multiple times (each call creates a new widget instance)
 
@@ -207,7 +206,7 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | **Clip table** | Sortable, paginated table of input rows. Click or keyboard navigate to select. |
 | **Pagination** | Page navigation, page size selector (5/10/20/custom) |
 | **Info card** | Time range, prediction value, display columns, Prev/Next buttons |
-| **Player controls** | Spectrogram type (linear/mel), resolution selector, buffer, start/end inputs, Update button, Capture button |
+| **Player controls** | Spectrogram type (linear/mel), resolution selector, buffer, Update button, Capture button |
 | **View bounds** | Current time and frequency range display (updates with zoom/pan), Reset Zoom button |
 | **Spectrogram** | Canvas with spectrogram image, buffer overlay, playhead, annotation overlays, and zoom/pan support |
 | **Playback bar** | Play/pause (Space to toggle, Shift+Space to restart), time display, annotation position display |
