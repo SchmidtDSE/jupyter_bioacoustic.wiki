@@ -31,7 +31,7 @@ ls jupyter_bioacoustic/labextension/package.json  # must exist
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.7.2: wheel not correctly generated in 0.7.2"
+git commit -m "v0.8.0: info_card templates, fixed_duration tool, config builder improvements"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,13 +39,44 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.7.2
-git push origin main v0.7.2
+git tag v0.8.0
+git push origin main v0.8.0
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.7.2 dist/jupyter_bioacoustic-0.7.2-py3-none-any.whl \
-    --title "v0.7.2" --notes "$(cat <<'EOF'
-wheel not correctly generated in 0.7.1
+gh release create v0.8.0 dist/jupyter_bioacoustic-0.8.0-py3-none-any.whl \
+    --title "v0.8.0" --notes "$(cat <<'EOF'
+* new features
+    - `info_card_title` / `info_card_text` template system with `[[column_name]]` placeholders (replaces `info_card_ident_column` / `info_card_display_columns`)
+    - `fixed_duration` annotation tool with configurable window/initial_window/step
+    - `[[column_name]]` template support for form text fields and labels
+    - `[[%strftime]]` datetime templates for output file paths
+    - config builder CWD management with folder icon and directory browser
+    - config builder "Save & Open Annotator" launches annotator directly from builder
+    - config builder drag-to-reorder for form element cards
+    - config builder previous button support and inline checkbox UI for submission buttons
+    - config builder annotation validation integration
+    - config builder smart browse directories for project/config/form buttons
+    - hour-format time display (h:mm:ss.cc) for clips >= 1 hour
+* bug-fixes
+    - fix buffer=0 default handling in annotator and AppSection
+    - fix drag-and-drop reorder crash on pre-populated columns
+    - fix capture filename to use template processing with datetime
+    - fix dynamic form validation order for unreferenced forms
+    - fix path normalization consistency in FileBrowser
+    - fix stale loading spinner in reopened notebooks
+    - fix empty display_columns array handling in AppSection
+    - fix deleted reviews visibility in reviewed view mode
+* cleanup/refactor/other improvements
+    - remove dead `project_save_btn` parameter
+    - rename `info_card_ident_column`/`info_card_display_columns` to `info_card_title`/`info_card_text`
+    - move `display_columns` picker from DataSection to AppSection in config builder
+    - auto-load columns after config load in builder
+    - reorder and document `BioacousticAnnotator.__init__` parameters
+    - annotator opens in new tab instead of split window
+    - remove Start/End input fields from Player controls bar
+    - enter-key support for Player Type/Res dropdowns and Update button
+    - Python-side validation replaces TS-side in annotator
+    - annotation field validation (require at least one tool)
 EOF
 )"
 
