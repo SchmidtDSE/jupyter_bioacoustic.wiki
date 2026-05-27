@@ -548,9 +548,9 @@ output:
 |---|---|---|---|
 | `secrets` | dict or list | `None` | Global auth — fallback for `data_secrets`, `audio_secrets`, and `output_secrets`. Each can opt out by setting to `false`. |
 | `project` | str or dict | `None` | Project file path or dict. When set, no other config parameters may be passed (only `**kwargs`). Supports a nested `config:` key for base config inheritance. See [Projects](#projects). |
-| `info_card_title` | str | `''` | Info card title — supports `[[column_name]]` templates. Shown first in the info card and used for capture filenames. |
+| `info_card_title` | str | `''` | Info card title — supports `[[column_name]]` and `[[kwarg_name]]` templates. Kwarg templates are resolved at init; column templates are resolved per-row. Used for capture filenames. |
 | `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
-| `info_card_text` | str | `''` | Info card text — supports `[[column_name]]` templates. Shown below the title in the info card. |
+| `info_card_text` | str | `''` | Info card text — supports `[[column_name]]` and `[[kwarg_name]]` templates. Kwarg templates are resolved at init; column templates are resolved per-row. |
 | `display_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `info_card_ident_column`, `info_card_display_columns`, or all data columns. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
@@ -860,6 +860,24 @@ BioacousticAnnotator(
 ```
 
 Every submitted row will include `reviewer_name` and `review_date`. This is equivalent to adding `fixed_value` entries at the end of the form config.
+
+#### kwargs in templates
+
+Kwarg values can also appear in `[[...]]` templates — in the output path, `info_card_title`, `info_card_text`, and `form_config` labels/text. Kwarg templates are resolved once at init, while column templates are resolved per-row in the TypeScript UI.
+
+```python
+BioacousticAnnotator(
+    data=df,
+    audio='test.flac',
+    output='review.[[reviewer_name]].[[%Y%m%d]].csv',
+    info_card_title='[[common_name]] reviewed by [[reviewer_name]]',
+    reviewer_name='alice',
+).open()
+# output resolves to: review.alice.20260527.csv
+# info_card_title per row: "Robin reviewed by alice"
+```
+
+Resolution order: date templates (`[[%Y%m%d]]`) → kwarg templates (`[[reviewer_name]]`) → column templates left for per-row resolution.
 
 #### Restricting kwargs with `session_args`
 
