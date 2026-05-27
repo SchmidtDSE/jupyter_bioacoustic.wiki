@@ -31,7 +31,7 @@ ls jupyter_bioacoustic/labextension/package.json
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.3: template resolver, kernel ownership fix, builder bug fixes"
+git commit -m "v0.8.4: template defaults, secrets shorthand, annotation fix"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,27 +39,20 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.3
-git push origin main v0.8.3
+git tag v0.8.4
+git push origin main v0.8.4
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.3 dist/jupyter_bioacoustic-0.8.3-py3-none-any.whl \
-    --title "v0.8.3" --notes "$(cat <<'EOF'
+gh release create v0.8.4 dist/jupyter_bioacoustic-0.8.4-py3-none-any.whl \
+    --title "v0.8.4" --notes "$(cat <<'EOF'
 * new features
-    - unified template resolver: `[[%Y%m%d]]` dates, `[[kwarg_name]]` kwargs, and `[[column]]` per-row values in output paths, info_card, and form_config
-    - `describe()` method and `print_md()` utility for inspecting merged config
-    - `jba lab --clean` flag to clear pixi PyPI cache and reinstall
-    - multibox per-box forms: filter_box, not_available, text/break/line elements
-    - custom label support for not_available checkbox
+    - template default values: `[[key || fallback]]` syntax in info_card, form labels, and output paths
+    - secrets shorthand: `{key: 'ENV_VAR'}` without `value` reads the env var directly
 * bug fixes
-    - fix shared kernel shutdown: annotator opened from config builder no longer kills kernel on close
-    - fix project_name trailing character not clearing in config builder
-    - fix config builder form load not unchecking project/config checkboxes
-    - fix display_columns YAML not updating on click/drag/reorder
-    - fix resolved output path not used by .output() and .sync()
+    - fix annotation tools not working after deleting a review (reset `_showingReviewedView` in `build()`)
 * cleanup/other
-    - build task clears stale labextension before rebuild
-    - export print_md from package __init__
+    - bump default form panel height to 175px
+    - height default tests use imported constants instead of hardcoded values
 EOF
 )"
 
