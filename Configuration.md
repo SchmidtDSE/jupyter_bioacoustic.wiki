@@ -176,15 +176,19 @@ data_secrets=[
     {'key': 'session_id', 'value': 'env:SESSION_ID'},
     {'key': 'api_key', 'value': 'dialog'},
 ]
+
+# Shorthand: when the env var name matches the key, omit `value`
+data_secrets={'key': 'API_TOKEN'}   # reads os.environ['API_TOKEN']
 ```
 
 #### Value resolution
 
-| Value | Behavior |
+| Form | Behavior |
 |---|---|
-| `env:VAR_NAME` | Reads `os.environ['VAR_NAME']`. Raises error if not set. |
-| `dialog` | Prompts the user for input via `getpass` (masked, like a password field). |
-| Anything else | Used as-is (literal value). |
+| `{key: 'NAME'}` (no `value`) | Shorthand for `env:NAME` — reads `os.environ['NAME']`. Raises error if not set. |
+| `{key: 'NAME', value: 'env:VAR'}` | Reads `os.environ['VAR']`. Raises error if not set. |
+| `{key: 'NAME', value: 'dialog'}` | Prompts the user for input via `getpass` (masked, like a password field). |
+| `{key: 'NAME', value: '...'}` | Used as-is (literal value). |
 
 #### How secrets are applied
 
