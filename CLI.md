@@ -23,6 +23,7 @@ jba lab -d /tmp/my_debug.log     # debug logging to custom path
 |---|---|
 | `-r`, `--rate-limit` | IOPub data rate limit (default `1e10`) |
 | `-d`, `--debug` | Enable debug logging. Optionally pass a log file path. |
+| `-c`, `--clean` | Clear pixi PyPI cache and reinstall before launching. Useful when editable installs serve stale labextensions. |
 
 See [Debug Mode](Development#debug-mode) for details on log output.
 
