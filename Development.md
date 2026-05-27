@@ -27,11 +27,11 @@ rm -rf jupyter_bioacoustic/labextension
 cd jupyter_bioacoustic && jlpm run clean && jlpm run build:prod && cd ..
 
 # 3. Verify the labextension is complete
-ls jupyter_bioacoustic/labextension/package.json  # must exist
+ls jupyter_bioacoustic/labextension/package.json
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.1: info_card templates, fixed_duration, zoom playback, config builder improvements"
+git commit -m "v0.8.3: template resolver, kernel ownership fix, builder bug fixes"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,48 +39,27 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.1
-git push origin main v0.8.1
+git tag v0.8.3
+git push origin main v0.8.3
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.1 dist/jupyter_bioacoustic-0.8.1-py3-none-any.whl \
-    --title "v0.8.1" --notes "$(cat <<'EOF'
+gh release create v0.8.3 dist/jupyter_bioacoustic-0.8.3-py3-none-any.whl \
+    --title "v0.8.3" --notes "$(cat <<'EOF'
 * new features
-    - `info_card_title` / `info_card_text` template system with `[[column_name]]` placeholders (replaces `info_card_ident_column` / `info_card_display_columns`)
-    - `fixed_duration` annotation tool with configurable window/initial_window/step
-    - `[[column_name]]` template support for form text fields and labels
-    - `[[%strftime]]` datetime templates for output file paths
-    - config builder CWD management with folder icon and directory browser
-    - config builder "Save & Open Annotator" launches annotator directly from builder
-    - config builder drag-to-reorder for form element cards
-    - config builder previous button support and inline checkbox UI for submission buttons
-    - config builder annotation validation integration
-    - config builder smart browse directories for project/config/form buttons
-    - hour-format time display (h:mm:ss.cc) for clips >= 1 hour
-    - zoom-scoped playback: play/pause constrained to visible time window when zoomed
-    - double-click annotation region to play its audio (bounding_box, multibox, fixed_duration)
-* bug-fixes
-    - fix buffer=0 default handling in annotator and AppSection
-    - fix drag-and-drop reorder crash on pre-populated columns
-    - fix capture filename to use template processing with datetime
-    - fix dynamic form validation order for unreferenced forms
-    - fix path normalization consistency in FileBrowser
-    - fix stale loading spinner in reopened notebooks
-    - fix empty display_columns array handling in AppSection
-    - fix deleted reviews visibility in reviewed view mode
-    - fix stale audio warning shown on local files after prior S3/GCS/HTTPS error
-    - reset scrubber to region start when playback reaches end of zoom/annotation region
-* cleanup/refactor/other improvements
-    - remove dead `project_save_btn` parameter
-    - rename `info_card_ident_column`/`info_card_display_columns` to `info_card_title`/`info_card_text`
-    - move `display_columns` picker from DataSection to AppSection in config builder
-    - auto-load columns after config load in builder
-    - reorder and document `BioacousticAnnotator.__init__` parameters
-    - annotator opens in new tab instead of split window
-    - remove Start/End input fields from Player controls bar
-    - enter-key support for Player Type/Res dropdowns and Update button
-    - Python-side validation replaces TS-side in annotator
-    - annotation field validation (require at least one tool)
+    - unified template resolver: `[[%Y%m%d]]` dates, `[[kwarg_name]]` kwargs, and `[[column]]` per-row values in output paths, info_card, and form_config
+    - `describe()` method and `print_md()` utility for inspecting merged config
+    - `jba lab --clean` flag to clear pixi PyPI cache and reinstall
+    - multibox per-box forms: filter_box, not_available, text/break/line elements
+    - custom label support for not_available checkbox
+* bug fixes
+    - fix shared kernel shutdown: annotator opened from config builder no longer kills kernel on close
+    - fix project_name trailing character not clearing in config builder
+    - fix config builder form load not unchecking project/config checkboxes
+    - fix display_columns YAML not updating on click/drag/reorder
+    - fix resolved output path not used by .output() and .sync()
+* cleanup/other
+    - build task clears stale labextension before rebuild
+    - export print_md from package __init__
 EOF
 )"
 
