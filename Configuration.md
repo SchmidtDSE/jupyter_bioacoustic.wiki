@@ -883,6 +883,26 @@ BioacousticAnnotator(
 
 Resolution order: date templates (`[[%Y%m%d]]`) → kwarg templates (`[[reviewer_name]]`) → column templates left for per-row resolution.
 
+#### Default values in templates
+
+Use `[[key || default]]` to provide a fallback when a placeholder can't be resolved. Whitespace around `key` and `default` is trimmed.
+
+```python
+BioacousticAnnotator(
+    data=df,
+    audio='test.flac',
+    info_card_title='[[common_name || Unknown species]]',
+    info_card_text='reviewer: [[reviewer_name || anonymous]]',
+).open()
+# If common_name column exists: resolved per-row (e.g. "Robin")
+# If common_name column is missing: "Unknown species"
+# reviewer_name is not a kwarg or column: "anonymous"
+```
+
+Resolution at init time: if the key matches a kwarg, the kwarg value is used (default is ignored). If the key matches a source data column, the placeholder is preserved for per-row resolution in the UI. Otherwise the default value is returned.
+
+At display time (per-row): if the column value exists, it is used. Otherwise the default is shown.
+
 #### Restricting kwargs with `session_args`
 
 By default any kwargs are accepted. Use `session_args` to restrict which names are allowed:
