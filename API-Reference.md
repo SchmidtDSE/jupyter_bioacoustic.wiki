@@ -128,6 +128,24 @@ ba.sync(profile_name='prod', region_name='us-east-1')  # override auth
 
 Raises `ValueError` if no output path or destination is configured. Raises `FileNotFoundError` if the output file doesn't exist yet.
 
+#### `describe()`
+
+Print a summary of configuration files and the merged configuration as formatted markdown. Useful for verifying what files and settings are in effect.
+
+```python
+ja.describe()
+# prints:
+# ---
+# **Configuration Files**
+# - Project: projects/my_review.yaml
+# - Config: config/review.yaml
+# - Form: forms/annotation.yaml
+# ---
+# **Configuration:**
+# {... merged config dict ...}
+# ---
+```
+
 #### `save_as_project(filename=None, folder='projects', overwrite=False)`
 
 Save the current configuration as a project YAML file. The saved file contains the **original constructor arguments** (not processed internal state), so the output is directly loadable via `BioacousticAnnotator(project='saved.yaml')`.
@@ -155,6 +173,14 @@ The input DataFrame passed as `data=`. Read-only.
 ```python
 ja.source           # pandas DataFrame
 ja.source.shape     # (1500, 11)
+```
+
+#### `config`
+
+The fully merged configuration dict after all files and overrides have been applied. Read-only.
+
+```python
+ja.config      # {'data': 'detections.csv', 'audio': 'test.flac', ...}
 ```
 
 #### `project_path`
@@ -213,3 +239,17 @@ The TypeScript widget (`BioacousticWidget`) is composed of these sections, top t
 | **Form** | Dynamic form built from `form_config` (or read-only review view when `duplicate_entries=False`). Enter to submit. |
 
 See [Keyboard Shortcuts](Configuration#keyboard-shortcuts) for the full reference.
+
+---
+
+## Utilities
+
+### `print_md(value)`
+
+Display a markdown string in the notebook output. Convenience wrapper around `IPython.display.Markdown`.
+
+```python
+from jupyter_bioacoustic import print_md
+
+print_md('**bold text** and _italics_')
+```
