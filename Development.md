@@ -22,16 +22,17 @@ After TypeScript or Python changes:
 ```bash
 # 1. Bump version in pyproject.toml and jupyter_bioacoustic/package.json
 
-# 2. Clean stale bundles and rebuild TypeScript + labextension (production)
-rm -rf jupyter_bioacoustic/labextension
-cd jupyter_bioacoustic && jlpm run clean && jlpm run build:prod && cd ..
+# 2. Production build (clean, compile, build labextension, re-link)
+pixi run build-release
 
-# 3. Verify the labextension is complete
+# 3a. Verify the extension registers
 ls jupyter_bioacoustic/labextension/package.json
+# 3b. Confirm extension loads, then close
+pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.4: template defaults, secrets shorthand, annotation fix"
+git commit -m "v0.8.5: new release build cmd. fix v0.8.4 broken wheel"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,20 +40,14 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.4
-git push origin main v0.8.4
+git tag v0.8.5
+git push origin main v0.8.5
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.4 dist/jupyter_bioacoustic-0.8.4-py3-none-any.whl \
-    --title "v0.8.4" --notes "$(cat <<'EOF'
-* new features
-    - template default values: `[[key || fallback]]` syntax in info_card, form labels, and output paths
-    - secrets shorthand: `{key: 'ENV_VAR'}` without `value` reads the env var directly
-* bug fixes
-    - fix annotation tools not working after deleting a review (reset `_showingReviewedView` in `build()`)
-* cleanup/other
-    - bump default form panel height to 175px
-    - height default tests use imported constants instead of hardcoded values
+gh release create v0.8.5 dist/jupyter_bioacoustic-0.8.5-py3-none-any.whl \
+    --title "v0.8.5" --notes "$(cat <<'EOF'
+    - new release build cmd. 
+    - fix v0.8.4 broken wheel
 EOF
 )"
 
@@ -202,6 +197,7 @@ All tasks use [pixi](https://pixi.sh):
 | Build | `pixi run build` | Rebuild TypeScript only (after source changes) |
 | Lab | `jba lab` | Launch JupyterLab (sets IOPub rate limit) |
 | Watch | `pixi run watch` | Watch TypeScript and recompile on change |
+| Build (release) | `pixi run build-release` | Production build: clean, compile (no source maps), build labextension, re-link |
 | MyST | `pixi run -e mystmd myst start` | Launch MyST documentation site |
 
 ### Development Workflow
