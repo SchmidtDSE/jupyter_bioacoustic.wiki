@@ -17,6 +17,30 @@ or with pixi
 jupyter-bioacoustic = "*"
 ```
 
+### ffmpeg (recommended)
+
+`ffmpeg` (which provides `ffprobe`) enables **partial byte-range downloads** for remote audio (S3, HTTPS, GCS) so multi-hour recordings load in seconds. It is **not** a pip dependency — install it separately. Without it, remote files are fully downloaded and cached on first access (slower, but everything still works — you'll see a `Partial download failed (... ffprobe ...). Falling back to full download` warning).
+
+```bash
+# macOS (Homebrew)
+brew install ffmpeg
+# Linux — Debian/Ubuntu
+sudo apt install ffmpeg
+# Linux — Fedora
+sudo dnf install ffmpeg
+# Windows (winget) — or: choco install ffmpeg
+winget install ffmpeg
+# conda (cross-platform)
+conda install -c conda-forge ffmpeg
+```
+
+If you use pixi, add it alongside your other dependencies (`pixi add ffmpeg`, or under `[tool.pixi.dependencies]`):
+
+```toml
+[tool.pixi.dependencies]
+ffmpeg = "*"
+```
+
 ---
 
 ## Quick Start
