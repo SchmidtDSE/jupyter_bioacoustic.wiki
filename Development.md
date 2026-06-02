@@ -31,7 +31,7 @@ ls jupyter_bioacoustic/labextension/package.json
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.4: template defaults, secrets shorthand, annotation fix"
+git commit -m "v0.8.6: configurable index columns, config-builder setup rework"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -39,20 +39,26 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.4
-git push origin main v0.8.4
+git tag v0.8.6
+git push origin main v0.8.6
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.4 dist/jupyter_bioacoustic-0.8.4-py3-none-any.whl \
-    --title "v0.8.4" --notes "$(cat <<'EOF'
+gh release create v0.8.6 dist/jupyter_bioacoustic-0.8.6-py3-none-any.whl \
+    --title "v0.8.6" --notes "$(cat <<'EOF'
 * new features
-    - template default values: `[[key || fallback]]` syntax in info_card, form labels, and output paths
-    - secrets shorthand: `{key: 'ENV_VAR'}` without `value` reads the env var directly
+    - configurable index columns: `data_index_column` (required) and `output_index_column` replace the hardcoded `id` for row matching, sorting, capture filenames, and duplicate detection
+    - config-builder setup rework: new two-mode Setup section (create / load) replacing the Project section, plus a dedicated Description section and an output-path field
+    - config-builder: output settings can split across the project and config files via index_column routing
+    - multibox per-box selects support `custom_value` / "Add" entries
+    - config-builder text fallbacks: column fields (index, audio, display_columns, from-file value/label) accept free text when data isn't loaded, with Enter-to-reload; added "Reload YAML" button + reload confirmation
 * bug fixes
-    - fix annotation tools not working after deleting a review (reset `_showingReviewedView` in `build()`)
-* cleanup/other
-    - bump default form panel height to 175px
-    - height default tests use imported constants instead of hardcoded values
+    - api: resolve `index_column` from nested config `data`/`output` dicts when kwargs override the raw data, and preserve nested data config for validation
+    - config-builder: output path now updates the YAML preview; "Open Annotator" button hidden until a project is configured
+    - validation: warn when `output_index_column` is not set
+* cleanup/refactor/other improvements
+    - documented ffmpeg as a recommended prerequisite for partial downloads (README, wiki, myst, demo)
+    - inline doc labels: (required)/(defaults to) tags, teal required-field labels, rename "Duplicate" → "Rename"
+    - marked FormPreview.ts / ProjectSection.ts for deletion (superseded by the setup rework)
 EOF
 )"
 
