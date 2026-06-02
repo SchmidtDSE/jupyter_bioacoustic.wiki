@@ -265,6 +265,12 @@ textbox:
 
 When a row with `common_name='Robin'` and `confidence=0.95` is selected, the text becomes `"Review detection: Robin (confidence: 0.95)"`. Placeholders for missing columns are left as-is. Templates update automatically when navigating between rows.
 
+Use `[[key || default]]` to provide a fallback when a column is missing or empty:
+
+```yaml
+text: '[[common_name || Unknown species]] (confidence: [[confidence || n/a]])'
+```
+
 #### pass_value
 
 ```yaml

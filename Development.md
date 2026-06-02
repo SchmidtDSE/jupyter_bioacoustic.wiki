@@ -22,12 +22,13 @@ After TypeScript or Python changes:
 ```bash
 # 1. Bump version in pyproject.toml and jupyter_bioacoustic/package.json
 
-# 2. Clean stale bundles and rebuild TypeScript + labextension (production)
-rm -rf jupyter_bioacoustic/labextension
-cd jupyter_bioacoustic && jlpm run clean && jlpm run build:prod && cd ..
+# 2. Production build (clean, compile, build labextension, re-link)
+pixi run build-release
 
-# 3. Verify the labextension is complete
+# 3a. Verify the extension registers
 ls jupyter_bioacoustic/labextension/package.json
+# 3b. Confirm extension loads, then close
+pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
@@ -208,6 +209,7 @@ All tasks use [pixi](https://pixi.sh):
 | Build | `pixi run build` | Rebuild TypeScript only (after source changes) |
 | Lab | `jba lab` | Launch JupyterLab (sets IOPub rate limit) |
 | Watch | `pixi run watch` | Watch TypeScript and recompile on change |
+| Build (release) | `pixi run build-release` | Production build: clean, compile (no source maps), build labextension, re-link |
 | MyST | `pixi run -e mystmd myst start` | Launch MyST documentation site |
 
 ### Development Workflow
