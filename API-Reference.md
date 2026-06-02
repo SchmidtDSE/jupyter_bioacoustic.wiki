@@ -92,6 +92,30 @@ ja.open(inline=False)    # new tab
 
 - Can be called multiple times (each call creates a new widget instance)
 
+#### `validate()`
+
+Validates the resolved configuration and returns a result dict. Runs the same checks as the `jba validate` CLI and the config builder's **Validate** button, so all three report identical errors and warnings.
+
+```python
+ba = BioacousticAnnotator(data='detections.csv', audio='test.flac',
+                          data_index_column='id', form_config='form.yaml')
+result = ba.validate()
+# {'valid': True,
+#  'errors': [],
+#  'warnings': ['"output_index_column" not set — will default to "id"']}
+
+if not result['valid']:
+    print(result['errors'])
+```
+
+| Key | Type | Description |
+|---|---|---|
+| `valid` | bool | `True` when there are no errors. |
+| `errors` | list[str] | Problems that make the config invalid. |
+| `warnings` | list[str] | Non-blocking advisories. |
+
+`open()` runs this automatically and emits any errors as warnings; call `validate()` directly to check a config without opening the widget. Note `data_index_column` is only required when a form is configured (`form_config` or a `form:` key) — a player-only view needs no index column.
+
 #### `output(force=False)`
 
 Returns the output file as a pandas DataFrame. The result is cached and automatically invalidated after each submit.
