@@ -59,7 +59,7 @@ gh release create v0.8.6 dist/jupyter_bioacoustic-0.8.6-py3-none-any.whl \
 * cleanup/refactor/other improvements
     - documented ffmpeg as a recommended prerequisite for partial downloads (README, wiki, myst, demo)
     - inline doc labels: (required)/(defaults to) tags, teal required-field labels, rename "Duplicate" → "Rename"
-    - marked FormPreview.ts / ProjectSection.ts for deletion (superseded by the setup rework)
+    - removed FormPreview.ts / ProjectSection.ts (superseded by the setup rework)
 EOF
 )"
 
