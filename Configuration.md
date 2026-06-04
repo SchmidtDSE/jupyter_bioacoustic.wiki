@@ -556,6 +556,8 @@ output:
 | `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
 | `info_card_text` | str | `''` | Info card text — supports `[[column_name]]` and `[[kwarg_name]]` templates. Kwarg templates are resolved at init; column templates are resolved per-row. |
 | `display_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `info_card_ident_column`, `info_card_display_columns`, or all data columns. |
+| `sort` | str | `None` | Column to sort the clip table by on load. When `None` (default), the clip table preserves the input/file order. Users can still re-sort by clicking column headers. |
+| `sort_order` | str | `'asc'` | Sort direction when `sort` is set — `'asc'` or `'desc'`. |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
