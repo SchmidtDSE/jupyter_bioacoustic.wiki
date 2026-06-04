@@ -32,7 +32,7 @@ pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.6: index columns, config-builder rework, validate() + config props"
+git commit -m "v0.8.7: clip table sort/sort_order, configuration index_column fix"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -40,29 +40,19 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.6
-git push origin main v0.8.6
+git tag v0.8.7
+git push origin main v0.8.7
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.6 dist/jupyter_bioacoustic-0.8.6-py3-none-any.whl \
-    --title "v0.8.6" --notes "$(cat <<'EOF'
+gh release create v0.8.7 dist/jupyter_bioacoustic-0.8.7-py3-none-any.whl \
+    --title "v0.8.7" --notes "$(cat <<'EOF'
 * new features
-    - configurable index columns: `data_index_column` and `output_index_column` replace the hardcoded `id` for row matching, sorting, capture filenames, and duplicate detection; `data_index_column` is required only when a form is configured (player-only views need no index)
-    - `BioacousticAnnotator.validate()` — validate a config from the notebook with the same checks as `jba validate` and the config builder's Validate button
-    - new config accessors: `ba.project` / `ba.config` / `ba.form` (the respective config-file dicts, or `None`) and `ba.configuration` (the fully resolved single dict, form inlined)
-    - config-builder setup rework: new two-mode Setup section (create / load) replacing the Project section, plus a dedicated Description section and an output-path field
-    - config-builder: output settings can split across the project and config files via index_column routing
-    - multibox per-box selects support `custom_value` / "Add" entries
-    - config-builder text fallbacks: column fields (index, audio, display_columns, from-file value/label) accept free text when data isn't loaded, with Enter-to-reload; added "Reload YAML" button + reload confirmation
+    - clip table `sort` / `sort_order` config: choose a column to sort the clip table by and the direction (`asc`/`desc`). Defaults to `none` — the table preserves input/file order (users can still re-sort by clicking column headers). The config builder shows a None + columns dropdown once data columns are loaded.
 * bug fixes
-    - validation now runs against the fully resolved configuration, so a notebook `data=` argument overriding a config with a nested `data.index_column` no longer raises a false "data_index_column required" error
-    - api: resolve `index_column` from nested config `data`/`output` dicts when kwargs override the raw data, and preserve nested data config for validation
-    - config-builder: output path now updates the YAML preview; "Open Annotator" button hidden until a project is configured
+    - `ba.configuration` keeps the resolved `index_column` inside its `data`/`output` dict instead of duplicating it at a top-level `*_index_column` key
 * cleanup/refactor/other improvements
-    - `ba.config` now returns the config-file contents (or `None`); use `ba.configuration` for the fully merged/resolved config
-    - documented ffmpeg as a recommended prerequisite for partial downloads (README, wiki, myst, demo) and added it to the demo pixi environment
-    - inline doc labels: (required)/(defaults to) tags, teal required-field labels, rename "Duplicate" → "Rename"
-    - removed FormPreview.ts / ProjectSection.ts (superseded by the setup rework)
+    - unified the JS toolchain on `jlpm`/yarn: tests run via `jlpm test` (was pnpm), removed the npm `package-lock.json`, and gitignore pnpm lock/workspace files
+    - demo notebooks and configs rehaul
 EOF
 )"
 
