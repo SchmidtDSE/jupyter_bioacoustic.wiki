@@ -34,14 +34,14 @@ pixi run jba lab
 git add -A
 git commit -m "v0.8.8: fix overlapping clip table columns inline"
 
-# 5. Build the wheel (requires the `dev` pixi environment)
-rm -rf dist/ build/ *.egg-info
-pixi run -e dev python -m build --wheel
-ls dist/*.whl
-
-# 6. Tag and push
+# 5. Tag and push
 git tag v0.8.8
 git push origin main v0.8.8
+
+# 6. Build the wheel (requires the `dev` pixi environment)
+rm -rf dist/ build/
+pixi run -e dev python -m build --wheel
+ls dist/*.whl
 
 # 7. Create GitHub release with the wheel attached
 gh release create v0.8.8 dist/jupyter_bioacoustic-0.8.8-py3-none-any.whl \
@@ -60,7 +60,7 @@ pixi run -e dev python -m twine upload dist/*.whl
 > **Checklist:**
 > - Bump version in both `pyproject.toml` and `jupyter_bioacoustic/package.json`
 > - Verify `jupyter_bioacoustic/labextension/package.json` exists after build
-> - Clean build artifacts before building (`rm -rf dist/ build/ *.egg-info`)
+> - Clean build artifacts before building (`rm -rf dist/ build/`)
 > - Update the wheel filename in downstream `pyproject.toml` files if the version changed
 
 ---
