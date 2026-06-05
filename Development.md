@@ -32,7 +32,7 @@ pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.8.7: clip table sort/sort_order, configuration index_column fix"
+git commit -m "v0.8.8: fix overlapping clip table columns inline"
 
 # 5. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/ *.egg-info
@@ -40,19 +40,14 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 6. Tag and push
-git tag v0.8.7
-git push origin main v0.8.7
+git tag v0.8.8
+git push origin main v0.8.8
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.8.7 dist/jupyter_bioacoustic-0.8.7-py3-none-any.whl \
-    --title "v0.8.7" --notes "$(cat <<'EOF'
-* new features
-    - clip table `sort` / `sort_order` config: choose a column to sort the clip table by and the direction (`asc`/`desc`). Defaults to `none` — the table preserves input/file order (users can still re-sort by clicking column headers). The config builder shows a None + columns dropdown once data columns are loaded.
+gh release create v0.8.8 dist/jupyter_bioacoustic-0.8.8-py3-none-any.whl \
+    --title "v0.8.8" --notes "$(cat <<'EOF'
 * bug fixes
-    - `ba.configuration` keeps the resolved `index_column` inside its `data`/`output` dict instead of duplicating it at a top-level `*_index_column` key
-* cleanup/refactor/other improvements
-    - unified the JS toolchain on `jlpm`/yarn: tests run via `jlpm test` (was pnpm), removed the npm `package-lock.json`, and gitignore pnpm lock/workspace files
-    - demo notebooks and configs rehaul
+    - fix clip table columns overlapping when the annotator is opened inline in a notebook (`inline=True`): notebook output CSS was forcing `table-layout: fixed`, collapsing the columns. Restores content-based column sizing and horizontal scrolling.
 EOF
 )"
 
