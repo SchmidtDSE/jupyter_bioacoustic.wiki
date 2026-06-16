@@ -102,36 +102,6 @@ This pattern lets multiple project files share the same form, audio, and display
 
 ---
 
-## Saving Projects
-
-### From Python
-
-```python
-ba = BioacousticAnnotator(data='detections.csv', audio='test.flac', ...)
-
-ba.save_as_project()                                    # -> projects/<slug>.yaml
-ba.save_as_project(filename='my_review.yaml')           # explicit filename
-ba.save_as_project(folder='configs', overwrite=True)    # custom folder, overwrite
-```
-
-The saved file contains the **original constructor arguments** — not processed internal state. This means the output YAML matches what you passed in and is directly loadable as a project:
-
-```python
-# Create and save
-ba = BioacousticAnnotator(
-    data='data/detections.csv',
-    audio='audio_path',
-    annotator_id=1234,
-)
-ba.save_as_project(filename='saved.yaml')
-
-# Load the saved project — works because args are preserved as-is
-ba2 = BioacousticAnnotator(project='projects/saved.yaml', annotator_id=1234)
-ba2.open()
-```
-
----
-
 ## Launcher Tile
 
 The JupyterLab launcher includes a **Bioacoustic Annotator** tile (under "Other") that opens a project file without writing any code.
