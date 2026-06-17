@@ -16,7 +16,8 @@ from jupyter_bioacoustic import BioacousticAnnotator
 BioacousticAnnotator(
     project=None,               # project file path or dict (fully-specified config)
     data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required*)
-    data_src=None,              # data source string (auto-detected as path, URL, api::url, or SQL)
+    data_source_type=None,      # force data_value type: path/url/uri/sql/api (falsey ⇒ auto-detect)
+    data_value=None,            # data source string, interpreted per data_source_type
     data_path=None,             # explicit file path (overrides data source)
     data_url=None,              # explicit URL (overrides data source)
     data_sql=None,              # explicit SQL query (overrides data source)
@@ -27,7 +28,8 @@ BioacousticAnnotator(
     data_end_time='end_time',      # column name for clip end time
     data_duration=None,         # duration column or fixed seconds
     audio=...,                  # path, URL, column name, or dict (required*)
-    audio_src=None,             # audio source string (auto-detected as path, URL, or column name)
+    audio_source_type=None,     # force audio_value type: path/url/uri/column/sql/api (falsey ⇒ auto-detect)
+    audio_value=None,           # audio source string, interpreted per audio_source_type
     audio_path=None,            # explicit local file path (overrides audio source)
     audio_url=None,             # explicit URL/URI (overrides audio source)
     audio_uri=None,             # alias for audio_url
@@ -71,7 +73,7 @@ BioacousticAnnotator(
 )
 ```
 
-> \* When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed columns). `data` is not required if `data_src`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
+> \* When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed columns). `data` is not required if `data_value`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_value`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
 
 See [Configuration](Configuration) for full parameter documentation.
 
