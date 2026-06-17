@@ -16,6 +16,7 @@ from jupyter_bioacoustic import BioacousticAnnotator
 BioacousticAnnotator(
     project=None,               # project file path or dict (fully-specified config)
     data=...,                   # DataFrame, file path, URL, API, SQL, or dict (required*)
+    data_src=None,              # data source string (auto-detected as path, URL, api::url, or SQL)
     data_path=None,             # explicit file path (overrides data source)
     data_url=None,              # explicit URL (overrides data source)
     data_sql=None,              # explicit SQL query (overrides data source)
@@ -70,7 +71,7 @@ BioacousticAnnotator(
 )
 ```
 
-> \* When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed columns). `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
+> \* When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed columns). `data` is not required if `data_src`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
 
 See [Configuration](Configuration) for full parameter documentation.
 
