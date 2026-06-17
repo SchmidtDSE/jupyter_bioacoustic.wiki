@@ -113,21 +113,22 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{path\|url\|uri\|api\|sql, secrets}`. See [Data Sources](#data-sources). |
-| `data_path` | str | `None` | Explicit file path for data. Can be used instead of or to override `data`. |
-| `data_url` | str | `None` | Explicit URL for data. Can be used instead of or to override `data`. |
-| `data_sql` | str | `None` | Explicit SQL query for data. Can be used instead of or to override `data`. |
-| `data_api` | str | `None` | Explicit API endpoint for data. Can be used instead of or to override `data`. |
+| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{src\|path\|url\|uri\|api\|sql, secrets}`. See [Data Sources](#data-sources). |
+| `data_src` | str | `None` | Data source string auto-detected as path, URL, `api::url`, or SQL — the same detection applied to a bare `data` string. Can be used instead of or to override `data`. |
+| `data_path` | str | `None` | Explicit file path for data (no auto-detection). Can be used instead of or to override `data`. |
+| `data_url` | str | `None` | Explicit URL for data (no auto-detection). Can be used instead of or to override `data`. |
+| `data_sql` | str | `None` | Explicit SQL query for data (no auto-detection). Can be used instead of or to override `data`. |
+| `data_api` | str | `None` | Explicit API endpoint for data (no auto-detection). Can be used instead of or to override `data`. |
 | `data_secrets` | dict, list, or `false` | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. Set to `false` to opt out of global `secrets` fallback. See [Data Secrets](#data-secrets). |
 | `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). See [Time Columns](#time-columns). |
 | `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). See [Time Columns](#time-columns). |
 | `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. See [Time Columns](#time-columns). |
 
-> \* `data` is not required if `data_path`, `data_url`, `data_sql`, or `data_api` is provided.
+> \* `data` is not required if `data_src`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided.
 
 ### Data Sources
 
-The `data` parameter accepts multiple source types. The type is auto-detected from the string:
+The `data` parameter accepts multiple source types. When `data` is a bare string (or `data_src`, or a `data` dict's `src` key), the type is auto-detected:
 
 | Pattern | Type | Example |
 |---|---|---|
@@ -135,6 +136,24 @@ The `data` parameter accepts multiple source types. The type is auto-detected fr
 | Starts with `api::` | API endpoint | `data="api::https://api.example.com/detections"` |
 | Starts with `http://`, `https://`, `s3://`, `gs://` | URL | `data="https://example.com/detections.csv"` |
 | Otherwise | Local file path | `data="detections.csv"` |
+
+#### Explicit vs. auto-detected dict keys
+
+In the `data` dict, `src` is auto-detected with the table above (the same as a bare string), while `path`, `url`, `uri`, `api`, and `sql` are **explicit** — they declare the type directly and skip detection. Pass exactly one source key:
+
+```python
+# Auto-detected — equivalent to data='SELECT * FROM ...'
+BioacousticAnnotator(data={'src': "SELECT * FROM 'detections.parquet'"}, audio='test.flac').open()
+
+# Explicit — always treated as a local file path, no detection
+BioacousticAnnotator(data={'path': 'detections.csv'}, audio='test.flac').open()
+```
+
+`data_src` is the top-level equivalent of the `src` dict key:
+
+```python
+BioacousticAnnotator(data_src='https://example.com/detections.csv', audio='test.flac').open()
+```
 
 #### URL auto-detection
 
