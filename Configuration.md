@@ -113,8 +113,9 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{src\|path\|url\|uri\|api\|sql, secrets}`. See [Data Sources](#data-sources). |
-| `data_src` | str | `None` | Data source string auto-detected as path, URL, `api::url`, or SQL — the same detection applied to a bare `data` string. Can be used instead of or to override `data`. |
+| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{value (+source_type)\|path\|url\|uri\|api\|sql, secrets}`. See [Data Sources](#data-sources). |
+| `data_source_type` | str | `None` | Forces how `data_value` is interpreted: `path`, `url`, `uri`, `sql`, or `api`. Falsey/omitted ⇒ auto-detect (like a bare `data` string). |
+| `data_value` | str | `None` | Data source string, interpreted per `data_source_type` (auto-detected when `data_source_type` is falsey). Can be used instead of or to override `data`. |
 | `data_path` | str | `None` | Explicit file path for data (no auto-detection). Can be used instead of or to override `data`. |
 | `data_url` | str | `None` | Explicit URL for data (no auto-detection). Can be used instead of or to override `data`. |
 | `data_sql` | str | `None` | Explicit SQL query for data (no auto-detection). Can be used instead of or to override `data`. |
@@ -124,11 +125,11 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 | `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). See [Time Columns](#time-columns). |
 | `data_duration` | str or number | `None` | Duration column name or fixed number of seconds. When set, `end_time` is computed as `start_time + duration`. See [Time Columns](#time-columns). |
 
-> \* `data` is not required if `data_src`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided.
+> \* `data` is not required if `data_value`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided.
 
 ### Data Sources
 
-The `data` parameter accepts multiple source types. When `data` is a bare string (or `data_src`, or a `data` dict's `src` key), the type is auto-detected:
+The `data` parameter accepts multiple source types. When `data` is a bare string (or `data_value` / a `data` dict's `value` with no `source_type`), the type is auto-detected:
 
 | Pattern | Type | Example |
 |---|---|---|
@@ -137,22 +138,30 @@ The `data` parameter accepts multiple source types. When `data` is a bare string
 | Starts with `http://`, `https://`, `s3://`, `gs://` | URL | `data="https://example.com/detections.csv"` |
 | Otherwise | Local file path | `data="detections.csv"` |
 
-#### Explicit vs. auto-detected dict keys
+#### `source_type` + `value` vs. explicit keys
 
-In the `data` dict, `src` is auto-detected with the table above (the same as a bare string), while `path`, `url`, `uri`, `api`, and `sql` are **explicit** — they declare the type directly and skip detection. Pass exactly one source key:
+There are three equivalent ways to give the `data` source. Pass **exactly one** source specifier:
+
+1. **`value` (+ optional `source_type`)** — `value` holds the source string. A falsey/omitted `source_type` auto-detects it with the table above; an explicit `source_type` (`path`, `url`, `uri`, `sql`, `api`) forces the type and skips detection.
+2. **An explicit key** — `path`, `url`, `uri`, `api`, or `sql` declares the type directly (no detection).
+3. **A bare string** — shorthand for `value` with no `source_type`.
 
 ```python
 # Auto-detected — equivalent to data='SELECT * FROM ...'
-BioacousticAnnotator(data={'src': "SELECT * FROM 'detections.parquet'"}, audio='test.flac').open()
+BioacousticAnnotator(data={'value': "SELECT * FROM 'detections.parquet'"}, audio='test.flac').open()
 
-# Explicit — always treated as a local file path, no detection
+# Forced via source_type — interpreted as a URL regardless of its shape
+BioacousticAnnotator(data={'value': 'detections.csv', 'source_type': 'url'}, audio='test.flac').open()
+
+# Explicit key — always treated as a local file path, no detection
 BioacousticAnnotator(data={'path': 'detections.csv'}, audio='test.flac').open()
 ```
 
-`data_src` is the top-level equivalent of the `src` dict key:
+`data_value` and `data_source_type` are the top-level equivalents of the `value` and `source_type` dict keys:
 
 ```python
-BioacousticAnnotator(data_src='https://example.com/detections.csv', audio='test.flac').open()
+BioacousticAnnotator(data_value='https://example.com/detections.csv', audio='test.flac').open()
+BioacousticAnnotator(data_value='detections.csv', data_source_type='path', audio='test.flac').open()
 ```
 
 #### URL auto-detection
@@ -267,8 +276,9 @@ data:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `audio` | str or dict | *required** | Audio source. String: local path, URL/URI, or column name ([auto-detected](#auto-detection-string)). Dict: `{path\|url\|uri\|column\|sql\|api\|src, prefix, suffix, fallback, secrets, property, response_index}`. |
-| `audio_src` | str | `None` | Audio source string (auto-detected as path, URL, or column name). Same as passing a bare string to `audio`. |
+| `audio` | str or dict | *required** | Audio source. String: local path, URL/URI, or column name ([auto-detected](#auto-detection-string)). Dict: `{value (+source_type)\|path\|url\|uri\|column\|sql\|api, prefix, suffix, fallback, secrets, property, response_index}`. |
+| `audio_source_type` | str | `None` | Forces how `audio_value` is interpreted: `path`, `url`, `uri`, `column`, `sql`, or `api`. Falsey/omitted ⇒ auto-detect (path / URL / column). |
+| `audio_value` | str | `None` | Audio source string, interpreted per `audio_source_type` (auto-detected when it is falsey). Same as passing a bare string to `audio`. |
 | `audio_path` | str | `None` | Explicit local file path for audio. Can be used instead of or to override `audio`. |
 | `audio_url` | str | `None` | Explicit URL/URI for audio (s3://, gs://, https://). Can be used instead of or to override `audio`. |
 | `audio_uri` | str | `None` | Alias for `audio_url`. |
@@ -282,7 +292,7 @@ data:
 | `audio_property` | str | `None` | Field/column to extract from SQL/API response as the audio path. See [Audio from SQL or API](#audio-from-sql-or-api). |
 | `audio_response_index` | int | `1` | 1-based row index for SQL/API response (1 = first row). See [Audio from SQL or API](#audio-from-sql-or-api). |
 
-> \* `audio` is not required if `audio_src`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
+> \* `audio` is not required if `audio_value`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
 
 ### Auto-detection (string)
 
@@ -324,11 +334,16 @@ BioacousticAnnotator(audio='filename', audio_prefix='audio').open()
 # row['filename'] = 'test.flac' → audio/test.flac
 ```
 
-### Explicit dict form
+### `source_type` + `value` vs. explicit keys
 
-For full control (no auto-detection), pass a dict with exactly one of `path`, `url`, `uri`, `column`, `sql`, `api`, or `src`:
+Like [data](#source_type--value-vs-explicit-keys), audio takes its source three ways (pass exactly one specifier):
+
+1. **`value` (+ optional `source_type`)** — a falsey/omitted `source_type` auto-detects; an explicit `source_type` (`path`, `url`, `uri`, `column`, `sql`, `api`) forces the type.
+2. **An explicit key** — `path`, `url`, `uri`, `column`, `sql`, or `api` (no detection).
+3. **A bare string** — shorthand for `value` with no `source_type`.
 
 ```python
+# Explicit key — always treated as a per-row column, no detection
 BioacousticAnnotator(
     data='detections.csv',
     audio={
@@ -337,7 +352,15 @@ BioacousticAnnotator(
         'fallback': 'audio/default.flac',
     },
 ).open()
+
+# Forced via source_type — 'recording.flac' is treated as a column, not a path
+BioacousticAnnotator(
+    data='detections.csv',
+    audio={'value': 'recording', 'source_type': 'column'},
+).open()
 ```
+
+`audio_value` and `audio_source_type` are the top-level equivalents of the `value` and `source_type` dict keys.
 
 ### Audio from SQL or API
 
