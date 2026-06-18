@@ -500,6 +500,8 @@ files = io.list_files('s3://bucket/prefix/', recursive=True)
 
 When configured, a sync button appears in the bottom-right of the form panel. Clicking it uploads the current output file to the remote URI, overwriting the remote copy.
 
+> A sync button requires a sync destination — enabling `sync_button` (or `output_sync_button`) without an `output.uri`/`output.url` raises a validation error.
+
 ```yaml
 output:
     path: outputs/reviews.csv
