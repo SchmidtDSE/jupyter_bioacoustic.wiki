@@ -29,7 +29,6 @@
   * [Overview](Projects-and-Launcher#overview)
   * [Project vs Config](Projects-and-Launcher#project-vs-config)
   * [Project Files](Projects-and-Launcher#project-files)
-  * [Saving Projects](Projects-and-Launcher#saving-projects)
   * [Launcher Tile](Projects-and-Launcher#launcher-tile)
   * [Notebook vs Launcher](Projects-and-Launcher#notebook-vs-launcher)
 * [Audio IO](Audio-IO)
