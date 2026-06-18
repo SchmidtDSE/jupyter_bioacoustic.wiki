@@ -106,6 +106,8 @@ This pattern lets multiple project files share the same form, audio, and display
 
 The JupyterLab launcher includes a **Bioacoustic Annotator** tile (under "Other") that opens a project file without writing any code.
 
+> Clicking the tile first shows a chooser with three options — **Notebook**, **Annotator**, and **Config Builder**. Pick **Config Builder** to create or edit configuration files with the GUI (see [Config Builder](Config-Builder)); the steps below describe the **Annotator** path.
+
 ### How it works
 
 1. Click the **Bioacoustic Annotator** tile in the launcher
