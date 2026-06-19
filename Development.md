@@ -39,19 +39,19 @@ pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.9.1: minor bump of 0.9.0 — fix templates double-include in wheel build"
+git commit -m "v0.9.2: republish 0.9.0 with a correctly-built wheel (0.9.1 wheel was broken)"
 
 # 5. Tag and push
-git tag v0.9.1
-git push origin main v0.9.1
+git tag v0.9.2
+git push origin main v0.9.2
 
 # 6. Create GitHub release with the wheel attached
-gh release create v0.9.1 dist/jupyter_bioacoustic-0.9.1-py3-none-any.whl \
-    --title "v0.9.1" --notes "$(cat <<'EOF'
-Minor bump of 0.9.0 — same features, re-released as a clean build.
+gh release create v0.9.2 dist/jupyter_bioacoustic-0.9.2-py3-none-any.whl \
+    --title "v0.9.2" --notes "$(cat <<'EOF'
+Republish of 0.9.0 with a correctly-built wheel — no functional changes.
 
 * bug fixes
-    - fix wheel build: drop the redundant `force-include` that double-added `jupyter_bioacoustic/templates/*.yaml` (the templates already ship via VCS-tracked package inclusion, so hatchling raised a duplicate-path error). The tagged `v0.9.0` commit still carried the bug; `v0.9.1` is the same release with the fix committed.
+    - fix the release wheel: 0.9.1's wheel shipped a stale labextension (its `_build.load` pointed at a JS bundle that wasn't in the wheel), so the extension failed to register. 0.9.1 has been yanked. 0.9.2 builds the wheel via the single-invocation `build-wheel` task + integrity check, so the bundled labextension matches the tagged commit.
 
 See [v0.9.0](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases/tag/v0.9.0) for the full feature list.
 EOF
