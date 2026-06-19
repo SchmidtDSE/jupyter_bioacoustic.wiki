@@ -32,11 +32,11 @@ pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.9.0: config-builder templates + file locking, remote source load/validate, source_type/value model"
+git commit -m "v0.9.1: minor bump of 0.9.0 — fix templates double-include in wheel build"
 
 # 5. Tag and push
-git tag v0.9.0
-git push origin main v0.9.0
+git tag v0.9.1
+git push origin main v0.9.1
 
 # 6. Build the wheel (requires the `dev` pixi environment)
 rm -rf dist/ build/
@@ -44,26 +44,14 @@ pixi run -e dev python -m build --wheel
 ls dist/*.whl
 
 # 7. Create GitHub release with the wheel attached
-gh release create v0.9.0 dist/jupyter_bioacoustic-0.9.0-py3-none-any.whl \
-    --title "v0.9.0" --notes "$(cat <<'EOF'
-* new features
-    - config-builder **Create from Template**: start from a curated template (annotate, review_detections, quick_validate) and fill in only file paths + the columns that depend on them
-    - config-builder **Configuration Files** section with per-file **locking** — a locked file is skipped on save and the fields that write to it are disabled — plus a Linked / Duplicate-Rename workflow
-    - **remote sources in the builder**: Data *Load* and Audio *Validate* for url/uri/s3/gs — auto-load columns and confirm reachability (ffmpeg-free FLAC sample-rate + duration), with a ✓/✗ status indicator
-    - the Data/Audio **value field auto-detects `source_type`** (url vs path) from what you paste
-    - **cloud data reading**: load `s3://` / `gs://` data files via native clients, with anonymous fallback for public buckets
-* config / API changes
-    - new **`source_type` + `value`** model for data and audio sources (replaces `data_src`/`audio_src`); an empty `source_type` auto-detects, an explicit one forces the type
-    - public **`sync_uri`** attribute (was the internal `_sync_uri`)
-    - the sync button auto-checks when a sync uri or label is entered
+gh release create v0.9.1 dist/jupyter_bioacoustic-0.9.1-py3-none-any.whl \
+    --title "v0.9.1" --notes "$(cat <<'EOF'
+Minor bump of 0.9.0 — same features, re-released as a clean build.
+
 * bug fixes
-    - config-builder: the file-path display now syncs while renaming so **Lock** shows the current name
-    - validation: error when a sync button is enabled but no sync uri is set
-* cleanup / refactor
-    - centralized UI copy into `text.ts` (annotator) and `config_builder/text.ts`
-    - split Setup into **Setup** + **Configuration Files** sections; single source of truth for split routing keys
-    - removed the dead `save_as_project` path (and its TS builders)
-    - dev-relink mechanism so an editable reinstall can't leave JupyterLab serving a stale labextension bundle
+    - fix wheel build: drop the redundant `force-include` that double-added `jupyter_bioacoustic/templates/*.yaml` (the templates already ship via VCS-tracked package inclusion, so hatchling raised a duplicate-path error). The tagged `v0.9.0` commit still carried the bug; `v0.9.1` is the same release with the fix committed.
+
+See [v0.9.0](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases/tag/v0.9.0) for the full feature list.
 EOF
 )"
 
