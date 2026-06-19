@@ -22,8 +22,15 @@ After TypeScript or Python changes:
 ```bash
 # 1. Bump version in pyproject.toml and jupyter_bioacoustic/package.json
 
-# 2. Production build (clean, compile, build labextension, re-link)
-pixi run build-release
+# 2. Production build + wheel — MUST be one pixi invocation. `build-wheel`
+#    rebuilds the prod labextension and builds the wheel back-to-back so the
+#    dev-env editable reinstall can't clobber a stale bundle into the wheel.
+pixi run -e dev build-wheel
+ls dist/*.whl
+
+# 2b. VERIFY the wheel's labextension is intact (its `load` bundle is actually
+#     inside the wheel). Do NOT proceed past a failure here.
+pixi run -e dev python -c "import zipfile,glob,json; z=zipfile.ZipFile(glob.glob('dist/*.whl')[0]); pj=[n for n in z.namelist() if n.endswith('jupyter-bioacoustic/package.json')][0]; d=json.loads(z.read(pj)); load=d['jupyterlab']['_build']['load']; assert any(n.endswith(load) for n in z.namelist()), f'BROKEN: {load} missing from wheel'; print('wheel OK:', d['version'], load)"
 
 # 3a. Verify the extension registers
 ls jupyter_bioacoustic/labextension/package.json
@@ -38,12 +45,7 @@ git commit -m "v0.9.1: minor bump of 0.9.0 — fix templates double-include in w
 git tag v0.9.1
 git push origin main v0.9.1
 
-# 6. Build the wheel (requires the `dev` pixi environment)
-rm -rf dist/ build/
-pixi run -e dev python -m build --wheel
-ls dist/*.whl
-
-# 7. Create GitHub release with the wheel attached
+# 6. Create GitHub release with the wheel attached
 gh release create v0.9.1 dist/jupyter_bioacoustic-0.9.1-py3-none-any.whl \
     --title "v0.9.1" --notes "$(cat <<'EOF'
 Minor bump of 0.9.0 — same features, re-released as a clean build.
@@ -55,16 +57,17 @@ See [v0.9.0](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases/tag/v0.9
 EOF
 )"
 
-# 8. Publish to PyPI
+# 7. Publish to PyPI
 pixi run -e dev python -m twine upload dist/*.whl
 ```
 
-> **Important:** The build step (2) regenerates `jupyter_bioacoustic/labextension/`, which is tracked in git. Always rebuild _before_ committing so the wheel and the tagged commit contain the same JS bundle.
+> **Important:** Build the wheel only via `pixi run -e dev build-wheel` (step 2), never as a separate `pixi run -e dev python -m build`. The prod labextension build and the wheel build **must** share one pixi invocation — a second activation triggers a pip editable reinstall that clobbers a stale labextension into the wheel. The 2b check exists to catch exactly that; never tag/upload a wheel that fails it.
 
 > **Checklist:**
 > - Bump version in both `pyproject.toml` and `jupyter_bioacoustic/package.json`
+> - Build + wheel in one shot: `pixi run -e dev build-wheel`
+> - Run the **2b** wheel-integrity check; do not tag/upload on failure
 > - Verify `jupyter_bioacoustic/labextension/package.json` exists after build
-> - Clean build artifacts before building (`rm -rf dist/ build/`)
 > - Update the wheel filename in downstream `pyproject.toml` files if the version changed
 
 ---
