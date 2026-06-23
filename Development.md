@@ -39,21 +39,43 @@ pixi run jba lab
 
 # 4. Commit everything (source changes + rebuilt labextension)
 git add -A
-git commit -m "v0.9.2: republish 0.9.0 with a correctly-built wheel (0.9.1 wheel was broken)"
+git commit -m "v0.9.3: desktop installer (macOS/Windows downloads)"
 
 # 5. Tag and push
-git tag v0.9.2
-git push origin main v0.9.2
+git tag v0.9.3
+git push origin main v0.9.3
 
-# 6. Create GitHub release with the wheel attached
-gh release create v0.9.2 dist/jupyter_bioacoustic-0.9.2-py3-none-any.whl \
-    --title "v0.9.2" --notes "$(cat <<'EOF'
-Republish of 0.9.0 with a correctly-built wheel — no functional changes.
+# 5b. Build the desktop installer downloads (unsigned). ONLY needed when installer/
+#     changed since the last release — otherwise the existing release assets keep working,
+#     because the app pulls jupyter-bioacoustic from PyPI within the >=0.9,<1.0 constraint
+#     (a plain plugin release needs no new zips). Runs on macOS; fetches the pinned pixi
+#     per platform; needs librsvg + imagemagick for the icons.
+brew install librsvg imagemagick             # one-time
+bash installer/icon/make-icons.sh            # AppIcon.icns/.ico + tray.png
+bash installer/macos/make-dist.sh            # → installer/dist/JupyterBioacoustic-macos-{arm64,x86_64}.zip
+bash installer/windows/make-dist-win.sh      # → installer/dist/JupyterBioacoustic-windows-x86_64.zip
+ls installer/dist/*.zip
+# Signed .pkg / Windows .exe come from CI (installer/ci/build-installers.yml), not from here.
 
-* bug fixes
-    - fix the release wheel: 0.9.1's wheel shipped a stale labextension (its `_build.load` pointed at a JS bundle that wasn't in the wheel), so the extension failed to register. 0.9.1 has been yanked. 0.9.2 builds the wheel via the single-invocation `build-wheel` task + integrity check, so the bundled labextension matches the tagged commit.
+# 6. Create the GitHub release with the wheel + installer downloads attached
+gh release create v0.9.3 \
+    dist/jupyter_bioacoustic-0.9.3-py3-none-any.whl \
+    installer/dist/JupyterBioacoustic-macos-arm64.zip \
+    installer/dist/JupyterBioacoustic-macos-x86_64.zip \
+    installer/dist/JupyterBioacoustic-windows-x86_64.zip \
+    --title "v0.9.3" --notes "$(cat <<'EOF'
+Adds a **desktop installer** — download, double-click, and get the annotator in your browser with no terminal, pip, or pixi. The pip package is unchanged from 0.9.2 (version bump only); everything new lives in the downloadable app.
 
-See [v0.9.0](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases/tag/v0.9.0) for the full feature list.
+* new features
+    - Desktop app for macOS (Apple Silicon + Intel) and Windows: a menu-bar / system-tray launcher that starts JupyterLab and opens it in your browser. Grab a `.zip` from the assets below.
+    - Tray menu: Open in Browser, Check for Updates…, Change Start Folder…, Shut Down When Idle (Never / 1h / 8h / 1d / 3d / 1 week / Custom), Reuse Running App, and Uninstall…
+    - First run shows an install splash; afterward the app keeps itself current through PyPI within its version constraint (no reinstall needed for ordinary plugin updates).
+* notes
+    - Downloads are **unsigned** for now — macOS: right-click → Open; Windows: SmartScreen → More info → Run anyway. Signed `.pkg` / `.exe` will follow via CI.
+    - The Windows `.zip` is an early test build (not yet validated end-to-end on Windows).
+    - Uninstalling (tray → Uninstall… or the terminal steps in the docs) removes only the app and its downloaded environment; your notebooks and data are left intact.
+
+Install options (pip / pixi / desktop): see [Getting Started](https://github.com/SchmidtDSE/jupyter_bioacoustic/wiki/Getting-Started).
 EOF
 )"
 
@@ -69,6 +91,7 @@ pixi run -e dev python -m twine upload dist/*.whl
 > - Run the **2b** wheel-integrity check; do not tag/upload on failure
 > - Verify `jupyter_bioacoustic/labextension/package.json` exists after build
 > - Update the wheel filename in downstream `pyproject.toml` files if the version changed
+> - If `installer/` changed since the last release: rebuild the desktop zips (step 5b) and attach them to the release (the wheel-only path is fine for plain plugin releases)
 
 ---
 
