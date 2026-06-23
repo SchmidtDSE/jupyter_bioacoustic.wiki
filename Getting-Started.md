@@ -4,18 +4,85 @@
 
 ## Install
 
+Three ways, depending on how you work: **pixi** (recommended), **pip**, or the **desktop app** (no terminal).
+
+### pixi (recommended)
+
+[pixi](https://pixi.sh) builds a reproducible, cross-platform environment and installs `ffmpeg` for you:
+
+```bash
+pixi init my-annotations
+cd my-annotations
+pixi add jupyterlab ffmpeg "python>=3.11"   # conda-forge
+pixi add --pypi jupyter-bioacoustic          # PyPI
+pixi run jupyter lab
+```
+
+Or declare it in `pixi.toml` / `pyproject.toml`:
+
+```toml
+[tool.pixi.dependencies]
+python = ">=3.11"
+jupyterlab = ">=4.0,<5"
+ffmpeg = "*"
+
+[tool.pixi.pypi-dependencies]
+jupyter-bioacoustic = ">=0.9,<1.0"
+```
+
+> **Python version:** if a *fresh* solve picks a brand-new Python for which a dependency has no wheel yet (the install errors while *building* something like `llvmlite`), pin it: `python = ">=3.11,<3.14"`.
+
+### pip
+
 ```bash
 pip install jupyter-bioacoustic
 ```
 
-or with pixi
+`ffmpeg` is **not** a pip dependency — see [ffmpeg (recommended)](#ffmpeg-recommended) below (pixi users get it automatically).
 
-```toml
-# pyproject.toml
-...
-[tool.pixi.pypi-dependencies]
-jupyter-bioacoustic = "*"
+### Desktop app (no-code)
+
+A double-click download (no terminal, no `pip`/`pixi`) for non-technical reviewers — a menu-bar / system-tray app that opens the annotator in the browser. **If you use a terminal at all, prefer pixi or pip.** It will be published on [Releases](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases) (not there yet).
+
+**Optional `jba` CLI** — the app is self-contained, so add a shell function if you want `jba` in a terminal (this also puts the app's `ffmpeg` on `PATH`):
+
+```bash
+# macOS (zsh)
+cat >> ~/.zshrc <<'EOF'
+jba() {
+  local d="$HOME/Library/Application Support/JupyterBioacoustic/env/.pixi/envs/default/bin"
+  PATH="$d:$PATH" "$d/jba" "$@"
+}
+EOF
+source ~/.zshrc
 ```
+
+```powershell
+# Windows (PowerShell) — open a new terminal afterward
+Add-Content $PROFILE @'
+function jba {
+  $e = "$env:LOCALAPPDATA\JupyterBioacoustic\env\.pixi\envs\default"
+  $env:PATH = "$e;$e\Scripts;$e\Library\bin;$env:PATH"
+  & "$e\Scripts\jba.exe" @args
+}
+'@
+```
+
+**Uninstall** — tray icon → **Uninstall…** (confirms first), or from a terminal (quit the app first):
+
+```bash
+# macOS
+rm -rf ~/Library/Application\ Support/JupyterBioacoustic
+rm -rf /Applications/JupyterBioacoustic.app ~/Applications/JupyterBioacoustic.app
+```
+
+```powershell
+# Windows (PowerShell)
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\JupyterBioacoustic"
+Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Jupyter Bioacoustic.lnk"
+```
+
+Uninstalling removes only the app and the environment it downloaded — your notebooks, data, annotations, and configs in your own folders are left intact. (If you added the `jba` function, delete it from your `~/.zshrc` / PowerShell `$PROFILE`.)
 
 ### ffmpeg (recommended)
 
