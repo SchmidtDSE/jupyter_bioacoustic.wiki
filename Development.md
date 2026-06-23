@@ -50,6 +50,7 @@ git push origin main v0.9.3
 #     because the app pulls jupyter-bioacoustic from PyPI within the >=0.9,<1.0 constraint
 #     (a plain plugin release needs no new zips). Runs on macOS; fetches the pinned pixi
 #     per platform; needs librsvg + imagemagick for the icons.
+rm -rf installer/dist                        # clear stale zips so only fresh builds attach
 brew install librsvg imagemagick             # one-time
 bash installer/icon/make-icons.sh            # AppIcon.icns/.ico + tray.png
 bash installer/macos/make-dist.sh            # → installer/dist/JupyterBioacoustic-macos-{arm64,x86_64}.zip
