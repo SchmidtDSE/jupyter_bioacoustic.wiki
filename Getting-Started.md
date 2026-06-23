@@ -86,6 +86,8 @@ Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Jupyter B
 
 Uninstalling removes only the app and the environment it downloaded — your notebooks, data, annotations, and configs in your own folders are left intact. (If you added the `jba` function, delete it from your `~/.zshrc` / PowerShell `$PROFILE`.)
 
+**Troubleshooting — blank or crashed browser tab:** if the page opens blank or shows a crashed/grey tab, the app is fine (the tray icon is still running) — it's the browser's renderer, which commonly breaks right after the browser **auto-updates**. **Fully quit your browser and reopen it**, then click the tray icon → **Open in Browser** again. If it persists, clear the browser's GPU cache (Chrome: quit, then remove `~/Library/Application Support/Google/Chrome/*/GPUCache`) or use a different browser. The tray's **"Page blank or crashed? — Help"** item shows these steps.
+
 ### ffmpeg (recommended)
 
 `ffmpeg` (which provides `ffprobe`) enables **partial byte-range downloads** for remote audio (S3, HTTPS, GCS) so multi-hour recordings load in seconds. It is **not** a pip dependency — install it separately. Without it, remote files are fully downloaded and cached on first access (slower, but everything still works — you'll see a `Partial download failed (... ffprobe ...). Falling back to full download` warning).
