@@ -6,7 +6,7 @@ The `jupyter_bioacoustic.audio` module provides a unified interface for reading,
 from jupyter_bioacoustic.audio import io
 ```
 
-The router (`io.py`) dispatches to the appropriate backend based on the URI scheme. All backends share the same function signatures. Dependencies (`boto3`, `google-cloud-storage`, `requests`) are imported lazily — only the backend you use needs to be installed.
+The router (`io.py`) dispatches to the appropriate backend based on the URI scheme. All backends share the same function signatures. Backend libraries are imported lazily. `boto3` and `requests` are always installed; `google-cloud-storage` is only needed for `gs://` (`pip install "jupyter-bioacoustic[gcs]"`).
 
 ---
 
@@ -16,7 +16,8 @@ The router (`io.py`) dispatches to the appropriate backend based on the URI sche
 jupyter_bioacoustic/audio/
 ├── __init__.py       # re-exports: read, read_segment, write, list_files
 ├── io.py             # router — dispatches by URI scheme
-├── _shared.py        # FLAC header parsing, caching, partial-read helpers
+├── _shared.py        # caching, read_segment_remote (cache → partial → full download), upload helpers
+├── _partial.py       # FLAC / WAV byte-range readers and header parsing
 ├── io_local.py       # local filesystem
 ├── io_aws.py         # S3 (boto3)
 ├── io_gcs.py         # GCS (google-cloud-storage)
@@ -53,7 +54,7 @@ header = io.read('s3://bucket/audio.flac', start_byte=0, end_byte=4095)
 ```
 
 
-### `io.read_segment(path, start_sec, dur_sec, partial=True, **kwargs)`
+### `io.read_segment(path, start_sec, dur_sec, partial=True, fallback=True, **kwargs)`
 
 Read a decoded audio segment. Returns a numpy array and sample rate.
 
@@ -62,7 +63,8 @@ Read a decoded audio segment. Returns a numpy array and sample rate.
 | `path` | str | Audio file path/URI |
 | `start_sec` | float | Start time in seconds |
 | `dur_sec` | float | Duration in seconds |
-| `partial` | bool | Use byte-range requests for remote files (default `True`). Requires ffmpeg/pydub. |
+| `partial` | bool | For remote files, read just the segment's bytes (FLAC and WAV) instead of downloading the whole file (default `True`). |
+| `fallback` | bool | For remote files, if the partial read fails (or the format can't be range-read), download the whole file into the local cache instead (default `True`). If `False`, raise. |
 | `**kwargs` | | Backend-specific auth |
 
 **Returns:** `(raw, sr)` — `raw` is a 2D `float32` numpy array (samples × channels), `sr` is the sample rate.
@@ -73,7 +75,12 @@ raw, sr = io.read_segment('https://example.com/audio.flac', start_sec=0, dur_sec
 raw, sr = io.read_segment('local_file.flac', start_sec=30, dur_sec=10)
 ```
 
-**Partial downloads:** For remote files, the FLAC header (4 KB) is fetched first to determine sample rate and duration. Then only the estimated byte range (with 25% padding) is downloaded and decoded via pydub/ffmpeg. This means multi-hour recordings load in seconds. If partial download fails (e.g. no ffmpeg), falls back to downloading and caching the full file.
+**Partial reads:** for a remote file the order is: local cache (if the whole file was downloaded before) → partial read → full download (if `fallback`). The partial read detects the format from the file's first bytes:
+
+- **FLAC:** reads STREAMINFO, estimates the byte range for the window, and starts decoding at the first frame header verified by a chain of CRC-8-checked frame headers, so the samples are exactly those a full-file read gives.
+- **WAV / RF64** (PCM int or IEEE float): uncompressed, so the window's byte range is exact.
+
+Decoding uses `soundfile`; no ffmpeg is needed. Multi-hour recordings load in seconds.
 
 
 ### `io.write(src, dest, recursive=False, overwrite=True, **kwargs)`
@@ -174,16 +181,18 @@ raw, sr = io.read_segment('https://example.com/audio.flac', 0, 5, cookies={'sess
 
 ---
 
-## Internal Helpers (`_shared.py`)
+## Internal Helpers (`_shared.py`, `_partial.py`)
 
 These are used by the backend modules and not part of the public API:
 
 | Function | Description |
 |---|---|
-| `cache_path(url_or_uri)` | Generate a deterministic cache path in `/tmp/jba_audio_cache/` from a URL/URI (MD5 hash) |
-| `parse_flac_header(data)` | Parse FLAC STREAMINFO block from raw header bytes. Returns `(sample_rate, duration)` |
-| `read_remote_partial(...)` | Orchestrate a partial byte-range download: fetch header → estimate bytes → download range → decode with pydub |
-| `ensure_parent_dirs(path)` | Create parent directories for a file path |
+| `_shared.cache_path(url_or_uri)` | Deterministic cache path in `/tmp/jba_audio_cache/` for a URL/URI (MD5 hash) |
+| `_shared.read_segment_remote(path, start, dur, *, partial, fallback, get_size, ...)` | Remote `read_segment` logic shared by the S3/GCS/HTTPS backends: cache → partial → full download (written atomically) |
+| `_shared.ensure_parent_dirs(path)` | Create parent directories for a file path |
+| `_partial.parse_flac_header(data)` | Parse the FLAC STREAMINFO block. Returns `(sample_rate, duration)` |
+| `_partial.read_remote_partial(start, dur, get_size, get_range)` | Read a time window from FLAC or WAV using only a file-size and a byte-range callable |
+| `_partial.segment_frames(start, dur, sr)` | The `(first_frame, n_frames)` a window covers — shared with local reads so both return the same samples |
 
 ---
 
@@ -199,7 +208,7 @@ from jupyter_bioacoustic.utils import visualizations as vis
 
 | Name | Description |
 |---|---|
-| `linear` / `spectrogram` | Linear STFT magnitude spectrogram |
+| `spectrogram` (string name `'linear'`) | Linear STFT magnitude spectrogram |
 | `mel` | Mel-scale filterbank spectrogram |
 | `log_frequency` | Logarithmically resampled STFT |
 | `bandpass` | Frequency-band extraction (`f_lo`, `f_hi` kwargs) |
@@ -222,7 +231,9 @@ All accept `(mono, sr, width)` and return:
 
 | Function | Description |
 |---|---|
-| `render_png(matrix, width, cmap, matrix_scale, dynamic_range_db)` | Render a 2D matrix to PNG bytes with dB normalization and colormap |
+| `render_png(S, width=2000, height=None, matrix_scale=None, dynamic_range_db=80, cmap='magma')` | Render a 2D matrix to PNG bytes with dB normalization and colormap |
+| `normalize_db(S, dynamic_range_db=80, matrix_scale='linear')` | Convert to dB (unless already dB) and normalize to 0..1 |
+| `mel_filterbank(sr, fft, n_mels, f_min, f_max)` | Mel filterbank matrix used by `mel` |
 | `plot(viz_dict, cmap, **kwargs)` | Render any viz dict as a matplotlib figure. Returns `(fig, ax)` |
 
 ### Usage
