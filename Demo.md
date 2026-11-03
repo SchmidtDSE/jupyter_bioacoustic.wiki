@@ -8,7 +8,7 @@ Example notebooks are included in the `demo/` directory of the extension reposit
 
 ### 1. Install with demo dependencies
 
-The demo uses packages that the core extension doesn't need: ipyleaflet, shapely, seaborn, requests, duckdb and librosa.
+The demo uses packages that the core extension doesn't need: ipyleaflet, shapely, seaborn, duckdb and librosa.
 
 **With pixi** (the `demo` environment has all of them):
 ```bash
@@ -17,7 +17,7 @@ pixi run -e demo jba lab
 ```
 This launches JupyterLab inside the `demo` pixi environment with the data-rate limit pre-configured.
 
-**With pip** (the `[demo]` extra has ipyleaflet, shapely, seaborn and requests; add duckdb and librosa yourself):
+**With pip** (the `[demo]` extra has ipyleaflet, shapely and seaborn; add duckdb and librosa yourself):
 ```bash
 pip install -e ".[demo]" duckdb librosa
 cd demo
@@ -61,9 +61,9 @@ demo/
 ├── sync-example.ipynb
 ├── soundhub_detections.py          # helper used by the notebooks
 ├── annotator_config/               # jba-style config tree (see CLI / Projects)
-│   ├── projects/
-│   ├── config/
-│   └── forms/
+│   ├── projects/                   # simple-examples-3.yaml, sync_example.yaml
+│   ├── config/                     # simple-examples-3, data-collection-example, sync_example
+│   └── forms/                      # simple-examples-3, data-collection-example, sync_example
 ├── data/
 │   ├── detections.N-dse.csv        # detections with public audio URLs
 │   └── species_counts.N-dse.csv    # species list for select items
