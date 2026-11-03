@@ -23,7 +23,10 @@ BioacousticAnnotator(
     data_sql=None,              # explicit SQL query (overrides data source)
     data_api=None,              # explicit API endpoint (overrides data source)
     data_secrets=None,          # auth for data loading ({key, value} pairs)
+    data_index_column=None,     # column that uniquely identifies each row (required with a form)
     display_columns=[],         # columns for clip table
+    sort=None,                  # column to sort the clip table by (None = input order)
+    sort_order='asc',           # 'asc' or 'desc'
     data_start_time='start_time',  # column name for clip start time
     data_end_time='end_time',      # column name for clip end time
     data_duration=None,         # duration column or fixed seconds
@@ -50,6 +53,13 @@ BioacousticAnnotator(
     output_sync_button=None,    # sync button (True/False/string)
     output_recursive=None,      # recursive upload for directories
     output_secrets=None,        # auth for sync (same format as data_secrets)
+    output_index_column=None,   # row-id column name in the output (defaults to data_index_column)
+    description=None,           # description panel: markdown, .md/.txt path, or dict
+    description_title=None,     # description panel title
+    description_text=None,      # description panel markdown text
+    description_path=None,      # .md/.markdown/.txt file for the description
+    description_open=None,      # whether the description panel starts open
+    description_height=None,    # description panel height (px)
     info_card_title='',          # info card title (supports [[column]] templates)
     project_name=None,          # widget header title (auto-derived from project filename)
     info_card_text='',          # info card text (supports [[column]] templates)
@@ -61,12 +71,12 @@ BioacousticAnnotator(
     capture_height=None,        # capture image height in px (defaults to player_height)
     spectrogram_resolution=[1000, 2000, 4000],  # image width(s) in px
     visualizations=['linear', 'mel'],  # strings, callables, or {fn, label} dicts
-    partial_download=True,      # byte-range downloads for remote audio (requires ffmpeg)
+    partial_download=True,      # read only the clip's bytes from remote FLAC/WAV
     width='100%',               # inline widget width
     clip_table_height=175,      # clip table height (px)
     player_height=260,          # player/spectrogram height (px)
     info_card_height=34,        # info card height (px)
-    form_panel_height=140,      # form panel height (px)
+    form_panel_height=175,      # form panel height (px)
     config=None,                # path to YAML/JSON config file
     session_args=None,          # restrict allowed **kwargs (True/'*', False, or list)
     **kwargs,                   # fixed columns in every output row
@@ -74,6 +84,8 @@ BioacousticAnnotator(
 ```
 
 > \* When `project` is set, no other config parameters may be passed (only `**kwargs` for fixed columns). `data` is not required if `data_value`, `data_path`, `data_url`, `data_sql`, or `data_api` is provided instead. Similarly, `audio` is not required if `audio_value`, `audio_path`, `audio_url`, `audio_uri`, `audio_column`, `audio_sql`, or `audio_api` is provided.
+
+Any extra keyword argument becomes a fixed output column. If its name is close to a real parameter (for example `sort_ordr=`), the constructor warns `'sort_ordr' isn't a BioacousticAnnotator parameter, so it will be saved as an output column. Did you mean 'sort_order'?`
 
 See [Configuration](Configuration) for full parameter documentation.
 
@@ -155,9 +167,9 @@ ba.sync(profile_name='prod', region_name='us-east-1')  # override auth
 
 Raises `ValueError` if no output path or destination is configured. Raises `FileNotFoundError` if the output file doesn't exist yet.
 
-#### `describe()`
+#### `describe(print_config=True)`
 
-Print a summary of configuration files and the merged configuration as formatted markdown. Useful for verifying what files and settings are in effect.
+Print the configuration files in use and the resolved [`configuration`](#configuration) as YAML. Useful for verifying what files and settings are in effect.
 
 ```python
 ja.describe()
@@ -168,10 +180,16 @@ ja.describe()
 # - Config: config/review.yaml
 # - Form: forms/annotation.yaml
 # ---
-# **Configuration:**
-# {... merged config dict ...}
+# **Configuration**
+# ... resolved configuration as YAML ...
 # ---
+
+ja.describe(print_config=False)   # file list only
 ```
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `print_config` | bool | `True` | Also print the resolved configuration. |
 
 ### Properties
 
@@ -184,13 +202,31 @@ ja.source           # pandas DataFrame
 ja.source.shape     # (1500, 11)
 ```
 
-#### `config`
+#### `configuration`
 
-The fully merged configuration dict after all files and overrides have been applied. Read-only.
+The fully resolved configuration as one dict: project + config file + constructor arguments, with the form inlined as `form_config` (no file-path references). The index columns are kept inside the `data` / `output` dicts. This is what `validate()` checks and `describe()` prints. Read-only (returns a new dict each time).
 
 ```python
-ja.config      # {'data': 'detections.csv', 'audio': 'test.flac', ...}
+ja.configuration
+# {'audio': 'test.flac', 'data': {'path': 'detections.csv', 'index_column': 'id'},
+#  'output': {'path': 'reviews.csv', 'index_column': 'id'}, 'form_config': {...}, ...}
 ```
+
+#### `config`
+
+The contents of the config file (or dict) passed as `config=` (or referenced by the project), as loaded — **not** merged with the project or constructor arguments. `None` if no config was used. Use [`configuration`](#configuration) for the merged view.
+
+```python
+ja.config      # {'audio': 'test.flac', 'form_config': 'forms/review.yaml', ...}
+```
+
+#### `project`
+
+The contents of the project file (or dict), as loaded. `None` if no project was used.
+
+#### `form`
+
+The resolved form configuration dict (loaded from `form_config`, whether a path or a dict). `None` if there is no form.
 
 #### `sync_uri`
 
