@@ -369,12 +369,12 @@ For remote audio (`s3://`, `https://`, `gs://`), `audio.read_segment` reads only
 - `numpy`, `matplotlib`, `pandas`
 - `soundfile`, `pyyaml`, `click`
 - `boto3` — S3 access
+- `requests` — URL/API data loading and `https://` audio (not listed directly; always installed with JupyterLab)
 
 ### Python (optional)
 
 - `google-cloud-storage` — `gs://` access (`pip install "jupyter-bioacoustic[gcs]"`)
 - `duckdb` — SQL queries for data loading
-- `requests` — URL/API data loading and `https://` audio
 
 ### TypeScript
 
