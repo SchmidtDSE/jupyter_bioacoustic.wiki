@@ -66,6 +66,7 @@ Here is an example:
 ```python
 ba = BioacousticAnnotator(
     data=df,
+    data_index_column='id',
     audio_column='audio_uri',
     config='config/example-config.yaml')
 ba.open()
@@ -81,27 +82,29 @@ form_config: 'config/forms/example-config.yaml'
 
 ```yaml
 # config/forms/example-config.yaml
-    select:
-    label: Is Valid
-    column: is_valid
-    required: true
-    items:
-      - value: 'yes'
-      - value: 'no'
-        form: correction_form
+form:
+  - select:
+      label: Is Valid
+      column: is_valid
+      required: true
+      items:
+        - value: 'yes'
+        - value: 'no'
+          form: correction_form
 dynamic_forms:
-    correction_form:
-      - select:
-          label: corrected species
-          column: corrected_common_name
-          required: true
-          items:
-            path: "data/categories.csv"
-            value: "common_name"
-            required': true
-            filter_box': true
-            not_available': 'Unknown Species'
+  correction_form:
+    - select:
+        label: corrected species
+        column: corrected_common_name
+        required: true
+        items:
+          path: "data/categories.csv"
+          value: "common_name"
+          filter_box: true
+          not_available: 'Unknown Species'
 ```
+
+Because this config has a form, `data_index_column` must be set (here in the notebook; it can also go in the config file).
 
 Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 
@@ -113,13 +116,14 @@ Supported formats: `.json`, `.yaml`, `.yml`. No extension is treated as YAML.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `data` | DataFrame / str / dict | *required** | Input data. String: file path, URL, `api::url`, or SQL (`SELECT ...`). Dict: `{value (+source_type)\|path\|url\|uri\|api\|sql, secrets}`. See [Data Sources](#data-sources). |
+| `data` | DataFrame / str / dict | *required** | Input data. String: file path (`.csv`, `.parquet`, `.json`, `.jsonl`/`.ndjson`), URL, `api::url`, or SQL (`SELECT ...`). Dict: `{value (+source_type)\|path\|url\|uri\|api\|sql, secrets, index_column, start_time, end_time, duration}`. See [Data Sources](#data-sources). |
 | `data_source_type` | str | `None` | Forces how `data_value` is interpreted: `path`, `url`, `uri`, `sql`, or `api`. Falsey/omitted ⇒ auto-detect (like a bare `data` string). |
 | `data_value` | str | `None` | Data source string, interpreted per `data_source_type` (auto-detected when `data_source_type` is falsey). Can be used instead of or to override `data`. |
 | `data_path` | str | `None` | Explicit file path for data (no auto-detection). Can be used instead of or to override `data`. |
 | `data_url` | str | `None` | Explicit URL for data (no auto-detection). Can be used instead of or to override `data`. |
 | `data_sql` | str | `None` | Explicit SQL query for data (no auto-detection). Can be used instead of or to override `data`. |
 | `data_api` | str | `None` | Explicit API endpoint for data (no auto-detection). Can be used instead of or to override `data`. |
+| `data_index_column` | str | `None` | Column that uniquely identifies each input row. **Required whenever a form is configured**; without a form (player-only view) it can be omitted. Written as the first column of every output row. Dict key: `data.index_column`. |
 | `data_secrets` | dict, list, or `false` | `None` | Auth for data loading. `{key, value}` pairs. Value: `env:VAR`, `dialog`, or literal. Set to `false` to opt out of global `secrets` fallback. See [Data Secrets](#data-secrets). |
 | `data_start_time` | str | `'start_time'` | Column name for clip start time (if different from `start_time`). See [Time Columns](#time-columns). |
 | `data_end_time` | str | `'end_time'` | Column name for clip end time (if different from `end_time`). See [Time Columns](#time-columns). |
@@ -190,6 +194,7 @@ Force API mode with the `api::` prefix:
 BioacousticAnnotator(
     data="api::https://api.example.com/v1/detections?project=1",
     data_secrets={'key': 'Authorization', 'value': 'env:API_TOKEN'},
+    audio='audio_url',   # column in the API response
 ).open()
 ```
 
@@ -362,6 +367,8 @@ BioacousticAnnotator(
 
 `audio_value` and `audio_source_type` are the top-level equivalents of the `value` and `source_type` dict keys.
 
+> **Note:** the "no detection" rule applies to keys inside an `audio` dict. A top-level `audio_path` / `audio_url` / `audio_uri` / `audio_column` given *without* an `audio` dict is currently auto-detected like a bare string (so `audio_column='recording.flac'` would be read as a path). Use the dict form, or `audio_value` + `audio_source_type`, to force the type. `audio_sql` / `audio_api` always run the query.
+
 ### Audio from SQL or API
 
 When the audio path itself needs to be resolved from a database or API, use the `sql` or `api` key in the audio dict (or the top-level `audio_sql` / `audio_api` parameters). The query/request is executed at init time and the `property` field is extracted from the result.
@@ -390,7 +397,7 @@ BioacousticAnnotator(
 ).open()
 ```
 
-The resolved audio path is then auto-detected as a URL, column name, or local path and handled accordingly. Top-level params (`audio_sql`, `audio_api`, `audio_property`, `audio_response_index`) override values in the audio dict.
+The resolved audio path is then auto-detected as a URL, column name, or local path and handled accordingly. Top-level `audio_sql`, `audio_api` and `audio_response_index` override the audio dict's values. `audio_property` only fills in a missing `property`: if the dict already has one, the dict value is used.
 
 ### Audio Secrets
 
@@ -437,25 +444,14 @@ BioacousticAnnotator(audio='https://example.com/recordings/site-a.flac').open()
 
 ### Partial byte-range downloads
 
-By default (`partial_download=True`), remote audio files (S3, HTTPS, GCS) are loaded using **partial byte-range downloads**:
+By default (`partial_download=True`), remote FLAC and WAV files (S3, HTTPS, GCS) are read with **byte-range requests**, so only the bytes of the requested clip are transferred:
 
-1. The FLAC header (4 KB) is fetched to determine sample rate and duration
-2. The byte range for the requested segment is estimated (with 25% padding)
-3. Only that range is downloaded and decoded
+- **FLAC:** the header is fetched for the sample rate and length, the byte range for the clip is estimated, and the read starts at the first verified frame boundary in that range. Samples outside the clip are trimmed exactly.
+- **WAV / RF64:** the sample data is uncompressed, so the exact byte range for the clip is computed from the header.
 
-This means multi-hour recordings load in seconds — only the few MB around the requested clip are transferred.
+Multi-hour recordings load in seconds. No ffmpeg is needed — decoding uses `soundfile`.
 
-**Requirements:** Partial downloads require [ffmpeg](https://ffmpeg.org/) to be installed (used via `pydub` to decode the partial FLAC data). Without ffmpeg, the widget falls back to downloading and caching the full file on first access.
-
-```bash
-# Install ffmpeg
-# macOS:
-brew install ffmpeg
-# Ubuntu:
-sudo apt install ffmpeg
-# conda:
-conda install -c conda-forge ffmpeg
-```
+If the format can't be range-read (for example MP3), or a range read fails, the whole file is downloaded once into the local cache and the clip is read from there.
 
 To disable partial downloads and always use the full-file cache:
 
@@ -488,13 +484,14 @@ files = io.list_files('s3://bucket/prefix/', recursive=True)
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets}`. When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
+| `output` | str or dict | `''` | Output file path or sync config dict. String: local path (`.csv`, `.parquet`, `.jsonl`). Dict: `{path, uri/url, sync_button, recursive, secrets, index_column}`. When a `form_config` is set and no output is provided, defaults to `outputs/annotation_output-YYMMDD_HHMM.csv`. |
 | `output_path` | str | `None` | Explicit local output file path. Overrides `output` string or `output.path` dict key. |
 | `output_url` | str | `None` | Remote sync destination (S3 URI, GCS URI, etc.). Overrides `output.uri`/`output.url` dict key. |
 | `output_uri` | str | `None` | Alias for `output_url`. |
 | `output_sync_button` | bool or str | `None` | Show a [sync button](#sync-button). `true` shows "Sync", a string sets the label. Overrides `output.sync_button` dict key. Defaults to "Sync" when a sync URI is configured. |
 | `output_recursive` | bool | `None` | Passed to `io.write()` for uploading directories (e.g. partitioned parquet). Overrides `output.recursive` dict key. |
 | `output_secrets` | dict, list, or `false` | `None` | Auth for [sync](#programmatic-sync) uploads. Same `{key, value}` format as `data_secrets`. Set to `false` to opt out of global `secrets` fallback. Overrides `output.secrets` dict key. |
+| `output_index_column` | str | `data_index_column` | Name of the row-identifier column in the output file (the value is the input row's `data_index_column` value). Overrides `output.index_column`. |
 
 ### Sync button
 
@@ -546,7 +543,7 @@ ba.sync(dest='s3://backup-bucket/reviews.csv')
 ba.sync(profile_name='prod', region_name='us-east-1')
 ```
 
-See [API Reference](API-Reference#syncdest-recursive-kwargs) for the full method signature.
+See [API Reference](API-Reference#syncdestnone-recursivenone-kwargs) for the full method signature.
 
 ### Sync (YAML examples)
 
@@ -564,29 +561,25 @@ output:
         - key: profile_name
           value: env:AWS_PROFILE
 
+data_index_column: id
+
 form_config:
     title:
         value: REVIEW
         progress_tracker: true
-    select:
-        label: Is Valid
-        column: is_valid
-        required: true
-        items: ['yes', 'no']
+    form:
+        - select:
+            label: Is Valid
+            column: is_valid
+            required: true
+            items: ['yes', 'no']
     submission_buttons:
         line: true
         submit:
             label: Verify
 ```
 
-To disable the sync button but still allow `ba.sync()` from the notebook:
-
-```yaml
-output:
-    path: outputs/reviews.csv
-    uri: s3://my-bucket/project/reviews.csv
-    sync_button: false
-```
+> **Note:** whenever a sync URI is configured the button is shown — `sync_button: false` (or `output_sync_button=False`) currently still shows a "Sync" button. To have `ba.sync()` without a button, leave `uri`/`url` out of the config and pass the destination to the method: `ba.sync(dest='s3://my-bucket/project/reviews.csv')`.
 
 ---
 
@@ -599,9 +592,11 @@ output:
 | `info_card_title` | str | `''` | Info card title — supports `[[column_name]]` and `[[kwarg_name]]` templates. Kwarg templates are resolved at init; column templates are resolved per-row. Used for capture filenames. |
 | `project_name` | str | `None` | Widget header title. When `None`: auto-derived from project filename (Titlized) if `project` is a string, otherwise `'Jupyter Bioacoustic'`. |
 | `info_card_text` | str | `''` | Info card text — supports `[[column_name]]` and `[[kwarg_name]]` templates. Kwarg templates are resolved at init; column templates are resolved per-row. |
-| `display_columns` | list[str] | `[]` | Columns for the clip table. When empty, auto-derived from `info_card_ident_column`, `info_card_display_columns`, or all data columns. |
+| `display_columns` | list[str] | `[]` | Columns for the clip table. When empty, all data columns are shown. |
 | `sort` | str | `None` | Column to sort the clip table by on load. When `None` (default), the clip table preserves the input/file order. Users can still re-sort by clicking column headers. |
 | `sort_order` | str | `'asc'` | Sort direction when `sort` is set — `'asc'` or `'desc'`. |
+| `description` | str or dict | `None` | Collapsible description panel above the widget. Markdown text, a path to a `.md`/`.markdown`/`.txt` file, or a dict `{title, text, path, open, height}`. |
+| `description_title`, `description_text`, `description_path`, `description_open`, `description_height` | | `None` | The `description` dict keys as top-level parameters (they override the dict). |
 | `form_config` | dict or str | `None` | Form layout config. Pass a Python dict, a path to a YAML/JSON file, or include as `form_config:` key in the main config. When omitted, no form is shown. See [Configurable Forms](Configurable-Forms). |
 | `duplicate_entries` | bool | `False` | When `False`, each input row can only be submitted once. See [Duplicate Entry Prevention](#duplicate-entry-prevention). When `True`, the same row can be submitted multiple times. |
 | `default_buffer` | int or float | `3` | Default buffer time in seconds added before and after each clip when loading audio. Users can adjust this in the player controls. |
@@ -610,15 +605,15 @@ output:
 | `capture_height` | int | `None` | Capture image height in pixels. Defaults to `player_height` if not set. |
 | `spectrogram_resolution` | int or list | `[1000, 2000, 4000]` | Spectrogram image width in pixels. A list provides a dropdown selector; a single integer sets a fixed resolution. See [Spectrogram Zoom](#spectrogram-zoom). |
 | `visualizations` | list | `['linear', 'mel']` | Visualization types for the spectrogram dropdown. Built-in strings: `'linear'`, `'mel'`, `'log_frequency'`, `'bandpass'`, `'waveform'`. Also accepts callables or `{fn, label}` dicts. See [Custom Visualizations](#custom-visualizations). |
-| `partial_download` | bool | `True` | Use [byte-range downloads](#partial-byte-range-downloads) for remote audio (S3, HTTPS, GCS). Requires ffmpeg/pydub. Set to `False` to always download and cache the full file. |
+| `partial_download` | bool | `True` | Use [byte-range reads](#partial-byte-range-downloads) for remote FLAC/WAV audio (S3, HTTPS, GCS). Set to `False` to always download and cache the full file. |
 | `width` | int or str | `'100%'` | Widget width when inline. Integer = pixels, string = CSS value. |
 | `clip_table_height` | int | `175` | Height in pixels of the clip table section. |
 | `player_height` | int | `260` | Height in pixels of the player section. **IMPORTANT:** This sets the height of your spectrogram/visualization canvas. The rendered image resolution adjusts to match. |
 | `info_card_height` | int | `34` | Height in pixels of the info card section. |
-| `form_panel_height` | int | `140` | Height in pixels of the form panel section. Excluded from the total widget height when no `form_config` is set. |
+| `form_panel_height` | int | `175` | Height in pixels of the form panel section. Excluded from the total widget height when no `form_config` is set. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
 | `session_args` | bool, str, or list | `None` | Controls which `**kwargs` are accepted. `true` or `'*'` allows all (default). `false` disallows all. A list like `['reviewer', 'date']` allows only those names. Disallowed kwargs are stripped with a warning. |
-| `**kwargs` | | | Any extra keyword arguments are written as [fixed columns](#fixed-values-via-kwargs) in every output row. For example `annotation_date=20260429, annotator_id=1234`. |
+| `**kwargs` | | | Any extra keyword arguments are written as [fixed columns](#fixed-values-via-kwargs) in every output row. For example `annotation_date=20260429, annotator_id=1234`. A name close to a real parameter (e.g. `sort_ordr`) gives a "Did you mean" warning. |
 
 ### Projects
 
@@ -776,7 +771,7 @@ The `jupyter_bioacoustic.utils.visualizations` module provides ready-to-use visu
 
 | Name | Description |
 |---|---|
-| `linear` / `spectrogram` | Linear STFT |
+| `spectrogram` (string name `'linear'`) | Linear STFT |
 | `mel` | Mel-scale spectrogram |
 | `log_frequency` | Log-resampled STFT |
 | `bandpass` | Frequency-band extraction |
@@ -786,7 +781,8 @@ All can be referenced by string name in the `visualizations` parameter (e.g. `'l
 
 **Utilities:**
 
-- `render_png(matrix, width, cmap, matrix_scale, dynamic_range_db)` — renders a 2D matrix to PNG bytes with dB normalization and colormap. Useful for custom visualizations that compute their own matrix but want standard rendering.
+- `render_png(S, width, height=None, matrix_scale=None, dynamic_range_db=80, cmap='magma')` — renders a 2D matrix to PNG bytes with dB normalization and colormap. Useful for custom visualizations that compute their own matrix but want standard rendering.
+- `mel_filterbank(sr, fft, n_mels, f_min, f_max)` and `normalize_db(S, dynamic_range_db=80, matrix_scale='linear')` — the building blocks the built-in `mel` and rendering use.
 - `plot(viz_dict, cmap, **kwargs)` — renders any viz dict as a matplotlib figure. Returns `(fig, ax)`. Handles `freq_scale` for correct axis labels on log/mel spectrograms.
 
 **Standalone usage:**
@@ -902,6 +898,7 @@ Any unrecognised keyword argument is written as a fixed column in every output r
 BioacousticAnnotator(
     data=df,
     audio='test.flac',
+    data_index_column='id',
     form_config='form.yaml',
     output='reviews.csv',
     reviewer_name='brookie guzder-williams',
@@ -910,6 +907,8 @@ BioacousticAnnotator(
 ```
 
 Every submitted row will include `reviewer_name` and `review_date`. This is equivalent to adding `fixed_value` entries at the end of the form config.
+
+Because any unknown name becomes a column, a misspelled parameter would silently turn into one. To catch that, a kwarg whose name is close to a real parameter triggers a warning, e.g. `sort_ordr='desc'` → `'sort_ordr' isn't a BioacousticAnnotator parameter, so it will be saved as an output column. Did you mean 'sort_order'?`
 
 #### kwargs in templates
 
