@@ -8,12 +8,12 @@ Three ways, depending on how you work: **pixi** (recommended), **pip**, or the *
 
 ### pixi (recommended)
 
-[pixi](https://pixi.sh) builds a reproducible, cross-platform environment and installs `ffmpeg` for you:
+[pixi](https://pixi.sh) builds a reproducible, cross-platform environment:
 
 ```bash
 pixi init my-annotations
 cd my-annotations
-pixi add jupyterlab ffmpeg "python>=3.11"   # conda-forge
+pixi add jupyterlab "python>=3.11"          # conda-forge
 pixi add --pypi jupyter-bioacoustic          # PyPI
 pixi run jupyter lab
 ```
@@ -24,7 +24,6 @@ Or declare it in `pixi.toml` / `pyproject.toml`:
 [tool.pixi.dependencies]
 python = ">=3.11"
 jupyterlab = ">=4.0,<5"
-ffmpeg = "*"
 
 [tool.pixi.pypi-dependencies]
 jupyter-bioacoustic = ">=0.9,<1.0"
@@ -38,13 +37,13 @@ jupyter-bioacoustic = ">=0.9,<1.0"
 pip install jupyter-bioacoustic
 ```
 
-`ffmpeg` is **not** a pip dependency — see [ffmpeg (recommended)](#ffmpeg-recommended) below (pixi users get it automatically).
+Optional: `pip install "jupyter-bioacoustic[gcs]"` for `gs://` audio and output sync, and `pip install duckdb` for SQL data sources.
 
 ### Desktop app (no-code)
 
-A double-click download (no terminal, no `pip`/`pixi`) for non-technical reviewers — a menu-bar / system-tray app that opens the annotator in the browser. **If you use a terminal at all, prefer pixi or pip.** It will be published on [Releases](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases) (not there yet).
+A double-click download (no terminal, no `pip`/`pixi`) for non-technical reviewers — a menu-bar / system-tray app that opens the annotator in the browser. **If you use a terminal at all, prefer pixi or pip.** Download it from [Releases](https://github.com/SchmidtDSE/jupyter_bioacoustic/releases) (macOS and Windows zips, unsigned).
 
-**Optional `jba` CLI** — the app is self-contained, so add a shell function if you want `jba` in a terminal (this also puts the app's `ffmpeg` on `PATH`):
+**Optional `jba` CLI** — the app is self-contained, so add a shell function if you want `jba` in a terminal:
 
 ```bash
 # macOS (zsh)
@@ -88,29 +87,9 @@ Uninstalling removes only the app and the environment it downloaded — your not
 
 **Troubleshooting — blank or crashed browser tab:** if the page opens blank or shows a crashed/grey tab, the app is fine (the tray icon is still running) — it's the browser's renderer, which commonly breaks right after the browser **auto-updates**. **Fully quit your browser and reopen it**, then click the tray icon → **Open in Browser** again. If it persists, clear the browser's GPU cache (Chrome: quit, then remove `~/Library/Application Support/Google/Chrome/*/GPUCache`) or use a different browser. The tray's **"Page blank or crashed? — Help"** item shows these steps.
 
-### ffmpeg (recommended)
+### Remote audio
 
-`ffmpeg` (which provides `ffprobe`) enables **partial byte-range downloads** for remote audio (S3, HTTPS, GCS) so multi-hour recordings load in seconds. It is **not** a pip dependency — install it separately. Without it, remote files are fully downloaded and cached on first access (slower, but everything still works — you'll see a `Partial download failed (... ffprobe ...). Falling back to full download` warning).
-
-```bash
-# macOS (Homebrew)
-brew install ffmpeg
-# Linux — Debian/Ubuntu
-sudo apt install ffmpeg
-# Linux — Fedora
-sudo dnf install ffmpeg
-# Windows (winget) — or: choco install ffmpeg
-winget install ffmpeg
-# conda (cross-platform)
-conda install -c conda-forge ffmpeg
-```
-
-If you use pixi, add it alongside your other dependencies (`pixi add ffmpeg`, or under `[tool.pixi.dependencies]`):
-
-```toml
-[tool.pixi.dependencies]
-ffmpeg = "*"
-```
+Remote FLAC and WAV files (`s3://`, `gs://`, `https://`) are read with byte-range requests, so only the clip being played is downloaded and multi-hour recordings open in seconds. Other formats, or a range read that fails, fall back to downloading and caching the whole file. No ffmpeg is needed (earlier versions used it).
 
 ---
 
