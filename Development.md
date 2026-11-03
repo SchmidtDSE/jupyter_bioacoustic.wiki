@@ -37,8 +37,11 @@ ls jupyter_bioacoustic/labextension/package.json
 # 3b. Confirm extension loads, then close
 pixi run jba lab
 
-# 4. Commit everything (source changes + rebuilt labextension)
-git add -A
+# 4. Commit the source changes + rebuilt labextension. Not `git add -A`: the tree
+#    usually holds untracked files (.jupyter/, demo outputs, scratch configs).
+git add -u
+git add jupyter_bioacoustic/labextension    # plus any new source files, by path
+git status                                  # check nothing unexpected is staged
 git commit -m "v0.9.3: desktop installer (macOS/Windows downloads)"
 
 # 5. Tag and push
@@ -152,46 +155,61 @@ All modules log at `DEBUG` level for routine operations (reads, lookups) and `IN
 ### Running Tests
 
 ```bash
-# pixi run ts and py tests
-pixi run tests
+# everything CI runs (see below)
+pixi run -e test lint                            # ruff: PEP 8 (100 cols), docstrings, type hints
+pixi run typecheck                               # tsc --noEmit
+pixi run tests                                   # jest, then pytest
 
-#  or TypeScript (jest + ts-jest)
-cd jupyter_bioacoustic && pnpm test && cd ..
-
-# Python (pytest)
-pixi run -e test pytest tests/ -v
+# or one stack at a time
+cd jupyter_bioacoustic && jlpm test && cd ..     # TypeScript (jest + ts-jest)
+pixi run -e test pytest tests/ -v                # Python (pytest)
 ```
+
+### Continuous Integration
+
+`.github/workflows/tests.yml` runs on pushes to `main` and on pull requests: install JS deps → `pixi run -e test lint` → `pixi run typecheck` → jest → pytest. Actions are pinned by commit SHA (checked by the `zizmor` workflow), so update the SHA and its version comment together when bumping one.
 
 ### Test Environments
 
 | Stack | Runner | Config | Location |
 |---|---|---|---|
 | TypeScript | jest + ts-jest | `jupyter_bioacoustic/jest.config.js` | `jupyter_bioacoustic/src/__tests__/` |
-| Python | pytest | `pyproject.toml [tool.pytest]` | `tests/` |
+| Python | pytest | defaults (no `[tool.pytest]` table) | `tests/` |
+| Lint | ruff | `pyproject.toml [tool.ruff]` | whole repo |
 
-TypeScript tests run in Node (no DOM or Jupyter kernel). They verify that Python code-generation functions produce correct output strings.
+TypeScript tests run in Node by default. Tests that need a DOM opt in with a `/** @jest-environment jsdom */` docblock (jest-environment-jsdom is a dev dependency).
 
-Python tests use the `test` pixi feature (`pixi run -e test`), which adds `pytest` to the base environment. Tests that exercise audio helpers also require `soundfile` and `matplotlib` (already in the default dependencies).
+Python tests use the `test` pixi feature (`pixi run -e test`), which adds `pytest` and `ruff` to the base environment.
 
 ### Adding Tests
 
-- **TypeScript**: Add `*.test.ts` files under `jupyter_bioacoustic/src/__tests__/`. Tests should import from the source modules and verify the generated Python code strings contain expected fragments.
+- **TypeScript**: Add `*.test.ts` files under `jupyter_bioacoustic/src/__tests__/`.
 - **Python**: Add `test_*.py` files under `tests/`. Use `pytest` fixtures like `tmp_path` for file I/O tests. Import directly from `jupyter_bioacoustic.*` submodules.
-- Focus on **pure logic** — functions that don't need a Jupyter kernel, DOM, or network access. The codebase separates kernel-dependent code (e.g. `setup()`, `open()`) from testable logic (e.g. parsing, validation, serialization).
-- When adding a new feature, include tests and update `TESTING_PREP.md` in the project notes.
+- Focus on **pure logic** — functions that don't need a Jupyter kernel or network access. The codebase separates kernel-dependent code (e.g. `setup()`, `open()`) from testable logic (e.g. parsing, validation, serialization).
+- New features need tests.
 
 ### Current Coverage
 
-| Area | Test File | What's Covered |
-|---|---|---|
-| Data type detection, secrets, file reading, audio type, project merging | `tests/test_api.py` | `_detect_data_type`, `_detect_audio_type`, `_resolve_secrets`, `_read_data`, `_merge_project_over_config` |
-| Audio handler dispatch, cache paths, FLAC headers | `tests/test_audio.py` | `io._handler`, `cache_path`, `parse_flac_header` |
-| Config builder paths, YAML prep, get/merge, validation, sections, file ops | `tests/test_config_builder.py` | `_ensure_ext`, `_prep_for_yaml`, `_resolve_path`, `ConfigBuilder.*` |
-| Mono conversion, dB normalization, WAV encoding, mel filterbank, freq scale, output row CRUD, select item loading, PNG save | `tests/test_kernel_helpers.py` | `_to_mono`, `_normalize_db`, `_encode_wav`, `_mel_filterbank`, `_resolve_freq_scale`, `count/read/write/delete_output_row`, `load_select_items`, `save_png` |
-| STFT, spectrogram, mel transform | `tests/test_visualizations.py` | `_stft`, `spectrogram`, `mel` |
-| Utility functions | `src/__tests__/util.test.ts` | `fmtTime`, `escPy`, `parseAccuracyConfig`, `isTruthyValue` |
-| Config validation, session_args filtering | `tests/test_validation.py` | `validate_config`, `_filter_session_args` |
-| Python code generators | `src/__tests__/python.test.ts` | All `python.ts` and `config_builder/python.ts` exports |
+| Test File | What's Covered |
+|---|---|
+| `tests/test_api.py` | `BioacousticAnnotator` construction, precedence (args > project > config > defaults), project-over-config merge, index columns, output/sync settings, properties, misspelled-kwarg warning |
+| `tests/test_config.py` | `_config.py`: loading config files, index columns kept inside `data`/`output` |
+| `tests/test_data_sources.py` | `_data_sources.py`: data type detection, file/URL/SQL/API loading, secrets |
+| `tests/test_audio_sources.py` | `_audio_sources.py`: audio type detection, audio dict normalization, SQL/API audio lookup |
+| `tests/test_audio.py` | `audio/`: handler dispatch, cache paths, FLAC/WAV headers and partial (byte-range) reads, fallback to full download |
+| `tests/test_kernel_helpers.py` | `_kernel_helpers.py`: mono/dB/WAV helpers, output row CRUD, concurrent-writer locking, select item loading, PNG save |
+| `tests/test_visualizations.py` | `utils/visualizations.py`: STFT, spectrogram, mel, `render_png`, `normalize_db` |
+| `tests/test_validation.py` | `_validation.py`: `validate_config`; `session_args` filtering |
+| `tests/test_templates.py` | `config_builder/templates.py` and `ConfigBuilder` template methods |
+| `tests/test_config_builder.py` | `config_builder/core.py`: paths, YAML prep, get/merge, sections, file ops |
+| `tests/test_config_builder_files.py` | `config_builder/files.py` |
+| `tests/test_notebook.py` | `config_builder/notebook.py` |
+| `tests/test_summary.py` | `config_builder/summary.py` |
+| `tests/test_cli.py` | `jba` CLI commands |
+| `tests/test_logging.py` | debug logging setup |
+| `tests/test_develop.py` | `develop.py` labextension linking |
+| `tests/test_installer_launcher.py` | desktop launcher (`installer/launcher/jba_launcher.py`) |
+| `src/__tests__/*.test.ts` | 30 files: Python code generators (`python.ts`, `config_builder/python.ts`), kernel bridge, form panel build/submit/defaults, clip table, player geometry and annotation tools, config builder state/sections/serialization/save flow, utilities |
 
 ---
 
@@ -199,21 +217,39 @@ Python tests use the `test` pixi feature (`pixi run -e test`), which adds `pytes
 
 ```
 jupyter_bioacoustic/
-├── pyproject.toml                       # build config + pixi task/env definitions
-├── myst.yml                             # MyST documentation site config
-├── myst/                                # MyST documentation sections
+├── pyproject.toml                       # build config, ruff config, pixi tasks/envs
+├── develop.py                           # links the built labextension into Jupyter data dirs
+├── myst.yml, myst/                      # MyST documentation site
 ├── demo/                                # demo notebooks, data, and configs
 ├── assets/                              # images for documentation
+├── tests/                               # pytest suite
+├── installer/                           # desktop app (macOS .app / Windows zip) — see installer/README.md
+├── .github/workflows/                   # tests.yml (CI), deploy.yml (docs), zizmor.yml
 └── jupyter_bioacoustic/                 # Python package + TypeScript source
-    ├── py files: BioacousticAnnotator API and kernel helpers
-    ├── audio/                           # audio I/O: local, S3, GCS, HTTPS, partial download
-    ├── config_builder/                  # config builder backend: core, validation, notebook template
-    ├── utils/                           # spectrogram rendering and visualization functions
+    ├── api.py                           # BioacousticAnnotator
+    ├── _config.py                       # config/project file loading + merge, CONFIG_PARAMS
+    ├── _data_sources.py                 # data loading: file, URL, SQL, API, secrets
+    ├── _audio_sources.py                # audio source detection + SQL/API lookup
+    ├── _templates.py                    # [[...]] template resolution
+    ├── _validation.py                   # validate_config (shared by validate(), CLI, builder)
+    ├── _kernel_helpers.py               # functions the widget calls in the kernel (output I/O, rendering)
+    ├── cli.py                           # jba command
+    ├── audio/                           # audio I/O: io.py dispatch + io_local/aws/gcs/https
+    │   ├── _partial.py                  #   FLAC/WAV byte-range readers
+    │   └── _shared.py                   #   cache, read_segment_remote (cache → partial → full download)
+    ├── config_builder/                  # builder backend: core, files, summary, templates, notebook
+    ├── utils/visualizations.py          # built-in visualizations, render_png, plot
+    ├── labextension/                    # built extension (tracked; rebuilt for releases)
     └── src/                             # TypeScript source
-        ├── ts files: plugin entry, widget orchestrator, kernel bridge, styles, types, utilities
-        ├── sections/                    # annotator UI: clip table, player, form panel, info card
-        └── config_builder/              # config builder UI: panel, file browser, YAML editor, docs
-            └── sections/               # builder sections: project, data, audio, output, app, form
+        ├── plugin.ts, index.ts          # JupyterLab plugins
+        ├── BioacousticWidget.ts         # annotator widget orchestrator
+        ├── kernel.ts, python.ts         # kernel bridge + generated Python
+        ├── dialogs/, modal.ts           # launcher/project picker dialogs, modal helper
+        ├── sections/                    # annotator UI: clip table, player*, form panel, info card, description
+        │   └── form/                    #   form panel pieces: inputs, select items, multibox cards, progress
+        └── config_builder/              # builder UI: ConfigPanel + builderKernel, builderState,
+            │                            #   builderSections, saveFlow, panelChrome, statusLine, ...
+            └── sections/                # builder sections: setup, data, audio, output, app, form, description
 ```
 
 ---
@@ -229,6 +265,11 @@ All tasks use [pixi](https://pixi.sh):
 | Lab | `jba lab` | Launch JupyterLab (sets IOPub rate limit) |
 | Watch | `pixi run watch` | Watch TypeScript and recompile on change |
 | Build (release) | `pixi run build-release` | Production build: clean, compile (no source maps), build labextension, re-link |
+| Wheel | `pixi run -e dev build-wheel` | Production labextension + wheel in one invocation (see [Publishing a Release](#publishing-a-release)) |
+| Relink | `pixi run relink` | Re-link the built labextension (`develop.py`; also runs on pixi activation) |
+| Tests | `pixi run tests` | jest, then pytest |
+| Typecheck | `pixi run typecheck` | `tsc --noEmit` |
+| Lint | `pixi run -e test lint` | `ruff check` |
 | MyST | `pixi run -e mystmd myst start` | Launch MyST documentation site |
 
 ### Development Workflow
@@ -275,7 +316,7 @@ The `BioacousticWidget` (extends Lumino `Widget`) is the main orchestrator. It:
 
 1. Reads kernel variables via `KernelBridge`
 2. Parses configuration
-3. Instantiates four section components:
+3. Instantiates the section components (plus `DescriptionPanel` when a `description` is set):
 
 | Section | File | Responsibility |
 |---|---|---|
@@ -295,16 +336,16 @@ For each selected row, `python.ts` generates a Python snippet that runs in the k
 3. **Encode WAV** — `soundfile` writes a WAV segment → base64
 4. Returns JSON: `{png_bytes, wav, duration, sample_rate, freq_min, freq_max, freq_scale}`
 
-For remote audio (`s3://`, `https://`, `gs://`), partial byte-range downloads fetch only the needed segment (requires ffmpeg).
+For remote audio (`s3://`, `https://`, `gs://`), `audio.read_segment` reads only the clip's bytes from FLAC and WAV files (`audio/_partial.py`), and falls back to downloading the whole file into the cache when the format can't be range-read or the range read fails. Set `partial_download=False` to always download.
 
 ### Form System
 
 `FormPanel.ts` builds forms dynamically from the config:
 
-1. Iterates top-level keys in declaration order (preserving output column order)
+1. Writes the index column first, then iterates top-level keys in declaration order (preserving output column order)
 2. For each element, calls the appropriate builder (select, textbox, checkbox, number, annotation, pass_value, fixed_value, title, etc.)
 3. Wires change handlers that update internal state and call validation
-4. Handles conditional sections via `form:` references on select items
+4. Handles conditional sections (`dynamic_forms`) via `form:` references on select items and `checked_form`/`unchecked_form` on checkboxes
 5. On submit, collects all values and writes to the output file via kernel execution
 6. Manages duplicate entry state (matching output rows to input rows, delete functionality)
 
@@ -313,7 +354,7 @@ For remote audio (`s3://`, `https://`, `gs://`), partial byte-range downloads fe
 `Player.ts` handles annotation tools via canvas mouse events:
 
 - **Coordinate mapping**: Time ↔ X (linear), Frequency ↔ Y (depends on `freq_scale`: linear, mel, or log)
-- **Tools**: `time_select`, `start_end_time_select`, `bounding_box`, `multibox`
+- **Tools**: `fixed_duration`, `time_select`, `start_end_time_select`, `bounding_box`, `multibox`
 - **Rendering**: `_renderFrame()` composites the spectrogram image, buffer overlays, playhead, and annotation overlays on each animation frame
 - **Multibox**: maintains an array of boxes, each with optional per-box form values
 
@@ -326,14 +367,14 @@ For remote audio (`s3://`, `https://`, `gs://`), partial byte-range downloads fe
 - `jupyterlab >= 4.0`
 - `python >= 3.11`
 - `numpy`, `matplotlib`, `pandas`
-- `soundfile`, `pyyaml`
+- `soundfile`, `pyyaml`, `click`
+- `boto3` — S3 access
 
 ### Python (optional)
 
-- `boto3` — S3 audio access
-- `pydub` + `ffmpeg` — partial byte-range downloads
+- `google-cloud-storage` — `gs://` access (`pip install "jupyter-bioacoustic[gcs]"`)
 - `duckdb` — SQL queries for data loading
-- `requests` — URL/API data loading
+- `requests` — URL/API data loading and `https://` audio
 
 ### TypeScript
 
@@ -351,5 +392,6 @@ For remote audio (`s3://`, `https://`, `gs://`), partial byte-range downloads fe
 | `default` | Core extension development |
 | `demo` | Demo notebooks (adds ipyleaflet, shapely, duckdb, librosa, seaborn) |
 | `mystmd` | Documentation site (adds mystmd) |
-| `test` | Test runner (adds pytest) |
-| `dev` | Development tools (adds build/lint tooling) |
+| `test` | Tests and lint (adds pytest, ruff) |
+| `dev` | Release tooling (adds build, twine) |
+| `demo-oss` | `demo` plus the OSS (OpenSoundscape) feature |
