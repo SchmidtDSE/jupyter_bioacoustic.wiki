@@ -102,9 +102,10 @@ Example output:
 ```
 Form: annotator_config/forms/my_form.yaml
 
-Errors (2):
-  ✗ Invalid annotation tool 'time_marker'. Valid: time_select, ...
-  ✗ Invalid annotation tool 'start_end_time'. Valid: time_select, ...
+Errors (3):
+  ✗ "data_index_column" is required when a form is configured — set it to the column that uniquely identifies each row in the input data
+  ✗ Unknown annotation tool "time_marker". Valid tools: bounding_box, fixed_duration, multibox, start_end_time_select, time_select
+  ✗ Unknown annotation tool "start_end_time". Valid tools: bounding_box, fixed_duration, multibox, start_end_time_select, time_select
 
 ✗ Invalid
 ```
