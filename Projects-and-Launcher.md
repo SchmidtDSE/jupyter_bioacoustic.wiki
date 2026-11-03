@@ -59,6 +59,7 @@ A project file uses the same schema as a config file — any constructor paramet
 # projects/my_review.yaml
 project_name: My Review
 data: data/detections.csv
+data_index_column: id              # required because there is a form
 audio: audio_path
 info_card_title: '[[common_name]]'
 display_columns: [common_name, confidence, start_time]
@@ -88,6 +89,7 @@ output: outputs/site-a-reviews.csv   # override output
 
 ```yaml
 # config/base-review.yaml
+data_index_column: id
 audio: audio_path
 info_card_title: '[[common_name]]'
 display_columns: [common_name, confidence, start_time]
