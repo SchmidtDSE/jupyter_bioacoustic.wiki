@@ -8,11 +8,11 @@ The annotation form is fully driven by a **form config** — a YAML file, JSON f
 
 ```python
 # From a YAML file
-BioacousticAnnotator(data='detections.csv', audio='test.flac',
+BioacousticAnnotator(data='detections.csv', audio='test.flac', data_index_column='id',
              form_config='form.yaml').open()
 
 # From a Python dict
-BioacousticAnnotator(data='detections.csv', audio='test.flac',
+BioacousticAnnotator(data='detections.csv', audio='test.flac', data_index_column='id',
              form_config={
                  'select': {'label': 'species', 'column': 'common_name',
                             'items': ['sparrow', 'owl', 'warbler']},
@@ -23,13 +23,15 @@ BioacousticAnnotator(data='detections.csv', audio='test.flac',
 BioacousticAnnotator(config='config.yaml').open()
 ```
 
+Any form needs `data_index_column` — the input column that uniquely identifies each row — or the constructor raises `ValueError`.
+
 If `submission_buttons` is omitted, a default Submit button is added automatically.
 
 ---
 
 ## Form Structure
 
-A form config is a YAML/JSON object whose top-level keys are either **elements** rendered directly in the form or **named sections** (arrays of elements) that can be shown/hidden based on user selections.
+A form config is a YAML/JSON object whose top-level keys are **elements** rendered directly in the form (or a `form:` list of them). **Named sections** — arrays of elements shown/hidden based on user selections — go under `dynamic_forms`.
 
 ```yaml
 title:                             # display element — styled section header
@@ -55,17 +57,18 @@ textbox:                           # input element — single-line text input
   label: notes                     # display label and output column name
   column: notes                    # output column name (explicit)
 
-correction_form:                   # named section — shown/hidden by select item form: key
-  - select:                        # creates a dropdown (sourced from a file)
-      label: verified name
-      column: verified_common_name
-      items:                       # load options from a file
-        path: categories.csv       # file to read
-        value: common_name         # column in the file to use as option values
-  - select:                        # creates a dropdown (sourced from a list)
-      label: verif. confidence
-      column: verification_confidence
-      items: [low, medium, high]   # inline list shorthand
+dynamic_forms:                     # named sections — shown/hidden by select item form: keys
+  correction_form:
+    - select:                      # creates a dropdown (sourced from a file)
+        label: verified name
+        column: verified_common_name
+        items:                     # load options from a file
+          path: categories.csv     # file to read
+          value: common_name       # column in the file to use as option values
+    - select:                      # creates a dropdown (sourced from a list)
+        label: verif. confidence
+        column: verification_confidence
+        items: [low, medium, high] # inline list shorthand
 
 submission_buttons:                # not required: added to give control over which buttons appear at the bottom
   line: true                       # horizontal divider above the buttons
@@ -82,7 +85,7 @@ submission_buttons:                # not required: added to give control over wh
 
 ### Conditional Sections via `form:`
 
-Any select item can include a `form:` key that references a **named section** — a top-level key in the config whose value is an array of form elements. When that item is selected, the referenced section is shown; sections referenced by other items in the same select are hidden.
+Any select item can include a `form:` key that references a **named section** — a key under `dynamic_forms` whose value is an array of form elements. When that item is selected, the referenced section is shown; sections referenced by other items in the same select are hidden.
 
 ```yaml
 select:
@@ -96,18 +99,20 @@ select:
     - label: red
       value: very-red
 
-blue_questions:
-  - textbox:
-      label: shade
-      column: blue_shade
-
-green_questions:
-  - number:
-      label: brightness
-      column: green_brightness
-      min: 0
-      max: 100
+dynamic_forms:
+  blue_questions:
+    - textbox:
+        label: shade
+        column: blue_shade
+  green_questions:
+    - number:
+        label: brightness
+        column: green_brightness
+        min: 0
+        max: 100
 ```
+
+> Named sections written as top-level keys (outside `dynamic_forms`) still render in the widget, but `validate()` and `jba validate` report them as undefined, so use `dynamic_forms`.
 
 Selecting "blue" shows `blue_questions` and hides `green_questions`. Selecting "red" hides both (it has no `form:` reference). Multiple selects can each reference their own independent sets of sections.
 
@@ -169,7 +174,7 @@ Interactive elements that collect user input and write to output columns.
 | `annotation` | Interactive spectrogram tools. See [Annotation Tools](Annotation-Tools). |
 | `select` | Dropdown menu. Items from an inline list, file, or integer range. Supports `form:` for conditional sections, `filter_box` for search, `custom_value` for user-entered values, and `not_available` for a fallback option. See [Select Items](#select-items). |
 | `textbox` | Single-line or multiline text input. Set `multiline: true` for a `<textarea>`. |
-| `checkbox` | Single checkbox. Custom `yes_value`/`no_value` supported. |
+| `checkbox` | Single checkbox. Custom `checked_value`/`unchecked_value` (aliases `yes_value`/`no_value`), and `checked_form`/`unchecked_form` to show a named section. |
 | `number` | Numeric input with optional `min`, `max`, `step`, `placeholder`. |
 
 ### Data
@@ -220,13 +225,19 @@ checkbox:
   label: confirmed
   column: is_confirmed
 
-# Custom true/false values
+# Custom true/false values (yes_value / no_value also work)
 checkbox:
   label: verified
   column: verified
-  yes_value: 'verified'
-  no_value: 'unverified'
+  checked_value: 'verified'
+  unchecked_value: 'unverified'
   default: false
+
+# Show a dynamic_forms section when checked
+checkbox:
+  label: needs follow-up
+  column: follow_up
+  checked_form: follow_up_form
 ```
 
 #### number
@@ -516,4 +527,4 @@ Accuracy is recomputed after each submit/delete by reading the full output file.
 
 ## Output Column Order
 
-The order of elements in the form config determines the column order in the output file. `pass_value` and `fixed_value` elements are included at their position in the config. `**kwargs` from `BioacousticAnnotator()` are appended after all form config elements.
+The index column (`output_index_column`, defaulting to the `data_index_column` name) is always written first. After it, the order of elements in the form config determines the column order in the output file. `pass_value` and `fixed_value` elements are included at their position in the config. `**kwargs` from `BioacousticAnnotator()` are appended after all form config elements.
