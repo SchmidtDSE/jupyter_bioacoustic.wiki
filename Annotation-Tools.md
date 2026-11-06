@@ -237,7 +237,7 @@ The `annotation.form` key references a section in `dynamic_forms`. Its behavior 
 
 If `form` is omitted, no additional form is shown — only the annotation time/frequency inputs.
 
-Per-box forms support `select` (with `filter_box`, `custom_value`, and `not_available`), `textbox`, `checkbox`, `number`, and display elements (`text`, `break`, `line`).
+Per-box forms support `select` (with `filter_box`, `custom_value`, and `not_available`), `multiselect` (several tags per box, see [Multiple Labels](Configurable-Forms#multiple-labels-multiselect)), `textbox`, `checkbox`, `number`, and display elements (`text`, `break`, `line`).
 
 ### Submit behavior
 
