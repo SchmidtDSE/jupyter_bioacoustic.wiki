@@ -104,15 +104,15 @@ Defaults: Data / Audio / Output → **Split**, App → **Config**, Form → **Fo
 
 - **list**: the output **column** (required; it follows the label until you edit it) and an optional **delimiter**. Blank saves a list `["a", "b"]`; a delimiter such as `;` saves the text `"a;b"`.
 
-  ![Multiselect card, list format](assets/builder-multiselect-list.png)
+  <img src="assets/builder-multiselect-list.png" alt="Multiselect card, list format" height="175">
 
 - **vector**: the same, plus **true_value** / **false_value** (default `1` / `0`): a one-hot list such as `[1, 0, 1]`.
 
-  ![Multiselect card, vector format](assets/builder-multiselect-vector.png)
+  <img src="assets/builder-multiselect-vector.png" alt="Multiselect card, vector format" height="175">
 
 - **columns**: no output column (there is one column per item), an optional **column_prefix** (default none) and **true_value** / **false_value**.
 
-  ![Multiselect card, columns format](assets/builder-multiselect-columns.png)
+  <img src="assets/builder-multiselect-columns.png" alt="Multiselect card, columns format" height="175">
 
 Then come **required**, **min tags** / **max tags**, and the same items source as a select. Items read *from file* also offer an **id column**: save that column (e.g. a class index) while the tags show the names. An item added with a **form** shows that dynamic form while it is tagged.
 
