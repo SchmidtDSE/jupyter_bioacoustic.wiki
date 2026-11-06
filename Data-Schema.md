@@ -70,6 +70,7 @@ Additional columns come from:
 - **`fixed_value`** — constant values defined in the form config
 - **`**kwargs`** — extra keyword arguments passed to `BioacousticAnnotator()`
 - **`annotation`** — time and frequency values from annotation tools
+- **`multiselect`** — one column holding a list of tags or a one-hot vector, or one column per item with `format: columns`. In a CSV a list is JSON text (`["owl", "cat"]`). See [Multiple Labels](Configurable-Forms#multiple-labels-multiselect).
 
 After the index column, column order matches the order elements appear in the form config. `**kwargs` are appended after all config elements.
 
