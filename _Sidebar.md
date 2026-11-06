@@ -15,6 +15,7 @@
   * [Form Structure](Configurable-Forms#form-structure)
   * [Element Reference](Configurable-Forms#element-reference)
   * [Select Items](Configurable-Forms#select-items)
+  * [Multiple Labels (multiselect)](Configurable-Forms#multiple-labels-multiselect)
   * [Submission Buttons](Configurable-Forms#submission-buttons)
   * [Title and Progress Tracker](Configurable-Forms#title-and-progress-tracker)
   * [Output Column Order](Configurable-Forms#output-column-order)
