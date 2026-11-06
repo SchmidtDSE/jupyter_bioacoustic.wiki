@@ -173,6 +173,7 @@ Interactive elements that collect user input and write to output columns.
 |---|---|
 | `annotation` | Interactive spectrogram tools. See [Annotation Tools](Annotation-Tools). |
 | `select` | Dropdown menu. Items from an inline list, file, or integer range. Supports `form:` for conditional sections, `filter_box` for search, `custom_value` for user-entered values, and `not_available` for a fallback option. See [Select Items](#select-items). |
+| `multiselect` | Several labels ("tags") for one clip or box, e.g. *owl, cat and generator*. Same `items` as `select`; saved as a list, a one-hot vector, or one column per item. See [Multiple Labels (`multiselect`)](#multiple-labels-multiselect). |
 | `textbox` | Single-line or multiline text input. Set `multiline: true` for a `<textarea>`. |
 | `checkbox` | Single checkbox. Custom `checked_value`/`unchecked_value` (aliases `yes_value`/`no_value`), and `checked_form`/`unchecked_form` to show a named section. |
 | `number` | Numeric input with optional `min`, `max`, `step`, `placeholder`. |
@@ -442,6 +443,102 @@ items:
   max: 5      # required
   step: 1     # default 1
 ```
+
+---
+
+## Multiple Labels (`multiselect`)
+
+A `multiselect` tags one clip (or one box) with several labels: *an owl, a cat and a generator*. Pick a label from the dropdown and it becomes a tag below it; click a tag's **×** to remove it.
+
+![A multiselect with two tags](assets/multiselect-tags.png)
+
+```yaml
+form:
+  - multiselect:
+      label: sources
+      column: sources
+      required: true
+      items:
+        path: data/species_counts.N-dse.csv
+        value: common_name
+        filter_box: true
+        custom_value: true
+        not_available: {label: Nothing identifiable, value: none}
+```
+
+### Options
+
+| Key | Description |
+|---|---|
+| `label`, `column` | As for every input. `column` is the output column for the `list` and `vector` formats. |
+| `items` | The labels to pick from: the same sources as a `select` (inline list, file, range, `filter_box`, `custom_value`, `not_available`). See [Select Items](#select-items). |
+| `items.id` | Items from a file only: save this column of the file instead of `value`, e.g. a class index. The tags still show `label` (else `value`). Integer ids are saved as numbers. |
+| `required` | At least one tag before Submit is enabled. |
+| `min`, `max` | Fewest / most tags. At `max` the dropdown is disabled. |
+| `default` | Tags to start with: a value or a list. Items marked `selected::` also start tagged. |
+| `source_value` | Start each clip with the tags in this input column (a list, JSON text such as `["Owl", "Cat"]`, delimited text, or a vector for the `vector` format). Useful to pre-fill a model's predictions for review. |
+| `output` | How the tags are saved. See below. |
+
+The `not_available` item is exclusive: tagging it removes every other tag, and tagging anything else removes it.
+
+### Output formats
+
+`output.format` chooses how the tags are written. For items *owl, cat, generator* with *owl* and *generator* tagged:
+
+| `format` | Saved as | Options |
+|---|---|---|
+| `list` (default) | `sources = ["owl", "generator"]` | `delimiter`: save text joined by it instead, e.g. `"owl;generator"` |
+| `vector` | `sources = [1, 0, 1]`: one entry per item, in item order | `true_value` / `false_value` (default `1` / `0`), `delimiter` |
+| `columns` | `owl = 1, cat = 0, generator = 1`: one column per item | `column_prefix` (default none; `has_` gives `has_owl`), `true_value` / `false_value` (default `1` / `0`) |
+
+```yaml
+      output:
+        format: columns
+        column_prefix: has_
+        true_value: 1
+        false_value: 0
+```
+
+- **Lists** are saved in item order, with custom tags last, so the same set of tags always looks the same. In a CSV a list is JSON text; parquet and JSON Lines outputs store a real list.
+- **`vector` and `columns`** have one entry per item, so they need a closed item list: `custom_value` isn't allowed (`validate()` reports it). A `not_available` item is an item too: it is the first entry / column. A `vector` only means something together with its item list, so keep the items file unchanged once annotation starts.
+- **Thousands of classes** (e.g. BirdNET's): use `list`, with `items.id` if you want class indices rather than names.
+
+### Dynamic forms on items
+
+As with `select`, an item can name a dynamic form with `form:`. The form shows while that item is tagged, so several tagged items can show several forms. Required fields in a shown form must be filled before Submit is enabled, and the form's values are saved with the row.
+
+```yaml
+form:
+  - multiselect:
+      label: sources
+      items:
+        - Owl
+        - Cat
+        - {label: Generator, value: generator, form: noise_form}
+dynamic_forms:
+  noise_form:
+    - select: {label: how loud, column: noise_level, required: true,
+               items: [faint, moderate, masks the call]}
+    - checkbox: {label: continuous, column: noise_continuous}
+```
+
+![Tagging Generator shows its form](assets/multiselect-item-form.png)
+
+### Tags per box
+
+A `multiselect` also works in a [multibox](Annotation-Tools#multibox) per-box form: each box gets its own tags and is saved as its own row. (Item dynamic forms don't open inside per-box forms, as for `select`.)
+
+### Reading the tags back
+
+```python
+import json
+out = ba.output(force=True)
+out['sources'] = out['sources'].map(json.loads)          # CSV: JSON text -> list
+out['sources'].explode().value_counts()                  # one row per tag
+out['sources'].str.join('|').str.get_dummies()           # one-hot columns
+```
+
+The demo notebook `demo/multilabel-example.ipynb` shows tags saved as names, ids and one-hot columns, tags per box, and tags with every annotation tool. In the [Config Builder](Config-Builder#multiselect), the multiselect card sets all of these options.
 
 ---
 
