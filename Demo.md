@@ -45,6 +45,7 @@ Open any notebook from the JupyterLab file browser.
 | `visualizations-3rd_party.ipynb` | Integrating OpenSoundscape, Librosa, and SciPy as custom visualizations |
 | `data-collection-example.ipynb` | Collecting new annotations with a data-collection form |
 | `sync-example.ipynb` | Syncing the output file to S3 (sync button and `ba.sync()`) |
+| `multilabel-example.ipynb` | Several labels per clip with `multiselect`: tags saved as names, ids or one-hot columns, tags per multibox box, and tags with every annotation tool |
 
 A geographic-analysis example (ipyleaflet maps, county filtering, model-accuracy plots) lives in the separate [jupyter_bioacoustic_demo](https://github.com/SchmidtDSE/jupyter_bioacoustic_demo) repository.
 
@@ -59,6 +60,7 @@ demo/
 ├── visualizations-3rd_party.ipynb
 ├── data-collection-example.ipynb
 ├── sync-example.ipynb
+├── multilabel-example.ipynb
 ├── soundhub_detections.py          # helper used by the notebooks
 ├── annotator_config/               # jba-style config tree (see CLI / Projects)
 │   ├── projects/                   # simple-examples-3.yaml, sync_example.yaml
