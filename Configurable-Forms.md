@@ -450,7 +450,7 @@ items:
 
 A `multiselect` tags one clip (or one box) with several labels: *an owl, a cat and a generator*. Pick a label from the dropdown and it becomes a tag below it; click a tag's **×** to remove it.
 
-![A multiselect with two tags](assets/multiselect-tags.png)
+<img src="assets/multiselect-tags.png" alt="A multiselect with two tags" height="175">
 
 ```yaml
 form:
@@ -522,7 +522,7 @@ dynamic_forms:
     - checkbox: {label: continuous, column: noise_continuous}
 ```
 
-![Tagging Generator shows its form](assets/multiselect-item-form.png)
+<img src="assets/multiselect-item-form.png" alt="Tagging Generator shows its form" height="175">
 
 ### Tags per box
 
