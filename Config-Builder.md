@@ -82,7 +82,7 @@ Each section edits one slice of the configuration:
 | **Audio** | Per-clip audio — `source_type` + `value`, prefix/suffix/fallback, secrets. |
 | **Output** | Where annotations are written — path, index column, sync uri + button, recursive, secrets. |
 | **App** | Widget/layout — display columns, info card, buffer, capture, panel heights. |
-| **Form** | The annotation form (elements, tools, select items, dynamic forms). See [Configurable Forms](Configurable-Forms). |
+| **Form** | The annotation form (elements, tools, select items, multiselects, dynamic forms). See [Configurable Forms](Configurable-Forms). |
 | **Description** | An optional markdown description panel. |
 
 ### Target routing
@@ -97,6 +97,24 @@ Each section header has a **target** dropdown that decides which file its settin
 Defaults: Data / Audio / Output → **Split**, App → **Config**, Form → **Form**. This is what lets the same UI emit one combined project file or up to three reusable files.
 
 ---
+
+### Multiselect
+
+**+ multiselect** in the Form section adds a [multiselect](Configurable-Forms#multiple-labels-multiselect) card. Below the label, **Output** sets how the tags are saved, and only that format's fields are shown:
+
+- **list**: the output **column** (required; it follows the label until you edit it) and an optional **delimiter**. Blank saves a list `["a", "b"]`; a delimiter such as `;` saves the text `"a;b"`.
+
+  ![Multiselect card, list format](assets/builder-multiselect-list.png)
+
+- **vector**: the same, plus **true_value** / **false_value** (default `1` / `0`): a one-hot list such as `[1, 0, 1]`.
+
+  ![Multiselect card, vector format](assets/builder-multiselect-vector.png)
+
+- **columns**: no output column (there is one column per item), an optional **column_prefix** (default none) and **true_value** / **false_value**.
+
+  ![Multiselect card, columns format](assets/builder-multiselect-columns.png)
+
+Then come **required**, **min tags** / **max tags**, and the same items source as a select. Items read *from file* also offer an **id column**: save that column (e.g. a class index) while the tags show the names. An item added with a **form** shows that dynamic form while it is tagged.
 
 ## Data & Audio sources
 
