@@ -612,7 +612,7 @@ form_config:
 | `info_card_height` | int | `34` | Height in pixels of the info card section. |
 | `form_panel_height` | int | `175` | Height in pixels of the form panel section. Excluded from the total widget height when no `form_config` is set. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
-| `session_args` | bool, str, or list | `None` | Controls which `**kwargs` are accepted. `true` or `'*'` allows all (default). `false` disallows all. A list like `['reviewer', 'date']` allows only those names. Disallowed kwargs are stripped with a warning. |
+| `session_args` | bool, str, or list | `None` | Controls which `**kwargs` are accepted. `true` or `'*'` allows all (default). `false` disallows all. A list like `['reviewer', 'date']` allows only those names, and a single name like `'reviewer'` allows just that one. Disallowed kwargs are stripped with a warning. |
 | `**kwargs` | | | Any extra keyword arguments are written as [fixed columns](#fixed-values-via-kwargs) in every output row. For example `annotation_date=20260429, annotator_id=1234`. A name close to a real parameter (e.g. `sort_ordr`) gives a "Did you mean" warning. |
 
 ### Projects
@@ -956,6 +956,7 @@ By default any kwargs are accepted. Use `session_args` to restrict which names a
 # In a config or project file:
 session_args: false              # disallow all kwargs
 session_args: ['reviewer', 'date']  # allow only these
+session_args: reviewer           # allow only this one
 session_args: true               # allow all (default)
 ```
 
