@@ -14,7 +14,7 @@ The router (`io.py`) dispatches to the appropriate backend based on the URI sche
 
 ```
 jupyter_bioacoustic/audio/
-├── __init__.py       # re-exports: read, read_segment, write, list_files
+├── __init__.py       # re-exports: read, read_segment, write, list_files, clear_cache
 ├── io.py             # router — dispatches by URI scheme
 ├── _shared.py        # caching, read_segment_remote (cache → partial → full download), upload helpers
 ├── _partial.py       # FLAC / WAV byte-range readers and header parsing
@@ -128,6 +128,17 @@ files = io.list_files('s3://bucket/audio/', recursive=True)
 files = io.list_files('local_dir/')
 ```
 
+### `io.clear_cache()`
+
+Delete the local cache of full remote downloads (and the remembered FLAC/WAV headers used by partial reads). Returns the number of cached files deleted.
+
+When a remote file can't be range-read, `read_segment` downloads it once into `<system temp dir>/jba_audio_cache/` and reads later clips from that copy. A cached copy is re-downloaded after 24 hours, and the oldest copies are deleted once the cache passes 2 GiB. Call `io.clear_cache()` after replacing a remote file to pick up the change right away.
+
+```python
+from jupyter_bioacoustic.audio import io
+io.clear_cache()
+```
+
 ---
 
 ## Authentication
@@ -187,7 +198,7 @@ These are used by the backend modules and not part of the public API:
 
 | Function | Description |
 |---|---|
-| `_shared.cache_path(url_or_uri)` | Deterministic cache path in `/tmp/jba_audio_cache/` for a URL/URI (MD5 hash) |
+| `_shared.cache_path(url_or_uri)` | Deterministic cache path in `<system temp dir>/jba_audio_cache/` for a URL/URI (MD5 hash) |
 | `_shared.read_segment_remote(path, start, dur, *, partial, fallback, get_size, ...)` | Remote `read_segment` logic shared by the S3/GCS/HTTPS backends: cache → partial → full download (written atomically) |
 | `_shared.ensure_parent_dirs(path)` | Create parent directories for a file path |
 | `_partial.parse_flac_header(data)` | Parse the FLAC STREAMINFO block. Returns `(sample_rate, duration)` |
