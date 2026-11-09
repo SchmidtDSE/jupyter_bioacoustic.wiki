@@ -112,7 +112,7 @@ dynamic_forms:
         max: 100
 ```
 
-> Named sections written as top-level keys (outside `dynamic_forms`) still render in the widget, but `validate()` and `jba validate` report them as undefined, so use `dynamic_forms`.
+> Named sections must go under `dynamic_forms`. A section written as a top-level key is not rendered, and `validate()` / `jba validate` report it as an unknown key.
 
 Selecting "blue" shows `blue_questions` and hides `green_questions`. Selecting "red" hides both (it has no `form:` reference). Multiple selects can each reference their own independent sets of sections.
 
