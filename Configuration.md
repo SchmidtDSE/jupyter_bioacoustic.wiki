@@ -367,7 +367,7 @@ BioacousticAnnotator(
 
 `audio_value` and `audio_source_type` are the top-level equivalents of the `value` and `source_type` dict keys.
 
-> **Note:** the "no detection" rule applies to keys inside an `audio` dict. A top-level `audio_path` / `audio_url` / `audio_uri` / `audio_column` given *without* an `audio` dict is currently auto-detected like a bare string (so `audio_column='recording.flac'` would be read as a path). Use the dict form, or `audio_value` + `audio_source_type`, to force the type. `audio_sql` / `audio_api` always run the query.
+> **Note:** the "no detection" rule also applies to the top-level keys: `audio_path`, `audio_url` / `audio_uri` and `audio_column` force their type, with or without an `audio` dict. Only a bare `audio` string (or `audio_value` without `audio_source_type`) is auto-detected. `audio_sql` / `audio_api` always run the query.
 
 ### Audio from SQL or API
 
