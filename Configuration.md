@@ -488,7 +488,7 @@ files = io.list_files('s3://bucket/prefix/', recursive=True)
 | `output_path` | str | `None` | Explicit local output file path. Overrides `output` string or `output.path` dict key. |
 | `output_url` | str | `None` | Remote sync destination (S3 URI, GCS URI, etc.). Overrides `output.uri`/`output.url` dict key. |
 | `output_uri` | str | `None` | Alias for `output_url`. |
-| `output_sync_button` | bool or str | `None` | Show a [sync button](#sync-button). `true` shows "Sync", a string sets the label. Overrides `output.sync_button` dict key. Defaults to "Sync" when a sync URI is configured. |
+| `output_sync_button` | bool or str | `None` | Show a [sync button](#sync-button). `true` shows "Sync", a string sets the label, `false` hides it. Overrides `output.sync_button` dict key. Defaults to "Sync" when a sync URI is configured. |
 | `output_recursive` | bool | `None` | Passed to `io.write()` for uploading directories (e.g. partitioned parquet). Overrides `output.recursive` dict key. |
 | `output_secrets` | dict, list, or `false` | `None` | Auth for [sync](#programmatic-sync) uploads. Same `{key, value}` format as `data_secrets`. Set to `false` to opt out of global `secrets` fallback. Overrides `output.secrets` dict key. |
 | `output_index_column` | str | `data_index_column` | Name of the row-identifier column in the output file (the value is the input row's `data_index_column` value). Overrides `output.index_column`. |
@@ -579,7 +579,7 @@ form_config:
             label: Verify
 ```
 
-> **Note:** whenever a sync URI is configured the button is shown — `sync_button: false` (or `output_sync_button=False`) currently still shows a "Sync" button. To have `ba.sync()` without a button, leave `uri`/`url` out of the config and pass the destination to the method: `ba.sync(dest='s3://my-bucket/project/reviews.csv')`.
+> **Note:** the button is shown by default whenever a sync URI is configured. Set `sync_button: false` (or `output_sync_button=False`) to hide it; `ba.sync()` still works from the notebook.
 
 ---
 
