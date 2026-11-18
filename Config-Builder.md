@@ -81,8 +81,8 @@ Each section edits one slice of the configuration:
 | **Data** | The clip source — `source_type` + `value`, index column, start/end-time columns, duration, secrets. |
 | **Audio** | Per-clip audio — `source_type` + `value`, prefix/suffix/fallback, secrets. |
 | **Output** | Where annotations are written — path, index column, sync uri + button, recursive, secrets. |
-| **App** | Widget/layout — display columns, info card, buffer, capture, panel heights. |
-| **Form** | The annotation form (elements, tools, select items, multiselects, dynamic forms). See [Configurable Forms](Configurable-Forms). |
+| **App** | Widget/layout — display columns, info card (and `hide_info_card`), collapse toggles (playlist / spectrogram titles, which sections start open), buffer, frequency range (`freq_min` / `freq_max`, kHz), capture, panel heights. See [Layout and Collapsible Sections](Configuration#layout-and-collapsible-sections). |
+| **Form** | The annotation form (elements, tools, select items, multiselects, buttons, row / column / grid layouts, hot keys, dynamic forms). See [Configurable Forms](Configurable-Forms). |
 | **Description** | An optional markdown description panel. |
 
 ### Target routing
@@ -115,6 +115,35 @@ Defaults: Data / Audio / Output → **Split**, App → **Config**, Form → **Fo
   <img src="assets/builder-multiselect-columns.png" alt="Multiselect card, columns format" height="175">
 
 Then come **required**, **min tags** / **max tags**, and the same items source as a select. Items read *from file* also offer an **id column**: save that column (e.g. a class index) while the tags show the names. An item added with a **form** shows that dynamic form while it is tagged.
+
+### Buttons
+
+**+ button** (User Input) adds a [button](Configurable-Forms#buttons) card:
+
+- **icon** (text, a symbol, or a built-in like `jba:check`) or **image** (Browse for a file), **label** (tooltip)
+- **column** + **value**, **submit**, **required**, **initial_value** (the column's value while nothing is pressed). Numbers typed into value fields are saved as numbers.
+- **color** / **background**, and **pressed_icon** / **pressed_image** / **pressed_color** / **pressed_background** for the pressed look
+- **size** (px, default 25), **hot_key**, and two switches that are on by default: **show hot key badge** and **pressed ring / fade group** (unchecking writes `show_hot_key: false` / `highlight: false`)
+- **toggle states**: **+ state** adds a row (value, icon, image, ×). With states the button is a [toggle](Configurable-Forms#toggles).
+
+### Layout: row, column, grid
+
+The **Layout** group of the add bar adds **+ row**, **+ column** and **+ grid** cards. A layout card has its options and, below them, **its own add bar and card list**: elements added there go inside the container. Containers can hold containers (e.g. a column of rows), and their cards can be reordered with ▲ / ▼ or dragged within the same list.
+
+| Field | Saved as |
+|---|---|
+| **columns** (grid only) | `columns` |
+| **gap (px)** | `gap` |
+| **align** | `align` (`start` is the default and isn't written) |
+| **button column** | `column` — the output column for the buttons inside without their own |
+| **unique** | `unique`: *(per column)* (default, not written), `true` or `false` |
+| **delimiter** | `delimiter` (for a non-unique shared column; default `,`) |
+
+A container without options is saved as a plain list (`row: [...]`); with options as `{options..., items: [...]}`. Loading a form with nested containers rebuilds the same cards, and saving it again writes the same YAML. Submission buttons can't go inside a container.
+
+### Hot keys
+
+Select and multiselect cards have a **hot keys** list: **+ hot key** adds a row with the **key** (one character) and the **item value** it picks; rows with a blank key or value aren't saved. **pin hot-keyed items first** writes `pin_hot_keys: true`. Button hot keys are the button card's **hot_key** field. See [Hot Keys](Configurable-Forms#hot-keys).
 
 ## Data & Audio sources
 
