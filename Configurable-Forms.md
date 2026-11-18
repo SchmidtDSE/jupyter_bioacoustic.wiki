@@ -177,6 +177,7 @@ Interactive elements that collect user input and write to output columns.
 | `textbox` | Single-line or multiline text input. Set `multiline: true` for a `<textarea>`. |
 | `checkbox` | Single checkbox. Custom `checked_value`/`unchecked_value` (aliases `yes_value`/`no_value`), and `checked_form`/`unchecked_form` to show a named section. |
 | `number` | Numeric input with optional `min`, `max`, `step`, `placeholder`. |
+| `button` | A clickable button showing a text / symbol / built-in `icon` or an `image`. Writes a `value` to a `column`, cycles through `toggle` states, and/or submits the form. See [Buttons](#buttons). |
 
 ### Data
 
@@ -186,6 +187,16 @@ Elements that write values to the output without user interaction.
 |---|---|
 | `pass_value` | Passes a column from the input row to the output. `pass_value: col` (same name) or `{source_column, column}` (rename). |
 | `fixed_value` | Writes a constant value to every output row. `{column, value}`. |
+
+### Layout
+
+Containers that arrange other elements. They nest. See [Layout: row, column, grid](#layout-row-column-grid).
+
+| Element | Description |
+|---|---|
+| `row` | Its items side by side (wrapping when they don't fit). |
+| `column` | Its items stacked. |
+| `grid` | Its items in `columns` aligned columns, left to right, top to bottom. |
 
 ### Common Fields
 
@@ -539,6 +550,176 @@ out['sources'].str.join('|').str.get_dummies()           # one-hot columns
 ```
 
 The demo notebook `demo/multilabel-example.ipynb` shows tags saved as names, ids and one-hot columns, tags per box, and tags with every annotation tool. In the [Config Builder](Config-Builder#multiselect), the multiselect card sets all of these options.
+
+---
+
+## Buttons
+
+A `button` shows an `icon` (text, a symbol, or a [built-in](#built-in-icons)) or an `image`, and does one or more of: write a `value` to a `column`, cycle through `toggle` states, `submit` the form.
+
+```yaml
+form:
+  - button: {column: is_valid, value: 'yes', icon: 'jba:check', label: valid}
+  - button: {column: is_valid, value: 'no',  icon: 'jba:x',     label: not valid}
+  - button: {icon: 'jba:flag', column: flagged, value: true, submit: true}   # flag + submit
+```
+
+| Key | Description |
+|---|---|
+| `icon` | Text, a unicode symbol, or a built-in `jba:<name>`. |
+| `image` | Path to an image file (read by the kernel; png, jpg, gif, svg, webp) or an http(s) / data URL. Replaces `icon`. |
+| `column`, `value` | A click **presses** the button and writes `value` to `column`; clicking again un-presses it. |
+| `initial_value` | The column's value while no button is pressed. Default: empty (null). |
+| `submit` | `true`: a click submits the form (after writing its value, if it has one). |
+| `toggle` | A list of 2+ states (see [Toggles](#toggles)). |
+| `color`, `background` | Icon and fill colour (any CSS colour). Override a built-in's colours. |
+| `pressed_icon`, `pressed_image`, `pressed_color`, `pressed_background` | How the button looks while pressed. Anything not set keeps the normal look. |
+| `highlight` | `false` turns off the standard pressed look (white ring, other buttons of a unique group fade). |
+| `size` | Width and height in px. Default `25`. `width` / `height` override it. |
+| `label` | Tooltip. |
+| `required` | Submit stays disabled until the column has a value. |
+| `hot_key`, `show_hot_key` | A key that clicks the button while its item has keyboard focus; shown as a corner badge unless `show_hot_key: false`. See [Hot Keys](#hot-keys). |
+
+### Built-in icons
+
+`icon: 'jba:<name>'` gives a symbol with preset colours (`color` / `background` override them):
+
+| Name | Look | Name | Look |
+|---|---|---|---|
+| `jba:check` | ✓ on green | `jba:star` | ★ yellow on grey |
+| `jba:x` | ✗ on red | `jba:checked` | ☑ on grey |
+| `jba:unsure` | ? on yellow | `jba:unchecked` | ☐ on grey |
+| `jba:na` | ∅ on grey | `jba:plus` | + on grey |
+| `jba:flag` | ⚑ on orange | `jba:minus` | − on grey |
+
+### Pressed buttons and groups
+
+Plain buttons with a column are grouped: by default **all buttons writing the same column form one group, and pressing one un-presses the others** (radio buttons). The column holds the pressed button's value, or its `initial_value` when none is pressed. A pressed button gets a white ring and the rest of its group fades.
+
+```yaml
+- button:
+    column: keep
+    value: 1
+    icon: 'jba:unchecked'
+    pressed_icon: 'jba:checked'          # ☐ normally, ☑ while pressed
+    pressed_background: '#14532d'
+```
+
+A [`row` / `column` / `grid`](#layout-row-column-grid) can change the grouping; see [Button keys on containers](#button-keys-on-containers).
+
+### Toggles
+
+A toggle is one button that cycles through 2 or more states; each click moves to the next, wrapping around. It needs a `column`; it can't `submit` or have its own `value`.
+
+```yaml
+- button:
+    column: present
+    initial_value: 0                    # start on the state whose value is 0
+    toggle:
+      - {value: 1, icon: 'jba:checked'}
+      - {value: 0, icon: 'jba:unchecked'}
+```
+
+- It starts on the state whose value is `initial_value`, otherwise on the first state.
+- With an `initial_value` that matches no state (e.g. `null`), or with its own `icon` / `image` (its "nothing chosen yet" look), it starts **unset** (that value, default empty) until the first click, which goes to the first state. Without its own icon an unset toggle shows the first state faded.
+- Each state can set `icon` / `image`, `label`, `color`, `background`; anything not set comes from the button.
+
+---
+
+## Layout: row, column, grid
+
+By default each element of a `form:` list takes its own line. `row`, `column` and `grid` arrange elements and nest freely (a `column` of `row`s of different lengths gives e.g. 3 / 2 / 3 per line). They hold any element: buttons, selects, checkboxes, text boxes, text, ...
+
+```yaml
+form:
+  - row:                                  # a list of elements ...
+      - text: Is this a [[common_name]]?
+      - button: {column: is_valid, value: 'yes', icon: 'jba:check'}
+      - button: {column: is_valid, value: 'no',  icon: 'jba:x'}
+  - grid:                                 # ... or {items, ...options}
+      columns: 2
+      gap: 10
+      items:
+        - select: {label: species, items: {path: species.csv, value: common_name}}
+        - number: {label: count, min: 0, max: 50}
+        - checkbox: {label: juvenile}
+        - textbox: {label: observer}
+  - row:
+      align: end
+      items:
+        - select: {label: is valid?, items: [{value: 'yes'}, {value: 'no', form: correction}]}
+```
+
+| Option | Applies to | Description |
+|---|---|---|
+| `items` | all | The contained elements (when the container is written as a mapping). |
+| `columns` | `grid` | Number of columns (required for `grid`). |
+| `gap` | all | Space between items: px or a CSS size. Default `8` (row), `6` (column / grid). |
+| `align` | all | `start` (default), `center` or `end`: along a row, across a column, within each grid cell. |
+| `column`, `unique`, `delimiter` | all | Passed on to the buttons inside; see below. |
+
+A dynamic form revealed by a select / checkbox inside a container appears **below the outermost container**. Containers work in `form:`, in `dynamic_forms` and in an annotation's form; the compact per-box (multibox) forms show their items in order without layout.
+
+### Button keys on containers
+
+`column`, `unique` and `delimiter` on a container are passed on to the buttons inside it (a button's own `column` wins):
+
+- `column`: the output column of every button inside that doesn't set one.
+- `unique`: makes **all buttons inside the container one group** (including nested containers that don't set `unique` themselves). `true` (the default for buttons on a shared column): pressing one un-presses the others. `false`: any number can be pressed.
+- `delimiter`: with `unique: false` and a shared column, the pressed values are joined with it, in button order. Default `,`.
+
+```yaml
+# several tags in one column: "song;alarm"
+- grid:
+    columns: 3
+    column: call_types
+    unique: false
+    delimiter: ';'
+    items:
+      - button: {value: song, icon: song, initial_value: song}   # starts pressed
+      - button: {value: call, icon: call}
+      - button: {value: alarm, icon: alarm}
+
+# one-hot columns: exactly one of other_bird / other_frog / other_noise is 1
+- row:
+    unique: true
+    items:
+      - button: {column: other_bird,  value: 1, initial_value: 0, icon: bird}
+      - button: {column: other_frog,  value: 1, initial_value: 0, icon: frog}
+      - button: {column: other_noise, value: 1, initial_value: 0, icon: noise}
+
+# independent on / off switches, one column each
+- row:
+    unique: false
+    items:
+      - button: {column: clipped,     value: 'y', icon: clipped}
+      - button: {column: overlapping, value: 'y', icon: overlap}
+```
+
+---
+
+## Hot Keys
+
+Form elements can have keyboard shortcuts. They work while their item (the element, or its enclosing `row` / `column` / `grid`) has keyboard focus — see [Keyboard Shortcuts](Configuration#keyboard-shortcuts) for moving the focus. The same key can be reused in different items.
+
+```yaml
+- row:
+    column: is_valid
+    items:
+      - button: {value: 'yes', icon: 'jba:check', hot_key: y}
+      - button: {value: 'no',  icon: 'jba:x',     hot_key: n}
+      - button: {icon: 'jba:flag', column: flag, value: true, hot_key: q, submit: true}
+- select:
+    label: species
+    hot_keys: {1: Tree Swallow, 2: Spotted Towhee, 3: Song Sparrow}
+    pin_hot_keys: true
+    items: {path: species.csv, value: common_name}
+```
+
+- **Buttons** — `hot_key`: pressing it is a click (pressing again un-presses; a submit button submits). The key shows as a corner badge unless `show_hot_key: false`.
+- **Selects / multiselects** — `hot_keys` maps keys to items (matched by value, then label); pressing one picks the item (a multiselect adds or removes that tag). `pin_hot_keys: true` lists those items first, in a "hot keys" group (`1 · Tree Swallow`) above the full list.
+- Keys are single characters (not a space). `j` / `k` may be used: they then work as hot keys in that item, and as previous / next clip everywhere else.
+- `jba validate` reports keys that aren't one character, a key used twice in one item, and select hot keys that name an item the select doesn't have (items from a file aren't checked).
 
 ---
 
