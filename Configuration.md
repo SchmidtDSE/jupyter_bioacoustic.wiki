@@ -644,6 +644,8 @@ From top to bottom the annotator shows: the description, the **playlist** (info 
 | Spectrogram | the play row | the play row (▶ still plays) |
 | Form | its title / progress row (a slim row of its own when the form has none) | that row |
 
+With `side_form: true` in the form config, the form sits **beside** the spectrogram instead of below it, with a draggable divider; see [Side Form](Configurable-Forms#side-form).
+
 ```yaml
 playlist_title: true          # "▾ Playlist" (default: just ▾)
 spectrogram_title: Spectrogram (kHz)
