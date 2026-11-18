@@ -76,6 +76,14 @@ BioacousticAnnotator(
     clip_table_height=175,      # clip table height (px)
     player_height=260,          # player/spectrogram height (px)
     info_card_height=34,        # info card height (px)
+    hide_info_card=False,       # hide the info card
+    playlist_title=False,       # text after the playlist chevron (True = 'Playlist')
+    playlist_open=True,         # playlist starts expanded
+    spectrogram_title=False,    # text after the spectrogram chevron (True = 'Spectrogram')
+    spectrogram_open=True,      # spectrogram starts expanded
+    form_open=True,             # form starts expanded
+    freq_min=None,              # initial / Reset lowest frequency (kHz)
+    freq_max=None,              # initial / Reset highest frequency (kHz)
     form_panel_height=175,      # form panel height (px)
     config=None,                # path to YAML/JSON config file
     session_args=None,          # restrict allowed **kwargs (True/'*', False, or list)
