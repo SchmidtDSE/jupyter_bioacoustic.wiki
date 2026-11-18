@@ -698,6 +698,39 @@ A dynamic form revealed by a select / checkbox inside a container appears **belo
 
 ---
 
+## Side Form
+
+`side_form: true` at the top of the form config puts the form **beside the spectrogram** instead of below it. It suits small forms — a few buttons, a select, a checkbox — and needs no other change to the form.
+
+```yaml
+side_form: true
+side_form_split: 0.66        # the spectrogram's share of the width (default 2/3)
+title: {value: QUICK REVIEW, progress_tracker: true}
+form:
+  - row:
+      column: is_valid
+      items:
+        - button: {value: 'yes', icon: 'jba:check', hot_key: y}
+        - button: {value: 'no',  icon: 'jba:x',     hot_key: n}
+  - checkbox: {label: flag for expert}
+```
+
+| Key | Default | Description |
+|---|---|---|
+| `side_form` | `false` | `true`: the form sits to the right of the spectrogram and its controls. |
+| `side_form_split` | `0.667` | The spectrogram's share of the row's width, between 0 and 1 (kept within 0.2–0.85). |
+
+- **Drag the divider** between the two to change the split for the session.
+- **Collapse the form** (▾ on its title row): it becomes a narrow strip with ▸ and the title running vertically; the spectrogram takes the rest of the width.
+- **Collapse the spectrogram** (▾ on the play row): it shrinks to the play row; the form takes the rest.
+- A form taller than the spectrogram scrolls within its column.
+- In a widget narrower than about 640px the form goes back below the spectrogram (no divider).
+- The inline widget's starting height doesn't add `form_panel_height` for a side form.
+
+See `demo/layout-examples.ipynb` for side forms with different splits and forms.
+
+---
+
 ## Hot Keys
 
 Form elements can have keyboard shortcuts. They work while their item (the element, or its enclosing `row` / `column` / `grid`) has keyboard focus — see [Keyboard Shortcuts](Configuration#keyboard-shortcuts) for moving the focus. The same key can be reused in different items.
