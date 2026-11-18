@@ -20,6 +20,7 @@
   * [Multiple Labels (multiselect)](Configurable-Forms#multiple-labels-multiselect)
   * [Buttons](Configurable-Forms#buttons)
   * [Layout: row, column, grid](Configurable-Forms#layout-row-column-grid)
+  * [Side Form](Configurable-Forms#side-form)
   * [Hot Keys](Configurable-Forms#hot-keys)
   * [Submission Buttons](Configurable-Forms#submission-buttons)
   * [Title and Progress Tracker](Configurable-Forms#title-and-progress-tracker)
