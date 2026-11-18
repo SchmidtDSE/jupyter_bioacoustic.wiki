@@ -116,6 +116,10 @@ Defaults: Data / Audio / Output → **Split**, App → **Config**, Form → **Fo
 
 Then come **required**, **min tags** / **max tags**, and the same items source as a select. Items read *from file* also offer an **id column**: save that column (e.g. a class index) while the tags show the names. An item added with a **form** shows that dynamic form while it is tagged.
 
+### Side form
+
+At the top of the Form section, **side form → beside the spectrogram** writes `side_form: true`, and **split** writes `side_form_split` (the spectrogram's share of the width, e.g. `0.66`; blank = the default 2/3). See [Side Form](Configurable-Forms#side-form).
+
 ### Buttons
 
 **+ button** (User Input) adds a [button](Configurable-Forms#buttons) card:
