@@ -575,10 +575,10 @@ form:
 | `color`, `background` | Icon and fill colour (any CSS colour). Override a built-in's colours. |
 | `pressed_icon`, `pressed_image`, `pressed_color`, `pressed_background` | How the button looks while pressed. Anything not set keeps the normal look. |
 | `highlight` | `false` turns off the standard pressed look (white ring, other buttons of a unique group fade). |
-| `size` | Width and height in px. Default `25`. `width` / `height` override it. |
+| `size` | Width and height in px. Default `30`. `width` / `height` override it. |
 | `label` | Tooltip. |
 | `required` | Submit stays disabled until the column has a value. |
-| `hot_key`, `show_hot_key` | A key that clicks the button while its item has keyboard focus; shown as a corner badge unless `show_hot_key: false`. See [Hot Keys](#hot-keys). |
+| `hot_key`, `show_hot_key` | A key that clicks the button while its item has keyboard focus; shown as a small corner letter with `show_hot_key: true` (off by default; the tooltip always shows it). See [Hot Keys](#hot-keys). |
 
 ### Built-in icons
 
@@ -749,7 +749,7 @@ Form elements can have keyboard shortcuts. They work while their item (the eleme
     items: {path: species.csv, value: common_name}
 ```
 
-- **Buttons** — `hot_key`: pressing it is a click (pressing again un-presses; a submit button submits). The key shows as a corner badge unless `show_hot_key: false`.
+- **Buttons** — `hot_key`: pressing it is a click (pressing again un-presses; a submit button submits). The key shows in the tooltip, and as a small corner letter with `show_hot_key: true`.
 - **Selects / multiselects** — `hot_keys` maps keys to items (matched by value, then label); pressing one picks the item (a multiselect adds or removes that tag). `pin_hot_keys: true` lists those items first, in a "hot keys" group (`1 · Tree Swallow`) above the full list.
 - Keys are single characters (not a space). `j` / `k` may be used: they then work as hot keys in that item, and as previous / next clip everywhere else.
 - `jba validate` reports keys that aren't one character, a key used twice in one item, and select hot keys that name an item the select doesn't have (items from a file aren't checked).
