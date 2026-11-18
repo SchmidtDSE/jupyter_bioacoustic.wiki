@@ -120,6 +120,8 @@ Then come **required**, **min tags** / **max tags**, and the same items source a
 
 At the top of the Form section, **side form → beside the spectrogram** writes `side_form: true`, and **split** writes `side_form_split` (the spectrogram's share of the width, e.g. `0.66`; blank = the default 2/3). See [Side Form](Configurable-Forms#side-form).
 
+Below it, **no submission buttons** writes `submission_buttons: false` (no Prev / Skip / Submit row; it overrides a submission_buttons card) — for forms that submit with a button's **submit**.
+
 ### Buttons
 
 **+ button** (User Input) adds a [button](Configurable-Forms#buttons) card:
