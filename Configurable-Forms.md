@@ -718,11 +718,11 @@ form:
 | Key | Default | Description |
 |---|---|---|
 | `side_form` | `false` | `true`: the form sits to the right of the spectrogram and its controls. |
-| `side_form_split` | `0.667` | The spectrogram's share of the row's width, between 0 and 1 (kept within 0.2–0.85). |
+| `side_form_split` | `0.667` | The spectrogram's share of the row's width, between 0 and 1 (kept within 0.2–0.95). |
 
 - **Drag the divider** between the two to change the split for the session.
-- **Collapse the form** (▾ on its title row): it becomes a narrow strip with ▸ and the title running vertically; the spectrogram takes the rest of the width.
-- **Collapse the spectrogram** (▾ on the play row): it shrinks to the play row; the form takes the rest.
+- **Collapse the form** (▾ on its title row): it becomes a narrow strip with ▸ and the title running vertically (a `[[column]]` title shows the clip's value); the spectrogram takes the rest of the width.
+- **Collapse the spectrogram** (▾ on the play row): it becomes a narrow strip with ▸, ▶ and the playback time running vertically; the form takes the rest.
 - A form taller than the spectrogram scrolls within its column.
 - In a widget narrower than about 640px the form goes back below the spectrogram (no divider).
 - The inline widget's starting height doesn't add `form_panel_height` for a side form.
@@ -777,7 +777,19 @@ submission_buttons:
 | `next` | Advance to the next row without writing | `►` (arrow icon) |
 | `submit` | Write form values and advance | `Submit ✓` |
 
-Each button accepts `true` (all defaults), or a dict with `label` and `icon` keys. Omit any button you don't want. If `submission_buttons` is omitted entirely, a default Submit button is added. Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
+Each button accepts `true` (all defaults), or a dict with `label` and `icon` keys. Omit any button you don't want. If `submission_buttons` is omitted entirely, a default Submit button is added.
+
+`submission_buttons: false` removes the row altogether, for forms that submit with a [button](#buttons)'s `submit: true` (one-click ✓ / ✗ review). A configured sync button still shows.
+
+```yaml
+submission_buttons: false
+form:
+  - row:
+      column: is_valid
+      items:
+        - button: {value: 'yes', icon: 'jba:check', hot_key: y, submit: true}
+        - button: {value: 'no',  icon: 'jba:x',     hot_key: n, submit: true}
+``` Static elements (`line`, `break`, `text`, `title`, `progress_tracker`) may also appear in this section.
 
 ---
 
