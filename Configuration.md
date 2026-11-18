@@ -610,6 +610,14 @@ form_config:
 | `clip_table_height` | int | `175` | Height in pixels of the clip table section. |
 | `player_height` | int | `260` | Height in pixels of the player section. **IMPORTANT:** This sets the height of your spectrogram/visualization canvas. The rendered image resolution adjusts to match. |
 | `info_card_height` | int | `34` | Height in pixels of the info card section. |
+| `hide_info_card` | bool | `False` | Hide the info card (the row at the top of the playlist). The playlist's collapse toggle then gets a slim row of its own. See [Layout and Collapsible Sections](#layout-and-collapsible-sections). |
+| `playlist_title` | bool or str | `False` | Text after the playlist's collapse chevron (in the info card). `False` = none, `True` = `'Playlist'`, or any string. |
+| `playlist_open` | bool | `True` | Whether the playlist (filter bar + clip table) starts expanded. |
+| `spectrogram_title` | bool or str | `False` | Text after the spectrogram's collapse chevron (in the play row). `False` = none, `True` = `'Spectrogram'`, or any string. |
+| `spectrogram_open` | bool | `True` | Whether the spectrogram (controls + canvas) starts expanded. |
+| `form_open` | bool | `True` | Whether the form starts expanded. Collapsed, it shows only its title row. |
+| `freq_min` | float | `None` | Lowest frequency (**kHz**) shown when the spectrogram opens and after **Reset**. Default: the bottom of the spectrogram. See [Spectrogram Zoom](#spectrogram-zoom). |
+| `freq_max` | float | `None` | Highest frequency (**kHz**) shown when the spectrogram opens and after **Reset**. Default: the top of the spectrogram. Must be greater than `freq_min`. |
 | `form_panel_height` | int | `175` | Height in pixels of the form panel section. Excluded from the total widget height when no `form_config` is set. |
 | `config` | str | `None` | Path to a JSON or YAML config file. Any parameter above can be set in the file. Explicit arguments always take precedence. |
 | `session_args` | bool, str, or list | `None` | Controls which `**kwargs` are accepted. `true` or `'*'` allows all (default). `false` disallows all. A list like `['reviewer', 'date']` allows only those names, and a single name like `'reviewer'` allows just that one. Disallowed kwargs are stripped with a warning. |
@@ -625,6 +633,24 @@ BioacousticAnnotator('projects/my_review.yaml', annotator_id=1234).open()
 ```
 
 For the full guide — including project vs config differences, nested config inheritance, saving projects from Python and the UI, and the launcher tile workflow — see [Projects and Launcher](Projects-and-Launcher).
+
+### Layout and Collapsible Sections
+
+From top to bottom the annotator shows: the description, the **playlist** (info card, filter bar, clip table), the **spectrogram** (play row, controls, view bar, canvas) and the **form**. Each of the last three collapses with a ▾ / ▸ chevron at the start of the row it keeps:
+
+| Section | Chevron in | Collapsed, still shows |
+|---|---|---|
+| Playlist | the info card | the info card (Prev / Next still work) |
+| Spectrogram | the play row | the play row (▶ still plays) |
+| Form | its title / progress row (a slim row of its own when the form has none) | that row |
+
+```yaml
+playlist_title: true          # "▾ Playlist" (default: just ▾)
+spectrogram_title: Spectrogram (kHz)
+playlist_open: false          # start collapsed
+form_open: true
+hide_info_card: true          # no info card; the playlist toggle gets a slim row
+```
 
 ### Spectrogram Capture
 
@@ -651,7 +677,13 @@ The spectrogram supports interactive zoom and pan for inspecting details in the 
 **Keyboard shortcuts:**
 - `+` / `=` — zoom in (centered on current view)
 - `-` / `_` — zoom out
-- `0` — reset to full view
+- `0` — reset (to `freq_min` / `freq_max` when set, else the full view)
+
+**Frequency range:** `freq_min` / `freq_max` (kHz) set the frequency window the spectrogram opens with, and the one **Reset** (or `0`) returns to. Any frequency zoom you make (Freq min / max boxes, zoom box, pan, `+` / `-`) is **kept when you move to another clip** or change Type / Res; the time zoom resets for each clip.
+
+```python
+BioacousticAnnotator(..., freq_min=1, freq_max=8).open()   # open on 1–8 kHz
+```
 
 **Mouse:**
 - **Zoom to selection** — click the ⬚ button in the view bar, then draw a rectangle on the spectrogram. On release, the view zooms to that region. The tool deactivates automatically after each use.
@@ -797,7 +829,19 @@ fig, ax = vis.plot(result, cmap='inferno')
 
 ### Keyboard Shortcuts
 
-Shortcuts are active when the corresponding component is focused (click on it first).
+The annotator can be driven from the keyboard. Click anywhere in the widget first; most shortcuts then work wherever the focus is.
+
+#### Anywhere in the widget
+
+| Key | Action |
+|---|---|
+| `k` / `j` | Next / previous clip. Not while typing in a text, number or filter box, or when the focused form item gives the key a [hot key](Configurable-Forms#hot-keys). |
+| `Shift+Tab` | Move to the next section: description → playlist (clip table) → spectrogram (canvas) → form → … A collapsed section focuses its ▾ / ▸. |
+| `Tab` | Jump into the form (from the playlist or spectrogram). |
+
+When the widget is inline in a notebook, these keys don't reach JupyterLab (`j` / `k` don't move notebook cells).
+
+Section shortcuts below are active when that section has focus.
 
 #### Spectrogram
 
@@ -823,9 +867,19 @@ Shortcuts are active when the corresponding component is focused (click on it fi
 
 #### Form
 
+The form is a list of **items**: each top-level element, a whole [`row` / `column` / `grid`](Configurable-Forms#layout-row-column-grid), and the Submit / Skip row (text, titles and lines are skipped). The focused item gets a light grey background.
+
 | Key | Action |
 |---|---|
-| `Enter` | Submit the form (when all required fields are filled). Does not fire inside text inputs or textareas. |
+| `Tab` / `→` | Next item (wraps around). `Tab` also leaves a text box. |
+| `←` | Previous item |
+| `Enter` | On a row / column / grid (or a text box's label): step into it — `←` / `→` then move between its controls |
+| `Esc` | Step back out of a container or a text box |
+| `Enter` / `Space` | On a button, toggle or checkbox: click it |
+| `Enter` | Anywhere else (except text boxes): submit, when all required fields are filled |
+| hot keys | A button's `hot_key` or a select's `hot_keys`, while that item (or its row / column / grid) has focus. See [Hot Keys](Configurable-Forms#hot-keys). |
+
+After a submit, focus returns to the form's first item for the next clip.
 
 #### Select Filter Box
 
@@ -852,6 +906,8 @@ By default (`duplicate_entries=False`), each input row can only be submitted onc
   - `all` — shows everything (reviewed rows are faded)
 - A **refresh button** (↻) next to the dropdown re-filters the list after new submissions
 - On load, the widget starts at the first pending row
+- Each clip keeps **exactly one entry** in the output: re-submitting a clip (e.g. after deleting its review) replaces its earlier rows in one atomic write instead of adding more
+- After the **last clip** is submitted it switches to its read-only summary, and a notice shows how many clips are reviewed (*All done: 12 of 12 clips reviewed*). If some were skipped, a **Go to clip N (first not reviewed)** button jumps there. With `duplicate_entries=True` the form resets instead and the notice says the last clip was submitted
 
 ```python
 BioacousticAnnotator(
