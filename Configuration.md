@@ -869,7 +869,7 @@ Section shortcuts below are active when that section has focus.
 
 #### Form
 
-The form is a list of **items**: each top-level element, a whole [`row` / `column` / `grid`](Configurable-Forms#layout-row-column-grid), and the Submit / Skip row (text, titles and lines are skipped). The focused item gets a light grey background.
+The form is a list of **items**: each top-level element, a whole [`row` / `column` / `grid`](Configurable-Forms#layout-row-column-grid), and the Submit / Skip row (text, titles and lines are skipped). The focused item gets a light grey background. Clicking anywhere on an item — including the empty space beside a row's buttons — focuses it, so its hot keys work right away.
 
 | Key | Action |
 |---|---|
