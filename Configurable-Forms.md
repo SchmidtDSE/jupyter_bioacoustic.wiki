@@ -723,6 +723,7 @@ form:
 - **Drag the divider** between the two to change the split for the session.
 - **Collapse the form** (▾ on its title row): it becomes a narrow strip with ▸ and the title running vertically (a `[[column]]` title shows the clip's value); the spectrogram takes the rest of the width.
 - **Collapse the spectrogram** (▾ on the play row): it becomes a narrow strip with ▸, ▶ and the playback time running vertically; the form takes the rest.
+- A thin line separates the title row from the rest of the form.
 - A form taller than the spectrogram scrolls within its column.
 - In a widget narrower than about 640px the form goes back below the spectrogram (no divider).
 - The inline widget's starting height doesn't add `form_panel_height` for a side form.
@@ -810,7 +811,12 @@ title:
 
 # Standalone progress tracker (no title text)
 progress_tracker: true
+
+# With a [[column]] template, filled in for each clip
+title: Is [[common_name]] correct?
 ```
+
+The form's collapse toggle (▾) sits at the start of the first title / progress row; in a [side form](#side-form) a thin line separates that row from the rest of the form.
 
 The progress tracker shows:
 - `total N/M` — total submitted (from output file + current session) out of input rows
