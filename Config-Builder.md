@@ -129,7 +129,7 @@ Below it, **no submission buttons** writes `submission_buttons: false` (no Prev 
 - **icon** (text, a symbol, or a built-in like `jba:check`) or **image** (Browse for a file), **label** (tooltip)
 - **column** + **value**, **submit**, **required**, **initial_value** (the column's value while nothing is pressed). Numbers typed into value fields are saved as numbers.
 - **color** / **background**, and **pressed_icon** / **pressed_image** / **pressed_color** / **pressed_background** for the pressed look
-- **size** (px, default 25), **hot_key**, and two switches that are on by default: **show hot key badge** and **pressed ring / fade group** (unchecking writes `show_hot_key: false` / `highlight: false`)
+- **size** (px, default 30), **hot_key**, **show hot key badge** (off by default; writes `show_hot_key: true`), and **pressed ring / fade group** (on by default; unchecking writes `highlight: false`)
 - **toggle states**: **+ state** adds a row (value, icon, image, ×). With states the button is a [toggle](Configurable-Forms#toggles).
 
 ### Layout: row, column, grid
